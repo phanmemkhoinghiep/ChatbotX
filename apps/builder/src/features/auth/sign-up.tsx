@@ -9,7 +9,6 @@ import {
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { isCommunity } from "@/env"
 import { GenericOAuthSignIn } from "@/features/auth/generic-oauth-sign-in"
 import SSOSignUp from "@/features/auth/sso-sign-in"
 import type { GenericOAuthButton } from "@/lib/auth/auth-page-options"
@@ -42,7 +41,7 @@ export const SignUpForm = ({
     "/auth/sign-in",
     searchParams.get("callbackURL"),
   )
-  const hasSocialProviders = !isCommunity() && enabledProviders.length > 0
+  const hasSocialProviders = enabledProviders.length > 0
 
   return (
     <div className="flex flex-col gap-6" {...props}>

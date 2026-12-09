@@ -248,6 +248,24 @@ const handle = async (request: Request): Promise<Response> => {
       ? await getSocialAuthForTenant(tenantId, provider)
       : (mcpInstance ?? auth)
     const response = await instance.handler(request)
+    if (isCallback && response.status === 403) {
+      try {
+        const body = (await response.clone().json()) as {
+          code?: string
+          message?: string
+        }
+        if (
+          body?.message === "signup_disabled" ||
+          body?.code === "EMAIL_NOT_WHITELISTED"
+        ) {
+          const signInErrorUrl = new URL("/auth/sign-in", url.origin)
+          signInErrorUrl.searchParams.set("error", "signup_disabled")
+          return Response.redirect(signInErrorUrl, 302)
+        }
+      } catch {
+        // Non-JSON 403 response — fall through to normal handler.
+      }
+    }
     return withMcpCors(
       url.pathname,
       await rewriteAuthRedirectToPublicHost(request, response),

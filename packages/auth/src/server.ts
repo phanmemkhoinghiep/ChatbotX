@@ -13,6 +13,7 @@ import {
   resolveTenantSettingsByDomain,
   toSmtpTransport,
   userService,
+  workspaceAllowedEmailService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { db } from "@chatbotx.io/database/client"
@@ -528,6 +529,14 @@ function buildDatabaseHooks({
           // `error` parameter.
           throw new APIError("FORBIDDEN", { message: SIGNUP_DISABLED_CODE })
         }
+        if (
+          typeof user.email === "string" &&
+          !(await workspaceAllowedEmailService.isEmailAllowedAnywhere(
+            user.email,
+          ))
+        ) {
+          throw new APIError("FORBIDDEN", { message: SIGNUP_DISABLED_CODE })
+        }
         // Defense in depth: never let a tenant's owner email be re-created as
         // a sub-account row in that tenant through any better-auth path.
         if (typeof user.email === "string") {
@@ -603,6 +612,37 @@ function buildDatabaseHooks({
               code: "ACCOUNT_DELETION_PENDING",
               message: "Account deletion is pending",
             })
+          }
+          if (
+            user &&
+            !user.isAnonymous &&
+            !(await workspaceAllowedEmailService.isEmailAllowedAnywhere(
+              user.email,
+            ))
+          ) {
+            throw new APIError("FORBIDDEN", {
+              code: "EMAIL_NOT_WHITELISTED",
+              message: SIGNUP_DISABLED_CODE,
+            })
+          }
+        },
+        after: async (session: Record<string, unknown>) => {
+          const userId =
+            typeof session.userId === "string" ? session.userId : ""
+          if (!userId) {
+            return
+          }
+          const user = await userService.findById(userId)
+          if (!user || user.isAnonymous) {
+            return
+          }
+          try {
+            await workspaceAllowedEmailService.syncUserMemberships({
+              userId: user.id,
+              email: user.email,
+            })
+          } catch {
+            // Best-effort: resolveWorkspaceAccess still enforces the whitelist.
           }
         },
       },

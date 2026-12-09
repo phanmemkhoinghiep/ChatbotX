@@ -27,9 +27,8 @@ export const BrandIcon = ({
     return <div className={cn(className, "h-8 w-auto")} />
   }
 
-  // Default icon is a black glyph (needs inverting on dark); a tenant-uploaded
-  // favicon is full-colour and must keep its own pixels.
-  const invertFavicon = faviconUrl.endsWith("/brand/icon_black.svg")
+  // Full-colour Bình An Care emblem should keep its own pixels in both light and dark modes.
+  const invertFavicon = false
   const logoUrl = currentTheme === "dark" ? logoLightUrl : logoDarkUrl
 
   // Tenant logos are uploads of any size and aspect ratio, sized here by CSS

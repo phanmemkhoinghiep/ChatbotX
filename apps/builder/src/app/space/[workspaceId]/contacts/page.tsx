@@ -4,7 +4,10 @@ import { getTranslations } from "next-intl/server"
 import { canUseContactSync } from "@/features/contact-sync/lib/access"
 import { ContactsTable } from "@/features/contacts/contacts-table"
 import { CreateContactDialog } from "@/features/contacts/create-contact-dialog"
-import { requireContactsAccess } from "@/lib/auth/require-workspace-permission"
+import {
+  requireContactsAccess,
+  requireWorkspaceAdminPage,
+} from "@/lib/auth/require-workspace-permission"
 
 export default async function ContactsPage(props: {
   params: Promise<{ workspaceId: string }>
@@ -13,6 +16,7 @@ export default async function ContactsPage(props: {
   if (!workspaceId) {
     return notFound()
   }
+  await requireWorkspaceAdminPage(workspaceId)
   const contactPermissionScope = await requireContactsAccess(workspaceId)
   const t = await getTranslations()
 

@@ -41,6 +41,7 @@ import { ThemeSwitcher } from "./theme-switcher"
 export function NavUser({
   user,
   canAccessManage,
+  isStaffOnly = false,
   isSuperAdmin,
   planName,
 }: {
@@ -50,6 +51,7 @@ export function NavUser({
     avatar: string
   }
   canAccessManage?: boolean
+  isStaffOnly?: boolean
   isSuperAdmin?: boolean
   planName?: string | null
 }) {
@@ -131,7 +133,7 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             {/* Plan + upgrade is cloud-only; self-hosted editions get everything free. */}
-            {isCloud() && (
+            {isCloud() && !isStaffOnly && (
               <>
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="font-normal text-muted-foreground text-xs">
@@ -178,7 +180,7 @@ export function NavUser({
                 <ThemeSwitcher />
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            {(isSuperAdmin || canAccessManage) && (
+            {!isStaffOnly && (isSuperAdmin || canAccessManage) && (
               <>
                 <DropdownMenuGroup>
                   {isSuperAdmin && (
@@ -205,7 +207,9 @@ export function NavUser({
                 <DropdownMenuSeparator />
               </>
             )}
-            <DropdownMenuItem render={<RefreshAllChannelTokensButton />} />
+            {!isStaffOnly && (
+              <DropdownMenuItem render={<RefreshAllChannelTokensButton />} />
+            )}
             <DropdownMenuItem render={<SignOut />} />
           </DropdownMenuContent>
         </DropdownMenu>

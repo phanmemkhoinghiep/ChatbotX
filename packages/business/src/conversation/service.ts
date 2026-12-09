@@ -23,6 +23,7 @@ import {
   contactInboxRepository,
   conversationTranslationStateRepository,
   createMessageRepository,
+  getAssignedPerformanceSummary,
   getSafeSinceTime,
   insertDmConversationsIfAbsent,
   integrationSmtpRepository,
@@ -3226,6 +3227,19 @@ class ConversationService extends BaseService {
       where: { contactId, workspaceId },
       orderBy: { createdAt: "desc" },
     })
+  }
+
+  async getAssignedPerformanceSummary(props: {
+    workspaceId: string
+    userId: string
+    limit?: number
+    tx?: DatabaseClient
+  }) {
+    const { workspaceId, userId, limit, tx = db } = props
+    return await getAssignedPerformanceSummary(
+      { workspaceId, userId, limit },
+      tx,
+    )
   }
 }
 

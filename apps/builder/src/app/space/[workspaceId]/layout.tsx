@@ -2,6 +2,7 @@ import {
   canUseOwnCredentials,
   inboxService,
   integrationService,
+  isAdminEmail,
   isSuperAdmin,
   isSupportConsentRequired,
   isWorkspaceScheduledForDeletion,
@@ -144,6 +145,11 @@ export default async function WorkspaceLayout({
 
   const scheduledForDeletion = isWorkspaceScheduledForDeletion(targetWorkspace)
 
+  const isStaffOnly =
+    !isSupportSession &&
+    user.id !== targetWorkspace.ownerId &&
+    !isAdminEmail(user.email)
+
   const realtimeGates = resolveWorkspaceRealtimeGates({
     permissions: targetWorkspaceMember.permissions,
     isSupportSession,
@@ -170,6 +176,8 @@ export default async function WorkspaceLayout({
           allWorkspaces={allWorkspaces}
           callHistoryNavVisible={realtimeGates.callHistoryNavVisible}
           canAccessManage={canAccessManage}
+          canCreateWorkspace={isAdminEmail(user.email)}
+          isStaffOnly={isStaffOnly}
           isSuperAdmin={superAdmin}
           permissions={targetWorkspaceMember.permissions}
           quota={quotaSummary}

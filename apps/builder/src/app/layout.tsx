@@ -1,6 +1,21 @@
 import { UiProvider } from "@chatbotx.io/ui"
 import type { Metadata, Viewport } from "next"
+import { Be_Vietnam_Pro, Cormorant_Garamond } from "next/font/google"
 import { NextIntlClientProvider } from "next-intl"
+
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+})
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700"],
+  variable: "--font-serif",
+  display: "swap",
+})
 import { getLocale } from "next-intl/server"
 import type { ReactNode } from "react"
 import { DataTableLabelsBridge } from "@/components/data-table-labels-bridge"
@@ -38,8 +53,8 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: [
       {
         rel: "icon",
-        url: faviconUrl ?? "/brand/favicon/favicon-96x96.png",
-        type: "image/png",
+        url: faviconUrl ?? "/brand/favicon/favicon.svg",
+        type: "image/svg+xml",
       },
       {
         rel: "apple-touch-icon",
@@ -66,7 +81,12 @@ export default async function RootLayout({ children }: Props) {
   const pancakeChatPageId = env.NEXT_PUBLIC_PANCAKE_CHAT_PAGE_ID
 
   return (
-    <html dir={dir} lang={locale} suppressHydrationWarning>
+    <html
+      className={`${beVietnamPro.variable} ${cormorant.variable}`}
+      dir={dir}
+      lang={locale}
+      suppressHydrationWarning
+    >
       <head>
         <PublicEnvScript />
         {isBuilderDomain && pancakeChatPageId && (
@@ -74,11 +94,14 @@ export default async function RootLayout({ children }: Props) {
         )}
       </head>
       <body
-        className={
+        className={[
+          beVietnamPro.className,
           tenantSettings.theme
             ? `theme-${tenantSettings.theme.toLowerCase()}`
-            : undefined
-        }
+            : undefined,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         suppressHydrationWarning
       >
         <TenantProvider settings={tenantSettings}>

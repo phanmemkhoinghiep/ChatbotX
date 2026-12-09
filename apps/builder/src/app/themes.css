@@ -1,3 +1,72 @@
+.theme-binhan {
+  --radius: 0.625rem;
+  --background: #F7F3EB;
+  --foreground: #4A3222;
+  --card: #EDE5D8;
+  --card-foreground: #4A3222;
+  --popover: #F7F3EB;
+  --popover-foreground: #4A3222;
+  --primary: #2D4F43;
+  --primary-foreground: #F7F3EB;
+  --secondary: #EDE5D8;
+  --secondary-foreground: #4A3222;
+  --muted: #EDE5D8;
+  --muted-foreground: #6E4B3A;
+  --accent: #C9A96E;
+  --accent-foreground: #4A3222;
+  --destructive: #B44332;
+  --border: rgba(201, 169, 110, 0.35);
+  --input: rgba(201, 169, 110, 0.45);
+  --ring: #2D4F43;
+  --chart-1: #2D4F43;
+  --chart-2: #C9A96E;
+  --chart-3: #4A3222;
+  --chart-4: #3D6B5B;
+  --chart-5: #6E4B3A;
+  --sidebar: #F7F3EB;
+  --sidebar-foreground: #4A3222;
+  --sidebar-primary: #2D4F43;
+  --sidebar-primary-foreground: #F7F3EB;
+  --sidebar-accent: #EDE5D8;
+  --sidebar-accent-foreground: #4A3222;
+  --sidebar-border: rgba(201, 169, 110, 0.35);
+  --sidebar-ring: #2D4F43;
+}
+
+.dark .theme-binhan {
+  --background: #1C1612;
+  --foreground: #F7F3EB;
+  --card: #261E18;
+  --card-foreground: #F7F3EB;
+  --popover: #261E18;
+  --popover-foreground: #F7F3EB;
+  --primary: #2D4F43;
+  --primary-foreground: #F7F3EB;
+  --secondary: #33271F;
+  --secondary-foreground: #F7F3EB;
+  --muted: #33271F;
+  --muted-foreground: #C9A96E;
+  --accent: #C9A96E;
+  --accent-foreground: #1C1612;
+  --destructive: #D46A5A;
+  --border: rgba(201, 169, 110, 0.22);
+  --input: rgba(201, 169, 110, 0.28);
+  --ring: #C9A96E;
+  --chart-1: #3D6B5B;
+  --chart-2: #C9A96E;
+  --chart-3: #EDE5D8;
+  --chart-4: #2D4F43;
+  --chart-5: #9E7B4F;
+  --sidebar: #18120F;
+  --sidebar-foreground: #F7F3EB;
+  --sidebar-primary: #2D4F43;
+  --sidebar-primary-foreground: #F7F3EB;
+  --sidebar-accent: #261E18;
+  --sidebar-accent-foreground: #F7F3EB;
+  --sidebar-border: rgba(201, 169, 110, 0.22);
+  --sidebar-ring: #C9A96E;
+}
+
 .theme-amber {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

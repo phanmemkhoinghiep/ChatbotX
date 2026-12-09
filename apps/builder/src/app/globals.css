@@ -25,3 +25,13 @@
     display: none !important;
   }
 }
+
+.theme-binhan {
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.theme-binhan h1,
+.theme-binhan h2,
+.theme-binhan .font-serif {
+  font-family: var(--font-serif), Georgia, serif;
+}

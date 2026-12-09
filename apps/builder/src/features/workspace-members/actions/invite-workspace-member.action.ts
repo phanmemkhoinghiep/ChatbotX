@@ -13,7 +13,7 @@ import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
 import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
 import { workspaceActionClient } from "@/lib/safe-action"
 import {
-  getSuperAdminPermissions,
+  getStaffPermissions,
   normalizeContactsPermissions,
 } from "../helpers"
 import { inviteWorkspaceMemberRequest } from "../schema/mutation"
@@ -52,7 +52,7 @@ export const inviteWorkspaceMemberAction = workspaceActionClient
     }
 
     const permissions = isCommunity()
-      ? getSuperAdminPermissions()
+      ? getStaffPermissions()
       : normalizeContactsPermissions(parsedInput.permissions)
 
     const invitation = await invitationService.create({

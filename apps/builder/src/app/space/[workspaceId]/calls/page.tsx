@@ -11,6 +11,7 @@ import {
   hasContactsAccess,
   hasWorkspacePermission,
 } from "@/lib/auth/permission-routes"
+import { requireWorkspaceAdminPage } from "@/lib/auth/require-workspace-permission"
 import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
 
 type CallsPageProps = {
@@ -32,6 +33,7 @@ export default async function CallsPage({
   if (!workspaceId) {
     return notFound()
   }
+  await requireWorkspaceAdminPage(workspaceId)
 
   const userAndWorkspace = await getCurrentUserAndTargetWorkspace(workspaceId)
   if (!userAndWorkspace) {

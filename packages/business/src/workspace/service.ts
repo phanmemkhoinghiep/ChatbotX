@@ -107,7 +107,7 @@ const stableKey = (where: WorkspaceWhere) =>
 
 const PURGE_WORKSPACE_TEARDOWN_CONCURRENCY = 5
 const PURGE_WORKSPACE_MAX_DURATION_MS = 45 * 60 * 1000
-const COMMUNITY_MAX_WORKSPACES = 1
+const COMMUNITY_MAX_WORKSPACES = 10
 const WORKSPACE_LIMIT_LOCK_TIMEOUT_SECONDS = 30
 
 // Every new membership (owner and additional members alike) starts with the

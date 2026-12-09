@@ -6026,7 +6026,7 @@
       "unableToLinkAccount": "We could not link this sign-in to the existing account. Sign in the way you did before, or contact support.",
       "sessionExpired": "The sign-in attempt expired. Please try again.",
       "accessDenied": "Sign-in was cancelled.",
-      "signUpDisabled": "This account does not exist yet and sign-up is disabled. Ask an administrator to create it for you.",
+      "signUpDisabled": "Your Gmail address is not registered with the Bình An Care CRM system. Please contact Bình An Care management for support.",
       "invalidInvitation": "This invitation is invalid or has expired.",
       "generic": "Sign-in failed. Please try again."
     }
@@ -15127,5 +15127,44 @@
       "some": "{channel}: {styles} only",
       "none": "{channel} shows symbols as typed"
     }
+  },
+  "staffNav": {
+    "profile": "Personal Information",
+    "workspace": "Inbox",
+    "myPerformance": "My Performance"
+  },
+  "myPerformance": {
+    "title": "My Performance",
+    "subtitle": "Progress and results of conversations assigned to {name}.",
+    "stats": {
+      "totalAssigned": "Total Assigned",
+      "active": "In Progress",
+      "awaitingReply": "Awaiting Reply",
+      "replied": "Replied",
+      "completed": "Completed"
+    },
+    "recentTitle": "Recently Assigned Conversations",
+    "recentDescription": "Up to 10 most recent conversations assigned to you in this workspace.",
+    "empty": "You have no assigned conversations yet.",
+    "conversationLabel": "Conversation #{id}",
+    "status": {
+      "completed": "Completed",
+      "replied": "Replied",
+      "active": "In Progress"
+    },
+    "openInInbox": "Open in Inbox"
+  },
+  "workspaceAllowedEmails": {
+    "title": "Allowed Emails (Whitelist)",
+    "description": "Only staff emails in this list (along with the workspace owner and system admins) can sign in and access this workspace.",
+    "emailLabel": "Staff email",
+    "emailPlaceholder": "staff@example.com",
+    "add": "Add email",
+    "adding": "Adding...",
+    "empty": "No staff emails in the whitelist yet.",
+    "removeAriaLabel": "Remove {email}",
+    "invalidEmail": "Invalid email address",
+    "addedSuccess": "Email added to whitelist",
+    "removedSuccess": "Email removed from whitelist"
   }
 }

@@ -5335,7 +5335,7 @@
       "unableToLinkAccount": "Không thể liên kết lần đăng nhập này với tài khoản hiện có. Hãy đăng nhập theo cách bạn đã dùng trước đây, hoặc liên hệ hỗ trợ.",
       "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng thử lại.",
       "accessDenied": "Bạn đã huỷ đăng nhập.",
-      "signUpDisabled": "Tài khoản này chưa tồn tại và đăng ký đã bị vô hiệu hóa. Hãy yêu cầu quản trị viên tạo tài khoản cho bạn.",
+      "signUpDisabled": "Địa chỉ Gmail của bạn chưa được đăng ký với hệ thống CRM của Bình An Care. Vui lòng liên hệ với quản lý của Bình An Care để được hỗ trợ",
       "invalidInvitation": "Lời mời này không hợp lệ hoặc đã hết hạn.",
       "generic": "Đăng nhập thất bại. Vui lòng thử lại."
     }
@@ -15127,5 +15127,44 @@
       "some": "{channel}: chỉ {styles}",
       "none": "{channel} hiển thị ký hiệu như đã nhập"
     }
+  },
+  "staffNav": {
+    "profile": "Thông tin cá nhân",
+    "workspace": "Phần làm việc",
+    "myPerformance": "Hiệu suất của bản thân"
+  },
+  "myPerformance": {
+    "title": "Hiệu suất của bản thân",
+    "subtitle": "Thống kê tiến độ và kết quả xử lý công việc được giao cho {name}.",
+    "stats": {
+      "totalAssigned": "Tổng hội thoại được giao",
+      "active": "Đang xử lý",
+      "awaitingReply": "Đang chờ phản hồi",
+      "replied": "Đã phản hồi",
+      "completed": "Đã hoàn tất"
+    },
+    "recentTitle": "Công việc được giao gần đây",
+    "recentDescription": "Danh sách tối đa 10 hội thoại gần nhất được giao cho bạn trong workspace.",
+    "empty": "Bạn chưa có hội thoại nào được giao.",
+    "conversationLabel": "Hội thoại #{id}",
+    "status": {
+      "completed": "Đã hoàn tất",
+      "replied": "Đã phản hồi",
+      "active": "Đang xử lý"
+    },
+    "openInInbox": "Mở trong phần làm việc"
+  },
+  "workspaceAllowedEmails": {
+    "title": "Danh sách Email được phép truy cập (Whitelist)",
+    "description": "Chỉ các email nhân viên trong danh sách này (cùng chủ workspace và admin hệ thống) mới được phép đăng nhập và truy cập workspace.",
+    "emailLabel": "Email nhân viên",
+    "emailPlaceholder": "nhanvien@binhancare.vn",
+    "add": "Thêm email",
+    "adding": "Đang thêm...",
+    "empty": "Chưa có email nhân viên nào trong danh sách whitelist.",
+    "removeAriaLabel": "Xóa {email}",
+    "invalidEmail": "Email không hợp lệ",
+    "addedSuccess": "Đã thêm email vào danh sách whitelist",
+    "removedSuccess": "Đã xóa email khỏi danh sách whitelist"
   }
 }

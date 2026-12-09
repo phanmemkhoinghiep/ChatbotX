@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { AppBreadcrumb } from "@/components/app-breadcrumb"
 import { PipelinesList } from "@/features/pipelines/components/list/pipelines-list"
+import { requireWorkspaceAdminPage } from "@/lib/auth/require-workspace-permission"
 
 export default async function PipelinesPage({
   params,
@@ -13,6 +14,7 @@ export default async function PipelinesPage({
   if (!workspaceId) {
     return notFound()
   }
+  await requireWorkspaceAdminPage(workspaceId)
 
   const t = await getTranslations()
 

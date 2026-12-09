@@ -37,6 +37,10 @@ export const env = createEnv({
     // Exact plain-text token supplied by the OpenAI Plugins portal when it
     // verifies control of the public MCP domain. Keep it server-only.
     OPENAI_APPS_DOMAIN_CHALLENGE: z.string().min(1).optional(),
+    // Google OAuth credentials for social sign-in (optional; falls back to
+    // PlatformCredential in DB when unset).
+    GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   },
   client: {
     NEXT_PUBLIC_BUILDER_URL: z.url(),

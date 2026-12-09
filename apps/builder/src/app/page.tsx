@@ -1,6 +1,7 @@
 import { resolveTenantByDomain } from "@chatbotx.io/auth/tenant"
 import {
   hasOwnCredentialAccess,
+  isAdminEmail,
   isSuperAdmin,
   quotaEnforcementService,
   tenantService,
@@ -56,11 +57,13 @@ export default async function MainPage({
   // else. Enforced in every protected layout/page, not just here.
   enforcePasswordCurrent(user)
 
+  const canCreateWorkspace = isAdminEmail(user.email)
+
   // A user with no membership at all (not invited anywhere) gets a default
   // workspace so MCP/CLI setup does not wait on connecting a channel. Invited
   // users keep the list. A plan-limit failure yields null: fall through to the
   // list rather than redirecting in a loop.
-  if (allWorkspaceMembers.length === 0) {
+  if (allWorkspaceMembers.length === 0 && canCreateWorkspace) {
     const t = await getTranslations("workspaces")
     const workspace = await ensureFirstWorkspace(user.id, {
       name: t("defaultName", { name: user.name || user.email }),
@@ -150,6 +153,7 @@ export default async function MainPage({
           <WorkspacesList
             activeTab={templatesView.activeTab}
             blocked={cloud && blocked}
+            canCreateWorkspace={canCreateWorkspace}
             isAtLimit={atLimit?.workspaces ?? false}
             ownerWorkspaceIds={ownerWorkspaceIds}
             reason={blockReason}

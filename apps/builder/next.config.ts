@@ -55,6 +55,9 @@ const nextConfig: NextConfig = {
     // The Docker build starts from a clean layer and `.next/cache` is not
     // persisted across CI runs, so this cache is written and never read.
     turbopackFileSystemCacheForBuild: false,
+    // Limit build workers on 15GB VPS to avoid OOM during page-data collection.
+    cpus: 2,
+    staticGenerationMaxConcurrency: 2,
   },
   poweredByHeader: false,
   async rewrites() {

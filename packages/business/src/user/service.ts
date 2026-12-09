@@ -177,6 +177,13 @@ class UserService extends BaseService {
     })
   }
 
+  async findManyByEmail(email: string) {
+    return await db.query.userModel.findMany({
+      where: { email },
+      columns: { id: true, email: true },
+    })
+  }
+
   async requestAccountDeletion(props: {
     actor: { userId: string }
     userId: string

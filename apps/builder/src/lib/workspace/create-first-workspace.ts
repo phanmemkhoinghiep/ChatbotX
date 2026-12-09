@@ -1,5 +1,7 @@
 import {
+  isAdminEmail,
   templateInstallIntentService,
+  userService,
   type WorkspaceQuotaConsumption,
   workspaceService,
 } from "@chatbotx.io/business"
@@ -98,6 +100,14 @@ async function callEnsureWorkspace(
     name = DEFAULT_WORKSPACE_NAME,
   }: FirstWorkspaceOptions,
 ): Promise<WorkspaceModel> {
+  const actor = await userService.findById(userId)
+  if (!isAdminEmail(actor?.email)) {
+    throw new ChatbotXException(
+      "Only administrators can create workspaces",
+      "forbidden",
+      403,
+    )
+  }
   return await workspaceService[method]({
     ownerId: userId,
     name,

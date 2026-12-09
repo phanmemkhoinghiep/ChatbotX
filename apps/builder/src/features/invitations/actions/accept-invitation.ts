@@ -5,8 +5,10 @@ import { resolveTenantByDomain } from "@chatbotx.io/auth/tenant"
 import {
   hasWorkspacePermission,
   invitationService,
+  isAdminEmail,
   isWorkspaceScheduledForDeletion,
   quotaEnforcementService,
+  workspaceAllowedEmailService,
   workspaceMemberService,
   workspaceService,
 } from "@chatbotx.io/business"
@@ -17,7 +19,10 @@ import { cookies } from "next/headers"
 import { getTranslations } from "next-intl/server"
 import { z } from "zod"
 import { isCommunity } from "@/env"
-import { getSuperAdminPermissions } from "@/features/workspace-members/helpers"
+import {
+  getStaffPermissions,
+  getSuperAdminPermissions,
+} from "@/features/workspace-members/helpers"
 import { getDomainFromHeader } from "@/lib/domain"
 import { authActionClient } from "@/lib/safe-action"
 
@@ -35,6 +40,20 @@ export const acceptInvitationAction = authActionClient
       code,
       tenantId,
     )
+
+    if (
+      invitation.workspaceId &&
+      !(await workspaceAllowedEmailService.isEmailAllowed({
+        workspaceId: invitation.workspaceId,
+        email: ctx.user.email,
+      }))
+    ) {
+      throw new ChatbotXException(
+        "Email của bạn chưa có trong danh sách được phép truy cập workspace này",
+        "forbidden",
+        403,
+      )
+    }
 
     const existingMember =
       await workspaceMemberService.findByWorkspaceIdAndUserId({
@@ -68,11 +87,12 @@ export const acceptInvitationAction = authActionClient
       }
     }
 
-    // Defense in depth: even though invite-time normalization is the source of
-    // truth, re-force full super-admin permissions for community here so a row
-    // written by any other path can't grant a restricted community member.
+    // Staff invited in community edition receive staff-only permissions
+    // (onlyAssignedContacts + emailAndPhone) unless they are in ADMIN_EMAILS.
     const permissions = isCommunity()
-      ? getSuperAdminPermissions()
+      ? isAdminEmail(ctx.user.email)
+        ? getSuperAdminPermissions()
+        : getStaffPermissions()
       : invitation.permissions
 
     await workspaceMemberService.create({

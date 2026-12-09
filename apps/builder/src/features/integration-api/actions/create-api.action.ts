@@ -3,6 +3,7 @@
 import {
   hasWorkspaceAccess,
   integrationApiService,
+  isAdminEmail,
   workspaceService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
@@ -15,6 +16,14 @@ export const createApiAction = authActionClient
   .action(async ({ parsedInput, ctx }) => {
     const workspaceId = parsedInput.workspaceId ?? undefined
     let ownerId = ctx.user.id
+
+    if (!workspaceId && !isAdminEmail(ctx.user.email)) {
+      throw new ChatbotXException(
+        "Only administrators can create workspaces",
+        "forbidden",
+        403,
+      )
+    }
 
     if (workspaceId) {
       if (!(await hasWorkspaceAccess({ workspaceId, user: ctx.user }))) {

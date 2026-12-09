@@ -15,7 +15,7 @@ import {
 } from "@chatbotx.io/business"
 import type { CredentialType } from "@chatbotx.io/database/partials"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
-import { isCommunity } from "@/env"
+import { env, isCommunity } from "@/env"
 import { getBrokerOrigin } from "@/lib/oauth-broker"
 import { onUserCreated } from "./on-user-created"
 import {
@@ -174,6 +174,19 @@ async function resolveCredentialForTenant(
   // link-social all reject — and the sign-in pages hide the buttons since
   // isSocialLoginEnabledForTenant derives from this same resolver.
   if (isCommunity()) {
+    if (
+      provider === "google" &&
+      env?.GOOGLE_CLIENT_ID &&
+      env?.GOOGLE_CLIENT_SECRET
+    ) {
+      return {
+        credential: {
+          clientId: env.GOOGLE_CLIENT_ID,
+          clientSecret: env.GOOGLE_CLIENT_SECRET,
+        },
+        redirectOrigin: getBrokerOrigin(),
+      }
+    }
     return { credential: null, redirectOrigin: getBrokerOrigin() }
   }
 
@@ -191,6 +204,19 @@ async function resolveCredentialForTenant(
   const clientId = decrypted?.config.clientId
   const clientSecret = decrypted?.config.clientSecret
   if (!(clientId && clientSecret)) {
+    if (
+      provider === "google" &&
+      env?.GOOGLE_CLIENT_ID &&
+      env?.GOOGLE_CLIENT_SECRET
+    ) {
+      return {
+        credential: {
+          clientId: env.GOOGLE_CLIENT_ID,
+          clientSecret: env.GOOGLE_CLIENT_SECRET,
+        },
+        redirectOrigin: getBrokerOrigin(),
+      }
+    }
     return { credential: null, redirectOrigin }
   }
 

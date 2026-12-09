@@ -1,5 +1,14 @@
 import { createId } from "@chatbotx.io/utils"
-import { and, type DatabaseClient, db, eq, isNull, sql } from "../../client"
+import {
+  and,
+  type DatabaseClient,
+  db,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+  sql,
+} from "../../client"
 import { conversationModel } from "../../schema"
 import type { ConversationModel } from "../../types"
 
@@ -213,4 +222,67 @@ export async function unassignUserBatch(
   `)
 
   return result.rows.length
+}
+
+export async function getAssignedPerformanceSummary(
+  params: { workspaceId: string; userId: string; limit?: number },
+  tx: DatabaseClient = db,
+) {
+  const { workspaceId, userId, limit = 10 } = params
+  const baseScope = and(
+    eq(conversationModel.workspaceId, workspaceId),
+    eq(conversationModel.assignedUserId, userId),
+  )
+
+  const [
+    totalAssigned,
+    activeCount,
+    completedCount,
+    repliedCount,
+    awaitingReplyCount,
+    recentAssigned,
+  ] = await Promise.all([
+    tx.$count(conversationModel, baseScope),
+    tx.$count(
+      conversationModel,
+      and(baseScope, isNull(conversationModel.archivedAt)),
+    ),
+    tx.$count(
+      conversationModel,
+      and(baseScope, isNotNull(conversationModel.archivedAt)),
+    ),
+    tx.$count(
+      conversationModel,
+      and(baseScope, isNotNull(conversationModel.adminRepliedAt)),
+    ),
+    tx.$count(
+      conversationModel,
+      and(
+        baseScope,
+        isNull(conversationModel.archivedAt),
+        isNotNull(conversationModel.awaitingHumanReplySince),
+      ),
+    ),
+    tx
+      .select({
+        id: conversationModel.id,
+        assignedUserAt: conversationModel.assignedUserAt,
+        lastActivityAt: conversationModel.lastActivityAt,
+        archivedAt: conversationModel.archivedAt,
+        adminRepliedAt: conversationModel.adminRepliedAt,
+      })
+      .from(conversationModel)
+      .where(baseScope)
+      .orderBy(desc(conversationModel.lastActivityAt))
+      .limit(limit),
+  ])
+
+  return {
+    totalAssigned,
+    activeCount,
+    completedCount,
+    repliedCount,
+    awaitingReplyCount,
+    recentAssigned,
+  }
 }

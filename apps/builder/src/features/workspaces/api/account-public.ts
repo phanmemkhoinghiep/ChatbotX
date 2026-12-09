@@ -1,8 +1,10 @@
 import {
+  isAdminEmail,
   isWorkspaceScheduledForDeletion,
   workspaceService,
 } from "@chatbotx.io/business"
 import {
+  ChatbotXException,
   conflictException,
   notFoundException,
 } from "@chatbotx.io/business/errors"
@@ -80,6 +82,13 @@ export const workspacesPublicRouter = {
     .output(workspaceResource)
     .errors(possibleErrorsOnCreatingWorkspace)
     .handler(async ({ context, input }) => {
+      if (!isAdminEmail(context.user.email)) {
+        throw new ChatbotXException(
+          "Only administrators can create workspaces",
+          "forbidden",
+          403,
+        )
+      }
       const denial = await checkWorkspaceOwnerAccess({
         ownerId: context.user.id,
       })

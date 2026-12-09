@@ -20,6 +20,7 @@ import {
   RadioIcon,
   SlidersHorizontalIcon,
   SquareKanbanIcon,
+  UserIcon,
   UsersIcon,
   WebhookIcon,
   WorkflowIcon,
@@ -64,6 +65,8 @@ export function AppSidebar({
   allWorkspaces,
   callHistoryNavVisible,
   canAccessManage,
+  canCreateWorkspace = false,
+  isStaffOnly = false,
   isSuperAdmin,
   permissions,
   quota,
@@ -76,6 +79,8 @@ export function AppSidebar({
    * call-capable channel. */
   callHistoryNavVisible: boolean
   canAccessManage?: boolean
+  canCreateWorkspace?: boolean
+  isStaffOnly?: boolean
   isSuperAdmin?: boolean
   // Runtime may be a partial object (the jsonb column defaults to `{}`);
   // `hasWorkspacePermission` fails closed on any missing flag.
@@ -203,11 +208,34 @@ export function AppSidebar({
     return hasWorkspacePermission(permissions, item.permission)
   }
 
-  const navMain = data.navMain.filter(isNavItemVisible).map((item) => ({
-    ...item,
-    disabled:
-      scheduledForDeletion && !item.url.endsWith(SETTINGS_GENERAL_URL_SEGMENT),
-  }))
+  const staffNavItems = [
+    {
+      title: t("staffNav.profile"),
+      url: "/account",
+      icon: UserIcon,
+      disabled: false,
+    },
+    {
+      title: t("staffNav.workspace"),
+      url: `/space/${workspaceId}/inbox`,
+      icon: MessageCircleMoreIcon,
+      disabled: scheduledForDeletion,
+    },
+    {
+      title: t("staffNav.myPerformance"),
+      url: `/space/${workspaceId}/my-performance`,
+      icon: ChartPieIcon,
+      disabled: scheduledForDeletion,
+    },
+  ]
+
+  const navMain = isStaffOnly
+    ? staffNavItems
+    : data.navMain.filter(isNavItemVisible).map((item) => ({
+        ...item,
+        disabled:
+          scheduledForDeletion && !item.url.endsWith(SETTINGS_GENERAL_URL_SEGMENT),
+      }))
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -219,7 +247,10 @@ export function AppSidebar({
           <BrandIcon alt="Brand" />
         </Link>
         <div className="border-b px-1">
-          <WorkspaceSwitcher workspaces={allWorkspaces} />
+          <WorkspaceSwitcher
+            canCreateWorkspace={canCreateWorkspace}
+            workspaces={allWorkspaces}
+          />
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -229,18 +260,21 @@ export function AppSidebar({
         />
       </SidebarContent>
       <SidebarFooter>
-        <NavUsage
-          metrics={quota.metrics}
-          planStatus={quota.planStatus}
-          trialEndsAt={quota.trialEndsAt}
-        />
+        {!isStaffOnly && (
+          <NavUsage
+            metrics={quota.metrics}
+            planStatus={quota.planStatus}
+            trialEndsAt={quota.trialEndsAt}
+          />
+        )}
         <NavUser
           canAccessManage={canAccessManage}
+          isStaffOnly={isStaffOnly}
           isSuperAdmin={isSuperAdmin}
           planName={quota.planName}
           user={data.user}
         />
-        <NavHelp />
+        {!isStaffOnly && <NavHelp />}
       </SidebarFooter>
     </Sidebar>
   )

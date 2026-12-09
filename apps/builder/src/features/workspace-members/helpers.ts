@@ -8,6 +8,19 @@ export function getSuperAdminPermissions(): WorkspaceMemberPermissions {
   return { ...FULL_WORKSPACE_MEMBER_PERMISSIONS }
 }
 
+export function getStaffPermissions(): WorkspaceMemberPermissions {
+  return {
+    superAdmin: false,
+    analytics: false,
+    flows: false,
+    broadcast: false,
+    ecommerce: false,
+    contacts: false,
+    onlyAssignedContacts: true,
+    emailAndPhone: true,
+  }
+}
+
 export function normalizeContactsPermissions(
   permissions: WorkspaceMemberPermissions,
 ): WorkspaceMemberPermissions {

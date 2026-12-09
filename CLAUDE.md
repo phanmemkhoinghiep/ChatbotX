@@ -69,3 +69,9 @@ Default to the cheapest tier that fits the task; reserve the top tier for judgme
 - Do not import `db` directly in `apps/` or `integrations/` — the chain is `action | API handler → service (@chatbotx.io/business) → repository (@chatbotx.io/database/repositories) → DB`; app code calls a service, never a repository directly (the one exception is a pure read with zero business logic). See `.agents/rules/data-access.md`.
 - Do not put Node-only code (`node:crypto`, `node:stream`, `fs`, any `process.*` but `env`) in a module the builder's oRPC router reaches — it lands in the Edge instrumentation bundle. Split it into its own file + package subpath (outside `index.ts`) imported only by actions/public API/workers; never gate `instrumentation.ts` instead. Guarded by `apps/builder/__tests__/edge-instrumentation-graph.test.ts`; see AGENTS.md invariant 25.
 - Do not use dynamic `import()` in tsdown-built code (`packages/*`, `integrations/*`, `apps/worker`, `apps/cli`, `apps/mcp-server`, `apps/javascript-executor`) — it breaks the tsdown build. In `apps/builder/src` dynamic imports and `next/dynamic` are allowed (and preferred for heavy client islands). See `.agents/rules/no-dynamic-import.md`.
+
+## Luật Tiết Kiệm Token (Bắt buộc)
+- **Xóa phiên trước khi giao việc:** Trước khi gửi bất kỳ Task Brief mới nào qua `tmux`, `claude-chinh` bắt buộc gửi `/clear` cho Worker và chờ phiên trống rồi mới giao việc.
+- **Cấm mở sub-agent khảo sát:** `claude-chinh` không tự sinh agent con để quét repo; chỉ tìm kiếm trực tiếp bằng `rg`/`find` theo đường dẫn cụ thể.
+- **Khóa phạm vi đọc file:** Chỉ đọc đúng các file liên quan trong Task Brief; cấm đọc `pnpm-lock.yaml`, `package-lock.json`, `node_modules/` hoặc file log dài.
+- **Chặn vòng lặp sửa lỗi:** Nếu Worker chạy build/test thất bại quá 3 lần liên tiếp ở cùng một lỗi, phải dừng ngay và báo cáo log lỗi ngắn gọn cho `claude-chinh`.

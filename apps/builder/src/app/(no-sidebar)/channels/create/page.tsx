@@ -1,4 +1,5 @@
 import {
+  isAdminEmail,
   platformCredentialService,
   templateInstallIntentService,
   tenantService,
@@ -21,7 +22,7 @@ import { generateZaloRedirectUri } from "@/features/integration-zalo/libs/zalo"
 import { ZALO_PERSONAL_CONNECT_PARAM } from "@/features/integration-zalo-personal/lib/constants"
 import { continuesInstallIntent } from "@/features/templates/lib/install-intent-marker"
 import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
-import { getCurrentUserId } from "@/lib/auth/utils"
+import { getCurrentUser } from "@/lib/auth/utils"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import {
@@ -54,9 +55,14 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
 
   const selectedChannel = searchParams.channel
 
-  const userId = await getCurrentUserId()
-  if (!userId) {
+  const user = await getCurrentUser()
+  if (!user) {
     return notFound()
+  }
+  const userId = user.id
+
+  if (!workspaceId && !isAdminEmail(user.email)) {
+    redirect("/")
   }
 
   // Server-side, so a tab that never left a dashboard can not pick up a choice

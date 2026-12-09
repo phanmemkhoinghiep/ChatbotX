@@ -1,5 +1,6 @@
 "use server"
 
+import { isAdminEmail } from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import {
@@ -92,6 +93,23 @@ export async function resolveGuardedWorkspaceId(
   }
   await requireWorkspacePermission(workspaceId, key)
   return workspaceId
+}
+
+export async function requireWorkspaceAdminPage(
+  workspaceId: string,
+): Promise<WorkspaceAccess> {
+  const userAndWorkspace = await getCurrentUserAndTargetWorkspace(workspaceId)
+  if (!userAndWorkspace) {
+    notFound()
+  }
+  const isAdmin =
+    userAndWorkspace.isSupportSession ||
+    userAndWorkspace.user.id === userAndWorkspace.targetWorkspace.ownerId ||
+    isAdminEmail(userAndWorkspace.user.email)
+  if (!isAdmin) {
+    notFound()
+  }
+  return userAndWorkspace
 }
 
 type MemberGuardedWorkspace = {

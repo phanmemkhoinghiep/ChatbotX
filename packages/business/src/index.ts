@@ -1,4 +1,6 @@
 export * from "./account-api-token"
+export * from "./admin-emails"
+export * from "./workspace-allowed-email"
 export * from "./admin-workspace"
 export * from "./ads-analytics"
 export * from "./ads-conversion"

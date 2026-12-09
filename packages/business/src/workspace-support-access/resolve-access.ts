@@ -4,7 +4,12 @@ import type {
   WorkspaceMemberModel,
   WorkspaceModel,
 } from "@chatbotx.io/database/types"
+import { isAdminEmail } from "../admin-emails"
 import { workspaceService } from "../workspace/service"
+import {
+  STAFF_ONLY_PERMISSIONS,
+  workspaceAllowedEmailService,
+} from "../workspace-allowed-email/service"
 import { workspaceMemberService } from "../workspace-member/service"
 import { resolveWorkspaceMembership } from "../workspace-member/synthetic"
 
@@ -47,6 +52,26 @@ export async function resolveWorkspaceAccess<
   })
   if (!member) {
     return
+  }
+
+  // Enforce workspace email whitelist for regular members (admins in ADMIN_EMAILS,
+  // workspace owners, and platform support sessions bypass the whitelist).
+  if (realMember && user.id !== workspace.ownerId && !isAdminEmail(user.email)) {
+    const allowed = await workspaceAllowedEmailService.isEmailAllowed({
+      workspaceId,
+      email: user.email,
+    })
+    if (!allowed) {
+      return
+    }
+    return {
+      workspace,
+      member: {
+        ...member,
+        permissions: { ...STAFF_ONLY_PERMISSIONS },
+      },
+      isSupportSession: false,
+    }
   }
 
   return { workspace, member, isSupportSession: !realMember }

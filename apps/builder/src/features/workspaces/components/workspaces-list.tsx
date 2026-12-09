@@ -16,7 +16,7 @@ import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { UpgradePlanButton } from "@/enterprise/features/billing/upgrade-plan-dialog"
-import { isCloud, isCommunity } from "@/env"
+import { isCloud } from "@/env"
 import { formatScheduleTime } from "../helpers"
 import type { HomeTab } from "../schema/home-search-params"
 import type { WorkspaceResource } from "../schema/resource"
@@ -32,6 +32,7 @@ type WorkspacesListProps = {
   workspaces: WorkspaceResource[]
   isAtLimit?: boolean
   blocked?: boolean
+  canCreateWorkspace?: boolean
   /** Why creation is blocked; picks the create-card copy. Defaults to the plan/trial message. */
   reason?: "status" | "mac" | null
   ownerWorkspaceIds?: string[]
@@ -202,6 +203,7 @@ const WorkspacesList = async ({
   workspaces,
   isAtLimit = false,
   blocked = false,
+  canCreateWorkspace = false,
   reason,
   ownerWorkspaceIds = [],
   superAdminWorkspaceIds = [],
@@ -214,11 +216,7 @@ const WorkspacesList = async ({
   const createLabel = t("actions.createFeature", {
     feature: t("fields.workspace.label"),
   })
-  // Community hides the card once a workspace exists (self-hosted installs
-  // are meant to stay single-workspace), but a user with ZERO workspaces has
-  // no other path to `/channels/create` anywhere on this page — hiding it
-  // here leaves them stuck on a static "no workspaces" message forever.
-  const showCreateCard = !isCommunity() || workspaces.length === 0
+  const showCreateCard = canCreateWorkspace
   const ownerIds = new Set(ownerWorkspaceIds)
   const superAdminIds = new Set(superAdminWorkspaceIds)
   const ownerLabel = t("home.owner")
