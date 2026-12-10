@@ -12,12 +12,14 @@ import {
   BrainIcon,
   ChartPieIcon,
   ChevronsRight,
+  Grid2x2PlusIcon,
   LightbulbIcon,
   type LucideIcon,
   MessageCircleMoreIcon,
   NewspaperIcon,
   PhoneCallIcon,
   RadioIcon,
+  ShieldCheckIcon,
   SlidersHorizontalIcon,
   SquareKanbanIcon,
   UserIcon,
@@ -229,6 +231,19 @@ export function AppSidebar({
     },
   ]
 
+  const platformAdminNavItems = [
+    {
+      title: t("platformAdmin.platformCredentials.title"),
+      url: "/admin/platform-credentials",
+      icon: Grid2x2PlusIcon,
+    },
+    {
+      title: t("platformAdmin.admins.title"),
+      url: "/admin/admins",
+      icon: ShieldCheckIcon,
+    },
+  ]
+
   const navMain = isStaffOnly
     ? staffNavItems
     : data.navMain.filter(isNavItemVisible).map((item) => ({
@@ -258,6 +273,9 @@ export function AppSidebar({
           disabledTooltip={t("workspace.deletion.navDisabledTooltip")}
           items={navMain}
         />
+        {!isStaffOnly && isSuperAdmin && (
+          <NavMain items={platformAdminNavItems} label={t("actions.admin")} />
+        )}
       </SidebarContent>
       <SidebarFooter>
         {!isStaffOnly && (
