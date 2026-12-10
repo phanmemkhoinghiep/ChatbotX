@@ -44,6 +44,7 @@ import { getTranslations } from "next-intl/server"
 import { isAllowedGuestOrigin } from "@/features/integration-webchat/lib/authorized-domain"
 import { verifyWebchatAccessToken } from "@/features/integration-webchat/lib/webchat-access-token"
 import { shouldRunWebchatChallenge } from "@/features/messages/lib/should-run-webchat-challenge"
+import { syncWebchatParentUrlLanguage } from "@/features/translation/lib/webchat-language"
 import { getDomainFromHeader } from "@/lib/domain"
 import { logger } from "@/lib/log"
 import {
@@ -142,6 +143,13 @@ export async function handleCreateWebchatMessage({
 
   const { conversation, isNewContact, contact, contactInbox } =
     await getConversationFromInput(parsedInput, integrationWebchat, workspace)
+
+  await syncWebchatParentUrlLanguage({
+    workspaceId: parsedInput.workspaceId,
+    workspaceLanguage: workspace.language,
+    conversation,
+    parentUrl: parsedInput.parentUrl,
+  })
 
   if (
     "init" in parsedInput &&
