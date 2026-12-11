@@ -22,6 +22,7 @@ import {
   normalizeAuthorizedWebSearchDomains,
   normalizeMcpContent,
 } from "@chatbotx.io/ai/server"
+import { translationProviderOptions } from "@chatbotx.io/ai/translation"
 import type {
   AIAgentActionRule,
   AIAgentModelConfig,
@@ -287,6 +288,7 @@ export async function generateAIReplyText(
         messages,
         maxOutputTokens: aiAgent.maxOutputTokens,
         temperature: aiAgent.temperature,
+        providerOptions: translationProviderOptions(modelConfig.model),
         tools: {},
         toolChoice: "none",
         stopWhen: isStepCount(1),
@@ -891,6 +893,7 @@ async function runAIReply(
       messages,
       maxOutputTokens: aiAgent.maxOutputTokens,
       temperature: aiAgent.temperature,
+      providerOptions: translationProviderOptions(modelConfig.model),
       tools,
       toolChoice: hasTools ? "auto" : "none",
       stopWhen: isStepCount(5),
