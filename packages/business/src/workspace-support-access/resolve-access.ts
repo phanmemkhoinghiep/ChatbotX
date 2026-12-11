@@ -6,10 +6,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import { isAdminEmail } from "../admin-emails"
 import { workspaceService } from "../workspace/service"
-import {
-  STAFF_ONLY_PERMISSIONS,
-  workspaceAllowedEmailService,
-} from "../workspace-allowed-email/service"
+import { workspaceAllowedEmailService } from "../workspace-allowed-email/service"
 import { workspaceMemberService } from "../workspace-member/service"
 import { resolveWorkspaceMembership } from "../workspace-member/synthetic"
 
@@ -56,6 +53,9 @@ export async function resolveWorkspaceAccess<
 
   // Enforce workspace email whitelist for regular members (admins in ADMIN_EMAILS,
   // workspace owners, and platform support sessions bypass the whitelist).
+  // Permissions come from the member's persisted WorkspaceMember row (seeded
+  // to STAFF_ONLY_PERMISSIONS on initial sync) so admin-granted permissions
+  // take effect rather than being overwritten on every request.
   if (realMember && user.id !== workspace.ownerId && !isAdminEmail(user.email)) {
     const allowed = await workspaceAllowedEmailService.isEmailAllowed({
       workspaceId,
@@ -63,14 +63,6 @@ export async function resolveWorkspaceAccess<
     })
     if (!allowed) {
       return
-    }
-    return {
-      workspace,
-      member: {
-        ...member,
-        permissions: { ...STAFF_ONLY_PERMISSIONS },
-      },
-      isSupportSession: false,
     }
   }
 

@@ -129,6 +129,30 @@ const buildResumeWaitJob = (
   },
 })
 
+const buildResumeHumanReplyTimeoutJob = (
+  row: SmartDelayRow,
+  extras?: SmartDelayResumeJobExtras,
+): SmartDelayJobSpec => ({
+  name: IntegrationJobAction.resumeHumanReplyTimeout,
+  opts: flowContinuationJobOptions(resolveResumeMetadata(row, extras)),
+  data: {
+    type: IntegrationJobAction.resumeHumanReplyTimeout,
+    data: { smartDelayId: row.id },
+  },
+})
+
+const buildResumeChannelTotalTimeoutJob = (
+  row: SmartDelayRow,
+  extras?: SmartDelayResumeJobExtras,
+): SmartDelayJobSpec => ({
+  name: IntegrationJobAction.resumeChannelTotalTimeout,
+  opts: flowContinuationJobOptions(resolveResumeMetadata(row, extras)),
+  data: {
+    type: IntegrationJobAction.resumeChannelTotalTimeout,
+    data: { smartDelayId: row.id },
+  },
+})
+
 export const smartDelayResumeJobFactories: Record<
   SmartDelayType,
   (row: SmartDelayRow, extras?: SmartDelayResumeJobExtras) => SmartDelayJobSpec
@@ -137,6 +161,8 @@ export const smartDelayResumeJobFactories: Record<
   [smartDelayTypes.enum.followUp]: buildResumeFollowUpJob,
   [smartDelayTypes.enum.quickReplyFollowUp]: buildResumeQuickReplyFollowUpJob,
   [smartDelayTypes.enum.stepInputTimeout]: buildResumeStepInputTimeoutJob,
+  [smartDelayTypes.enum.humanReplyTimeout]: buildResumeHumanReplyTimeoutJob,
+  [smartDelayTypes.enum.channelTotalTimeout]: buildResumeChannelTotalTimeoutJob,
 }
 
 /** Persists a delay; null when it must not be armed (see the handler). */
@@ -154,6 +180,16 @@ const smartDelayPersistenceHandlers: Record<
     await smartDelayService.upsertQuickReplyFollowUp({ data }),
   [smartDelayTypes.enum.stepInputTimeout]: async (data) =>
     await smartDelayService.upsertStepInputTimeout({ data }),
+  [smartDelayTypes.enum.humanReplyTimeout]: async (data) =>
+    await smartDelayService.upsertConversationTimeout({
+      type: "humanReplyTimeout",
+      data,
+    }),
+  [smartDelayTypes.enum.channelTotalTimeout]: async (data) =>
+    await smartDelayService.upsertConversationTimeout({
+      type: "channelTotalTimeout",
+      data,
+    }),
 }
 
 export async function scheduleSmartDelayResume(props: {

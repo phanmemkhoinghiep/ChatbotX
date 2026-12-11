@@ -18,13 +18,13 @@ import {
 import { connectionStateService } from "../connection/state-service"
 import { ChatbotXException } from "../errors"
 import { inboxService } from "../inbox/service"
-import { assertPublicUrl } from "../net/ssrf-guard"
 import { dispatchStagedInstalls } from "../template/installation-dispatch"
 import type { WorkspaceQuotaConsumption } from "../workspace/quota-consumption"
 import {
   generateApiChannelToken,
   generateSigningSecret,
 } from "../workspace-api-token/credentials"
+import { assertApiCallbackUrl } from "./callback-url"
 
 type ConnectIntegrationApiInput = {
   ownerId: string
@@ -189,7 +189,7 @@ class IntegrationApiService extends BaseService {
     const callbackUrl = input.callbackUrl ?? null
     if (callbackUrl) {
       try {
-        await assertPublicUrl(callbackUrl, "API channel callback URL")
+        await assertApiCallbackUrl(callbackUrl, "API channel callback URL")
       } catch (error) {
         throw new ChatbotXException(
           error instanceof Error

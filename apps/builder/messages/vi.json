@@ -6166,6 +6166,26 @@
       "enabled": "Đang bật",
       "disabled": "Đang tắt",
       "description": "Nếu bật thì bot sẽ tự động đánh dấu tin nhắn bot là đã đọc"
+    },
+    "channelTimeout": {
+      "label": "Timeout & KPI theo kênh",
+      "title": "Cấu hình Timeout & KPI Tổng thể theo từng kênh",
+      "description": "CRM điều phối trung tâm: chờ nhân viên trực ca phản hồi trước khi chuyển sang AI Agent; nếu AI không trả lời được, hệ thống đợi hết KPI tổng thể để tự gửi tin nhắn mặc định về lại kênh.",
+      "empty": "Chưa có kênh nào được kết nối trong workspace này.",
+      "enable": "Bật KPI Timeout kênh",
+      "preferHumanFirst": "Chờ nhân viên trả lời trước khi chuyển AI Agent",
+      "preferHumanFirstHint": "Khi bật, tin nhắn mới của khách đợi nhân viên hết thời gian quy định rồi mới bàn giao cho AI Agent.",
+      "humanTarget": "Timeout Nhân viên (giây)",
+      "humanTargetHint": "Thời gian chờ nhân viên trực ca trước khi chuyển AI Agent.",
+      "aiTarget": "Timeout AI Agent (giây)",
+      "aiTargetHint": "Thời gian tối đa AI Agent được phép xử lý và phản hồi.",
+      "totalTarget": "KPI Timeout Tổng thể (giây)",
+      "totalTargetHint": "Phải lớn hơn hoặc bằng Timeout Nhân viên + Timeout AI Agent.",
+      "totalMinimumHint": "Tối thiểu: {min} giây (Nhân viên {human}s + AI {ai}s).",
+      "totalBelowMinError": "Không được thấp hơn tổng Nhân viên ({human}s) + AI ({ai}s) = {min} giây.",
+      "defaultFlow": "Flow / Tin nhắn mặc định khi quá KPI tổng",
+      "defaultFlowHint": "Tự động gửi về kênh gốc nếu quá Timeout tổng mà cả nhân viên và AI đều chưa trả lời.",
+      "useWorkspaceDefault": "Dùng Default Reply của Workspace"
     }
   },
   "inboxTeams": {
@@ -15166,5 +15186,85 @@
     "invalidEmail": "Email không hợp lệ",
     "addedSuccess": "Đã thêm email vào danh sách whitelist",
     "removedSuccess": "Đã xóa email khỏi danh sách whitelist"
+  },
+  "n8nTracking": {
+    "navTitle": "Tracking n8n & Nhân viên",
+    "title": "Theo dõi n8n & Đánh giá Nhân viên",
+    "subtitle": "Hệ thống log khép kín & chấm KPI nhân viên từ tương tác n8n, tin nhắn Inbox và xử lý job Pipeline CRM.",
+    "refresh": "Làm mới",
+    "filters": {
+      "searchPlaceholder": "Tìm nội dung, hành động, workflow, execution ID...",
+      "allAgents": "Tất cả nhân viên",
+      "allWorkflows": "Tất cả workflow",
+      "allDirections": "Tất cả chiều",
+      "allStatuses": "Tất cả trạng thái",
+      "fromDate": "Từ ngày",
+      "toDate": "Đến ngày",
+      "apply": "Lọc",
+      "reset": "Đặt lại"
+    },
+    "directions": {
+      "inbound": "Chiều vào (Inbound)",
+      "outbound": "Chiều ra (Outbound)",
+      "workflow": "Workflow Trigger"
+    },
+    "statuses": {
+      "success": "Thành công",
+      "failed": "Lỗi",
+      "pending": "Đang chờ"
+    },
+    "kpi": {
+      "totalInteractions": "Tổng tương tác n8n",
+      "breakdown": "{inbound} vào / {outbound} ra / {workflow} workflow",
+      "successRate": "Tỉ lệ thành công",
+      "failedCount": "{failed} lỗi",
+      "attributedAgents": "Gắn định danh Agent",
+      "attributedShare": "{percent}% gắn userId nhân viên",
+      "avgLatency": "Độ trễ trung bình",
+      "msUnit": "ms",
+      "noData": "—"
+    },
+    "agents": {
+      "title": "Thống kê công việc & Đánh giá nhân viên",
+      "description": "Tổng hợp khép kín theo từng Agent ID: số tin nhắn trực tiếp trên Inbox, tương tác qua n8n/API, tốc độ phản hồi SLA và kết quả Pipeline CRM.",
+      "empty": "Chưa có thành viên nào trong workspace.",
+      "agent": "Nhân viên (Agent / User ID)",
+      "inboxReplies": "Tin nhắn Inbox",
+      "apiReplies": "qua n8n/API",
+      "avgResponse": "Tốc độ phản hồi / SLA",
+      "pipelineJobs": "Xử lý Pipeline (Thắng)",
+      "n8nInteractions": "Log n8n (Vào / Ra)",
+      "workflowsUsed": "Số Workflow",
+      "lastActivity": "Hoạt động n8n gần nhất"
+    },
+    "workflows": {
+      "title": "Thống kê theo Workflow n8n",
+      "description": "Sản lượng, tỉ lệ thành công và số nhân viên tham gia theo từng workflow n8n.",
+      "empty": "Chưa có dữ liệu workflow trong khoảng thời gian này.",
+      "workflow": "Workflow n8n",
+      "total": "Tổng lượt",
+      "success": "Thành công",
+      "failed": "Lỗi",
+      "agents": "Số Agent",
+      "avgLatency": "Độ trễ TB",
+      "lastRun": "Chạy gần nhất"
+    },
+    "logs": {
+      "title": "Nhật ký tương tác chi tiết ChatbotX ↔ n8n",
+      "description": "Ghi nhận đầy đủ Agent ID (userId), timestamp, workflow n8n, kênh và nội dung từng lượt tương tác.",
+      "empty": "Không có bản ghi log n8n nào khớp bộ lọc hiện tại.",
+      "timestamp": "Thời gian",
+      "agent": "Agent ID / Nhân viên",
+      "systemOrContact": "Hệ thống / Khách hàng",
+      "workflowAction": "Workflow & Hành động",
+      "directionChannel": "Chiều / Kênh",
+      "content": "Nội dung",
+      "statusLatency": "Trạng thái / Độ trễ",
+      "links": "Liên kết CRM",
+      "openConversation": "Mở hội thoại",
+      "showing": "Hiển thị {start}-{end} / {total} bản ghi",
+      "prev": "Trang trước",
+      "next": "Trang sau"
+    }
   }
 }

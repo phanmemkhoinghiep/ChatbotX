@@ -8,6 +8,7 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { ListInboxTeams } from "@/enterprise/features/inbox-teams/list-inbox-teams"
 import { listInboxTeams } from "@/enterprise/features/inbox-teams/queries"
+import { ChannelTimeoutSettingsCard } from "@/features/inboxes/components/channel-timeout-settings-card"
 import {
   ResponseSlaCard,
   ResponseSlaCardFallback,
@@ -87,6 +88,7 @@ export default async function InboxTeamsPage(props: {
           workspaceId={workspaceId}
         />
       </Suspense>
+      <ChannelTimeoutSettingsCard workspaceId={workspaceId} />
     </div>
   )
 }

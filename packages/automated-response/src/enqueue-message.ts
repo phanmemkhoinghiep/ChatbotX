@@ -36,6 +36,11 @@ export const enqueueMessage = async (props: {
   messageText?: string
   attachmentFileTypes?: readonly FileType[]
   workspaceId: string
+  aiTimeoutMs?: number
+  deferDefaultReplyToTotalTimeout?: boolean
+  totalTimeoutSmartDelayId?: string
+  timeoutDefaultReplyFlowId?: string
+  skipSmartDelay?: boolean
 }): Promise<boolean> => {
   const key = getKey(props)
   let timing = resolveAutomatedResponseTiming(null)
@@ -67,29 +72,33 @@ export const enqueueMessage = async (props: {
   }
 
   try {
-    const workspace = await workspaceService.findById({ id: props.workspaceId })
-    const workspaceDelay = workspace?.smartResponseDelaySeconds
+    if (!props.skipSmartDelay) {
+      const workspace = await workspaceService.findById({ id: props.workspaceId })
+      const workspaceDelay = workspace?.smartResponseDelaySeconds
 
-    if (isSmartResponseDelayOption(workspaceDelay)) {
-      const [keywordRules, aiAgent, hasGlobalRouter] = await Promise.all([
-        hasMatchInput ? loadKeywordRules() : Promise.resolve([]),
-        aiAgentService.findDefault(props.workspaceId),
-        decisionProfileService.hasGlobalRouterEnabled(props.workspaceId),
-      ])
-      const matchesKeyword =
-        hasMatchInput && matchesAnyKeywordRule(matchInput, keywordRules)
+      if (isSmartResponseDelayOption(workspaceDelay)) {
+        const [keywordRules, aiAgent, hasGlobalRouter] = await Promise.all([
+          hasMatchInput ? loadKeywordRules() : Promise.resolve([]),
+          aiAgentService.findDefault(props.workspaceId),
+          decisionProfileService.hasGlobalRouterEnabled(props.workspaceId),
+        ])
+        const matchesKeyword =
+          hasMatchInput && matchesAnyKeywordRule(matchInput, keywordRules)
 
-      timing = resolveAutomatedResponseTiming(
-        isSmartDelayEligible({
-          hasAsyncResponder: Boolean(aiAgent) || hasGlobalRouter,
-          matchesKeyword,
-          workspaceDelay,
-        })
-          ? workspace
-          : null,
-      )
+        timing = resolveAutomatedResponseTiming(
+          isSmartDelayEligible({
+            hasAsyncResponder: Boolean(aiAgent) || hasGlobalRouter,
+            matchesKeyword,
+            workspaceDelay,
+          })
+            ? workspace
+            : null,
+        )
+      } else {
+        timing = resolveAutomatedResponseTiming(workspace)
+      }
     } else {
-      timing = resolveAutomatedResponseTiming(workspace)
+      timing = { delaySeconds: 0, ttlSeconds: timing.ttlSeconds }
     }
   } catch (error) {
     logger.warn(error, "Smart delay lookup failed; using default timing")
@@ -105,6 +114,23 @@ export const enqueueMessage = async (props: {
             conversationId: props.conversationId,
             contactInboxId: props.contactInboxId,
             messageId: props.messageId,
+            ...(props.aiTimeoutMs !== undefined
+              ? { aiTimeoutMs: props.aiTimeoutMs }
+              : {}),
+            ...(props.deferDefaultReplyToTotalTimeout !== undefined
+              ? {
+                  deferDefaultReplyToTotalTimeout:
+                    props.deferDefaultReplyToTotalTimeout,
+                }
+              : {}),
+            ...(props.totalTimeoutSmartDelayId !== undefined
+              ? { totalTimeoutSmartDelayId: props.totalTimeoutSmartDelayId }
+              : {}),
+            ...(props.timeoutDefaultReplyFlowId !== undefined
+              ? {
+                  timeoutDefaultReplyFlowId: props.timeoutDefaultReplyFlowId,
+                }
+              : {}),
           },
         },
         {

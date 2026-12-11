@@ -5,6 +5,8 @@ export const smartDelayTypes = z.enum([
   "followUp",
   "quickReplyFollowUp",
   "stepInputTimeout",
+  "humanReplyTimeout",
+  "channelTotalTimeout",
 ])
 export type SmartDelayType = z.infer<typeof smartDelayTypes>
 

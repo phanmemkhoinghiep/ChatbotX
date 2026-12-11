@@ -107,6 +107,12 @@ export function AppSidebar({
         permission: PERMISSION_NAV.dashboard,
       },
       {
+        title: t("n8nTracking.navTitle"),
+        url: `/space/${workspaceId}/n8n-tracking`,
+        icon: WebhookIcon,
+        permission: PERMISSION_NAV.dashboard,
+      },
+      {
         title: t("fields.inbox.label"),
         url: `/space/${workspaceId}/inbox`,
         icon: MessageCircleMoreIcon,

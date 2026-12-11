@@ -3,6 +3,7 @@ import { resolveWorkspaceAccess } from "../src/workspace-support-access/resolve-
 
 const mocks = vi.hoisted(() => ({
   findForAuth: vi.fn(),
+  isEmailAllowed: vi.fn(),
   isSuperAdmin: vi.fn(),
   isSupportConsentRequired: vi.fn(),
 }))
@@ -19,11 +20,15 @@ vi.mock("../src/workspace/service", () => ({
 vi.mock("../src/workspace-member/service", () => ({
   workspaceMemberService: { findMembership: vi.fn() },
 }))
+vi.mock("../src/workspace-allowed-email/service", () => ({
+  workspaceAllowedEmailService: { isEmailAllowed: mocks.isEmailAllowed },
+}))
 
 const user = { id: "user-1", email: "admin@chatbotx.io" }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.isEmailAllowed.mockResolvedValue(true)
   mocks.isSupportConsentRequired.mockResolvedValue(true)
 })
 
@@ -47,6 +52,62 @@ describe("resolveWorkspaceAccess", () => {
       isSupportSession: false,
     })
     expect(mocks.findForAuth).not.toHaveBeenCalled()
+  })
+
+  test("preserves persisted permissions for whitelisted non-owner members", async () => {
+    const memberPermissions = {
+      superAdmin: false,
+      contacts: true,
+      onlyAssignedContacts: false,
+      emailAndPhone: true,
+    }
+    const realMember = {
+      userId: "agent-1",
+      permissions: memberPermissions as never,
+      workspace: {
+        id: "workspace-1",
+        ownerId: "owner-1",
+        supportAccessUntil: null,
+      } as never,
+    }
+    mocks.isEmailAllowed.mockResolvedValue(true)
+
+    const result = await resolveWorkspaceAccess({
+      realMember,
+      workspaceId: "workspace-1",
+      user: { id: "agent-1", email: "agent@binhancare.vn" },
+    })
+
+    expect(mocks.isEmailAllowed).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      email: "agent@binhancare.vn",
+    })
+    expect(result).toEqual({
+      workspace: realMember.workspace,
+      member: realMember,
+      isSupportSession: false,
+    })
+  })
+
+  test("denies access for non-owner members not in the email whitelist", async () => {
+    const realMember = {
+      userId: "agent-1",
+      permissions: { contacts: true, onlyAssignedContacts: false } as never,
+      workspace: {
+        id: "workspace-1",
+        ownerId: "owner-1",
+        supportAccessUntil: null,
+      } as never,
+    }
+    mocks.isEmailAllowed.mockResolvedValue(false)
+
+    const result = await resolveWorkspaceAccess({
+      realMember,
+      workspaceId: "workspace-1",
+      user: { id: "agent-1", email: "blocked@example.com" },
+    })
+
+    expect(result).toBeUndefined()
   })
 
   test("fetches the workspace and synthesizes a support session when the caller is super admin and support access is enabled", async () => {

@@ -74,6 +74,8 @@ export const IntegrationJobAction = {
   resumeFollowUp: "resumeFollowUp",
   resumeQuickReplyFollowUp: "resumeQuickReplyFollowUp",
   resumeStepInputTimeout: "resumeStepInputTimeout",
+  resumeHumanReplyTimeout: "resumeHumanReplyTimeout",
+  resumeChannelTotalTimeout: "resumeChannelTotalTimeout",
   resolveStepInput: "resolveStepInput",
   blockContact: "blockContact",
   unblockContact: "unblockContact",
@@ -613,6 +615,16 @@ export type IntegrationJobResumeQuickReplyFollowUp = {
 
 export type IntegrationJobResumeStepInputTimeout = {
   type: typeof IntegrationJobAction.resumeStepInputTimeout
+  data: { smartDelayId: string }
+}
+
+export type IntegrationJobResumeHumanReplyTimeout = {
+  type: typeof IntegrationJobAction.resumeHumanReplyTimeout
+  data: { smartDelayId: string }
+}
+
+export type IntegrationJobResumeChannelTotalTimeout = {
+  type: typeof IntegrationJobAction.resumeChannelTotalTimeout
   data: { smartDelayId: string }
 }
 
@@ -1705,6 +1717,8 @@ export type IntegrationJobData =
   | IntegrationJobResumeFollowUp
   | IntegrationJobResumeQuickReplyFollowUp
   | IntegrationJobResumeStepInputTimeout
+  | IntegrationJobResumeHumanReplyTimeout
+  | IntegrationJobResumeChannelTotalTimeout
   | IntegrationJobResolveStepInput
   | IntegrationJobCreateMessage
   | IntegrationJobProcessAutomatedResponse

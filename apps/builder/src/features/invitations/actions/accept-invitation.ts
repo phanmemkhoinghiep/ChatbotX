@@ -18,11 +18,7 @@ import { createId } from "@chatbotx.io/utils"
 import { cookies } from "next/headers"
 import { getTranslations } from "next-intl/server"
 import { z } from "zod"
-import { isCommunity } from "@/env"
-import {
-  getStaffPermissions,
-  getSuperAdminPermissions,
-} from "@/features/workspace-members/helpers"
+import { getSuperAdminPermissions } from "@/features/workspace-members/helpers"
 import { getDomainFromHeader } from "@/lib/domain"
 import { authActionClient } from "@/lib/safe-action"
 
@@ -87,12 +83,8 @@ export const acceptInvitationAction = authActionClient
       }
     }
 
-    // Staff invited in community edition receive staff-only permissions
-    // (onlyAssignedContacts + emailAndPhone) unless they are in ADMIN_EMAILS.
-    const permissions = isCommunity()
-      ? isAdminEmail(ctx.user.email)
-        ? getSuperAdminPermissions()
-        : getStaffPermissions()
+    const permissions = isAdminEmail(ctx.user.email)
+      ? getSuperAdminPermissions()
       : invitation.permissions
 
     await workspaceMemberService.create({

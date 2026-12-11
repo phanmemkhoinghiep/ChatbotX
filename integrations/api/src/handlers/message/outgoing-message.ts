@@ -14,12 +14,32 @@ const messageStatusPayloadSchema = z.object({
   status: z.string(),
 })
 
+const buildDeliveryMetadata = (
+  response: {
+    workflowId?: string
+    workflowName?: string
+    executionId?: string
+    latencyMs?: number
+  } | null,
+) => {
+  if (!response) return undefined
+  const meta = {
+    ...(response.workflowId ? { workflowId: response.workflowId } : {}),
+    ...(response.workflowName ? { workflowName: response.workflowName } : {}),
+    ...(response.executionId ? { executionId: response.executionId } : {}),
+    ...(response.latencyMs !== undefined
+      ? { latencyMs: response.latencyMs }
+      : {}),
+  }
+  return Object.keys(meta).length > 0 ? meta : undefined
+}
+
 export const sendMessage: MessageHandlers<ApiAuthValue>["sendMessage"] = async (
   props,
 ) => {
   const {
     ctx,
-    data: { contact, message, quickReplies },
+    data: { contact, message, quickReplies, sender },
   } = props
 
   if (!ctx.auth.callbackUrl) {
@@ -30,11 +50,13 @@ export const sendMessage: MessageHandlers<ApiAuthValue>["sendMessage"] = async (
   const response = await postSignedEnvelope({
     callbackUrl: ctx.auth.callbackUrl,
     signingSecret: ctx.auth.signingSecret,
+    deliveryId: message.id,
     envelope: {
       event: "message_created",
       timestamp: new Date().toISOString(),
       contact: { id: contact.id, sourceId: contact.sourceId },
       conversation: { id: message.conversationId },
+      ...(sender ? { sender } : {}),
       message: {
         id: message.id,
         text: message.text,
@@ -47,9 +69,11 @@ export const sendMessage: MessageHandlers<ApiAuthValue>["sendMessage"] = async (
     },
   })
 
+  const deliveryMetadata = buildDeliveryMetadata(response)
   return {
     messageIds: response?.messageId ? [response.messageId] : [],
     sentCount: 1,
+    ...(deliveryMetadata ? { deliveryMetadata } : {}),
   }
 }
 
@@ -61,7 +85,7 @@ export const sendFlowStep: MessageHandlers<ApiAuthValue>["sendFlowStep"] =
   async (props) => {
     const {
       ctx,
-      data: { contact, step, quickReplies },
+      data: { contact, step, quickReplies, sender, flowId },
     } = props
 
     const { text, contentAttributes } = mapFlowStepToEnvelope(step)
@@ -77,6 +101,8 @@ export const sendFlowStep: MessageHandlers<ApiAuthValue>["sendFlowStep"] =
         event: "message_created",
         timestamp: new Date().toISOString(),
         contact: { id: contact.id, sourceId: contact.sourceId },
+        ...(sender ? { sender } : {}),
+        ...(flowId ? { flowId } : {}),
         message: {
           text,
           messageType: "outgoing",
@@ -87,9 +113,11 @@ export const sendFlowStep: MessageHandlers<ApiAuthValue>["sendFlowStep"] =
       },
     })
 
+    const deliveryMetadata = buildDeliveryMetadata(response)
     return {
       messageIds: response?.messageId ? [response.messageId] : [],
       sentCount: 1,
+      ...(deliveryMetadata ? { deliveryMetadata } : {}),
     }
   }
 

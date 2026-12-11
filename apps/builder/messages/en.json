@@ -6857,6 +6857,26 @@
       "enabled": "Enabled",
       "disabled": "Disabled",
       "description": "When enabled, the bot automatically marks its own messages as read"
+    },
+    "channelTimeout": {
+      "label": "Channel KPI Timeouts",
+      "title": "Per-Channel KPI & Escalation Timeouts",
+      "description": "Central CRM timeout orchestration: wait for a human agent first, hand over to AI Agent on timeout, and send the default reply back to the channel if overall KPI timeout expires.",
+      "empty": "No channels connected in this workspace yet.",
+      "enable": "Enable channel timeout KPI",
+      "preferHumanFirst": "Wait for human agent before AI handover",
+      "preferHumanFirstHint": "When enabled, inbound messages wait for a human agent reply before escalating to AI Agent.",
+      "humanTarget": "Human agent timeout (seconds)",
+      "humanTargetHint": "Wait duration before bypassing to AI Agent.",
+      "aiTarget": "AI Agent timeout (seconds)",
+      "aiTargetHint": "Max execution budget given to AI Agent.",
+      "totalTarget": "Overall KPI timeout (seconds)",
+      "totalTargetHint": "Must be at least Human timeout + AI timeout.",
+      "totalMinimumHint": "Minimum allowed: {min}s (Human {human}s + AI {ai}s).",
+      "totalBelowMinError": "Cannot be less than Human ({human}s) + AI ({ai}s) = {min}s.",
+      "defaultFlow": "Default reply flow on overall timeout",
+      "defaultFlowHint": "Sent back to the originating channel if neither human nor AI replied in time.",
+      "useWorkspaceDefault": "Use workspace Default Reply"
     }
   },
   "inboxTeams": {
@@ -15166,5 +15186,85 @@
     "invalidEmail": "Invalid email address",
     "addedSuccess": "Email added to whitelist",
     "removedSuccess": "Email removed from whitelist"
+  },
+  "n8nTracking": {
+    "navTitle": "n8n & Staff Tracking",
+    "title": "n8n Tracking & Staff Evaluation",
+    "subtitle": "Closed-loop audit logs and performance evaluation combining n8n workflows, Inbox replies, and CRM Pipeline activity.",
+    "refresh": "Refresh",
+    "filters": {
+      "searchPlaceholder": "Search content, action, workflow, execution ID...",
+      "allAgents": "All agents",
+      "allWorkflows": "All workflows",
+      "allDirections": "All directions",
+      "allStatuses": "All statuses",
+      "fromDate": "From date",
+      "toDate": "To date",
+      "apply": "Apply",
+      "reset": "Reset"
+    },
+    "directions": {
+      "inbound": "Inbound",
+      "outbound": "Outbound",
+      "workflow": "Workflow"
+    },
+    "statuses": {
+      "success": "Success",
+      "failed": "Failed",
+      "pending": "Pending"
+    },
+    "kpi": {
+      "totalInteractions": "Total n8n Interactions",
+      "breakdown": "{inbound} in / {outbound} out / {workflow} workflow",
+      "successRate": "Success Rate",
+      "failedCount": "{failed} failed",
+      "attributedAgents": "Agent-Attributed",
+      "attributedShare": "{percent}% linked to userId",
+      "avgLatency": "Avg Latency",
+      "msUnit": "ms",
+      "noData": "—"
+    },
+    "agents": {
+      "title": "Staff Workload & KPI Evaluation",
+      "description": "Combines direct Inbox human replies, n8n workflow actions, and CRM Pipeline deals per member in this period.",
+      "empty": "No workspace members found.",
+      "agent": "Agent (User ID)",
+      "inboxReplies": "Inbox Replies",
+      "apiReplies": "via n8n/API",
+      "avgResponse": "Avg Response / SLA",
+      "pipelineJobs": "Pipeline Actions (Won)",
+      "n8nInteractions": "n8n Logs (In / Out)",
+      "workflowsUsed": "Workflows",
+      "lastActivity": "Last n8n Activity"
+    },
+    "workflows": {
+      "title": "Workflow Breakdown",
+      "description": "Volume, success rate, and agent participation by n8n workflow.",
+      "empty": "No workflow activity in this date range.",
+      "workflow": "Workflow",
+      "total": "Total",
+      "success": "Success",
+      "failed": "Failed",
+      "agents": "Agents",
+      "avgLatency": "Avg Latency",
+      "lastRun": "Last Run"
+    },
+    "logs": {
+      "title": "Detailed n8n Interaction Logs",
+      "description": "Every request & reply between ChatbotX and n8n with agent userId, timestamp, workflow, and content.",
+      "empty": "No n8n interaction logs match the current filters.",
+      "timestamp": "Timestamp",
+      "agent": "Agent (User ID)",
+      "systemOrContact": "System / Contact",
+      "workflowAction": "Workflow & Action",
+      "directionChannel": "Direction / Channel",
+      "content": "Content",
+      "statusLatency": "Status / Latency",
+      "links": "CRM Link",
+      "openConversation": "Open Inbox",
+      "showing": "Showing {start}-{end} of {total} logs",
+      "prev": "Previous",
+      "next": "Next"
+    }
   }
 }

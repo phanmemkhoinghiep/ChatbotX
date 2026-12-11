@@ -151,6 +151,7 @@ import { minigameRelations } from "./minigame"
 import { minigameContactRelations } from "./minigame-contact"
 import { minigamePlayRelations } from "./minigame-play"
 import { mobileRefreshTokenRelations } from "./mobile-refresh-token"
+import { n8nInteractionLogRelations } from "./n8n-interaction-log"
 import { oauthAccessTokenRelations } from "./oauth-access-token"
 import { oauthClientRelations } from "./oauth-client"
 import { oauthClientAssertionRelations } from "./oauth-client-assertion"
@@ -432,4 +433,5 @@ export const relations = {
   ...workingHoursRelations,
   ...analyticsAgentResponseEventRelations,
   ...pipelineRelations,
+  ...n8nInteractionLogRelations,
 }

@@ -2,6 +2,7 @@
 
 import {
   automatedResponseService,
+  dispatchInboundWithChannelTimeouts,
   isKeywordMediaFileType,
 } from "@chatbotx.io/automated-response"
 import {
@@ -409,27 +410,19 @@ export async function handleCreateWebchatMessage({
     ) {
       const isConversationActive =
         await conversationService.ensureActive(conversation)
-      if (isConversationActive) {
-        promises.push(
-          automatedResponseService.enqueue({
-            conversationId: conversation.id,
-            contactInboxId: contactInbox.id,
-            messageId: newMessage.id,
-            messageText: newMessage.text ?? undefined,
-            attachmentFileTypes,
-            workspaceId: conversation.workspaceId,
-          }),
-        )
-      } else if (newMessage.text) {
-        promises.push(
-          automatedResponseService.enqueueHandoffReentry({
-            conversationId: conversation.id,
-            contactInboxId: contactInbox.id,
-            messageId: newMessage.id,
-            workspaceId: conversation.workspaceId,
-          }),
-        )
-      }
+      promises.push(
+        dispatchInboundWithChannelTimeouts({
+          workspaceId: conversation.workspaceId,
+          inboxId: contactInbox.inboxId,
+          conversationId: conversation.id,
+          contactInboxId: contactInbox.id,
+          messageId: newMessage.id,
+          messageCreatedAt: newMessage.createdAt,
+          messageText: newMessage.text ?? undefined,
+          attachmentFileTypes,
+          isConversationActive,
+        }),
+      )
     }
 
     if (isNewContact && contactInbox.sourceId) {
@@ -454,7 +447,15 @@ export async function handleCreateWebchatMessage({
     }
 
     if (promises.length > 0) {
-      await Promise.allSettled(promises)
+      const results = await Promise.allSettled(promises)
+      for (const res of results) {
+        if (res.status === "rejected") {
+          logger.warn(
+            { err: res.reason, conversationId: conversation.id },
+            "createWebchatMessage: background dispatch promise rejected",
+          )
+        }
+      }
     }
 
     // Not part of the best-effort list above: if this enqueue fails the

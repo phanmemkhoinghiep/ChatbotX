@@ -42,6 +42,10 @@ import { coexistInstagramSync } from "./handlers/coexist/instagram-sync"
 import { coexistMessengerSync } from "./handlers/coexist/messenger-sync"
 import { coexistWhatsappBuffer } from "./handlers/coexist/whatsapp-buffer"
 import { coexistWhatsappFlush } from "./handlers/coexist/whatsapp-flush"
+import {
+  runChannelTotalTimeoutResume,
+  runHumanReplyTimeoutResume,
+} from "./handlers/channel-timeout-resume"
 import { processCommentAutomation } from "./handlers/comment-automation"
 import { runDeferredCommentPrivateReply } from "./handlers/comment-automation/deferred-private-reply"
 import { runAsMissedCommentReplay } from "./handlers/comment-automation/replay-priority"
@@ -390,6 +394,14 @@ function startIntegrationWorker() {
             }
             case IntegrationJobAction.resumeStepInputTimeout: {
               await runStepInputTimeoutResume(job.data.data)
+              return
+            }
+            case IntegrationJobAction.resumeHumanReplyTimeout: {
+              await runHumanReplyTimeoutResume(job.data.data)
+              return
+            }
+            case IntegrationJobAction.resumeChannelTotalTimeout: {
+              await runChannelTotalTimeoutResume(job.data.data)
               return
             }
             case IntegrationJobAction.resolveStepInput: {

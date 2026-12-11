@@ -63,6 +63,12 @@ import type {
   ChatJobSendTyping,
 } from "@chatbotx.io/worker-config"
 import {
+  type ApiOutboundSender,
+  previewFlowStepContent,
+  recordApiOutboundLog,
+  resolveApiOutboundSender,
+} from "./n8n-outbound-log"
+import {
   settleCommentAutomationDelivered,
   settleCommentAutomationFailure,
 } from "../../lib/comment-automation-anchor"
@@ -450,6 +456,13 @@ export async function sendMessageToChannel(
       sendFrom,
       workspaceId: conversation.workspaceId,
     })
+    const isApiChannel = contactInbox.channel === channelTypes.enum.api
+    const apiSender: ApiOutboundSender | undefined = isApiChannel
+      ? await resolveApiOutboundSender({
+          senderType: message.senderType,
+          senderId: message.senderId,
+        })
+      : undefined
     const handlerData = {
       ctx,
       data: {
@@ -464,6 +477,7 @@ export async function sendMessageToChannel(
         quickReplies: isComment ? undefined : quickReplies,
         metadata,
         sendFrom,
+        ...(apiSender ? { sender: apiSender } : {}),
       },
     }
 
@@ -473,32 +487,64 @@ export async function sendMessageToChannel(
     // Captured BEFORE dispatch so an implicit take (`recordServiceSent`) is
     // stamped at send time, not after — see that function's `dispatchedAt`.
     const dispatchedAt = new Date()
+    const startedAtMs = Date.now()
     let result: OutgoingSendResult
-    if (isPrivateReply) {
-      // Only offered by the Inbox on a channel that implements the handler —
-      // see `canPrivateReplyToComment` in the builder. Threads has no DM API,
-      // and TikTok accepts one only for a comment it flagged as high intent.
-      //
-      // On TikTok this DM also comes back as an `im_send_msg` echo and is
-      // stored a second time, on the DM conversation rather than the comment
-      // one. Two rows for one send is the expected shape there, not a bug.
-      result = await integration.runChannelHandler(
-        "comment",
-        "sendPrivateReply",
-        handlerData,
-      )
-    } else if (isComment) {
-      result = await integration.runChannelHandler(
-        "comment",
-        "sendComment",
-        handlerData,
-      )
-    } else {
-      result = await integration.runChannelHandler(
-        "message",
-        "sendMessage",
-        handlerData,
-      )
+    try {
+      if (isPrivateReply) {
+        // Only offered by the Inbox on a channel that implements the handler —
+        // see `canPrivateReplyToComment` in the builder. Threads has no DM API,
+        // and TikTok accepts one only for a comment it flagged as high intent.
+        //
+        // On TikTok this DM also comes back as an `im_send_msg` echo and is
+        // stored a second time, on the DM conversation rather than the comment
+        // one. Two rows for one send is the expected shape there, not a bug.
+        result = await integration.runChannelHandler(
+          "comment",
+          "sendPrivateReply",
+          handlerData,
+        )
+      } else if (isComment) {
+        result = await integration.runChannelHandler(
+          "comment",
+          "sendComment",
+          handlerData,
+        )
+      } else {
+        result = await integration.runChannelHandler(
+          "message",
+          "sendMessage",
+          handlerData,
+        )
+      }
+    } catch (dispatchError) {
+      if (isApiChannel && apiSender) {
+        await recordApiOutboundLog({
+          conversation,
+          contactInbox,
+          sender: apiSender,
+          action: isComment ? "api_send_comment" : "api_send_message",
+          content: message.text ?? null,
+          latencyMs: Date.now() - startedAtMs,
+          error: dispatchError,
+          occurredAt: dispatchedAt,
+          metadata: { messageId: message.id },
+        })
+      }
+      throw dispatchError
+    }
+
+    if (isApiChannel && apiSender) {
+      await recordApiOutboundLog({
+        conversation,
+        contactInbox,
+        sender: apiSender,
+        action: isComment ? "api_send_comment" : "api_send_message",
+        content: message.text ?? null,
+        latencyMs: Date.now() - startedAtMs,
+        result,
+        occurredAt: dispatchedAt,
+        metadata: { messageId: message.id },
+      })
     }
 
     // The channel accepted the message. Tell the composer right away (before
@@ -1727,6 +1773,14 @@ export async function sendFlowStepToChannel({
 
   // Captured BEFORE dispatch — see `recordServiceSent`'s `dispatchedAt`.
   const dispatchedAt = new Date()
+  const startedAtMs = Date.now()
+  const isApiChannel = contactInbox.channel === channelTypes.enum.api
+  const flowApiSender: ApiOutboundSender | undefined = isApiChannel
+    ? await resolveApiOutboundSender({
+        senderType: humanSender ? "user" : "bot",
+        senderId: humanSender?.adminId ?? null,
+      })
+    : undefined
   let result: OutgoingSendResult
   try {
     const dispatchContactInbox = await refreshManualSendContactInbox({
@@ -1752,6 +1806,7 @@ export async function sendFlowStepToChannel({
         metadata,
         richResponse,
         sendFrom,
+        ...(flowApiSender ? { sender: flowApiSender } : {}),
         commentAnchor,
         emailThread,
         ...voiceAnswerHints(conversation, contactInbox, {
@@ -1761,6 +1816,19 @@ export async function sendFlowStepToChannel({
       },
     })
   } catch (error) {
+    if (isApiChannel && flowApiSender) {
+      await recordApiOutboundLog({
+        conversation,
+        contactInbox,
+        sender: flowApiSender,
+        action: "api_send_flow_step",
+        content: previewFlowStepContent(resolvedStep),
+        latencyMs: Date.now() - startedAtMs,
+        error,
+        occurredAt: dispatchedAt,
+        metadata: { flowId, flowVersionId, messageId },
+      })
+    }
     // A hung-up voice caller is not a rejected send; the caller settles it.
     if (isVoiceCallEndedError(error)) {
       throw error
@@ -1776,6 +1844,20 @@ export async function sendFlowStepToChannel({
       metadata,
     })
     throw error
+  }
+
+  if (isApiChannel && flowApiSender) {
+    await recordApiOutboundLog({
+      conversation,
+      contactInbox,
+      sender: flowApiSender,
+      action: "api_send_flow_step",
+      content: previewFlowStepContent(resolvedStep),
+      latencyMs: Date.now() - startedAtMs,
+      result,
+      occurredAt: dispatchedAt,
+      metadata: { flowId, flowVersionId, messageId },
+    })
   }
 
   await updateMessageSourceId(

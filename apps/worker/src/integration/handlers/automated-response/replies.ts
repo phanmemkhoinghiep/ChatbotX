@@ -101,6 +101,8 @@ export type ReplyByAIProps = {
   defaultReplyFlowId?: string | null
   defaultReplyFrequency: DefaultReplyFrequency
   workspaceTimezone?: string
+  aiTimeoutMs?: number
+  deferDefaultReplyToTotalTimeout?: boolean
 }
 
 export type ReplyByAIExecutionResult = {
@@ -124,7 +126,8 @@ export async function replyByAI(
 
   const controller = new AbortController()
   const executedRuleIds = new Set<string>()
-  const timeoutId = setTimeout(() => controller.abort(), aiTimeouts.aiTotal)
+  const totalTimeoutMs = props.aiTimeoutMs ?? aiTimeouts.aiTotal
+  const timeoutId = setTimeout(() => controller.abort(), totalTimeoutMs)
 
   try {
     for (const [index, providerInfo] of providers.entries()) {
@@ -880,6 +883,7 @@ async function runAIReply(
       workspaceId: conversation.workspaceId,
     })
 
+    const totalTimeoutMs = props.aiTimeoutMs ?? aiTimeouts.aiTotal
     const hasTools = Object.keys(tools).length > 0
     const result = await streamText({
       model: modelConfig.model,
@@ -891,10 +895,10 @@ async function runAIReply(
       toolChoice: hasTools ? "auto" : "none",
       stopWhen: isStepCount(5),
       timeout: {
-        totalMs: aiTimeouts.aiTotal,
-        stepMs: aiTimeouts.aiStep,
-        firstChunkMs: aiTimeouts.aiFirstChunk,
-        chunkMs: aiTimeouts.aiChunk,
+        totalMs: totalTimeoutMs,
+        stepMs: Math.min(aiTimeouts.aiStep, totalTimeoutMs),
+        firstChunkMs: Math.min(aiTimeouts.aiFirstChunk, totalTimeoutMs),
+        chunkMs: Math.min(aiTimeouts.aiChunk, totalTimeoutMs),
       },
       onStepEnd: toolStatsCollector.onStepEnd,
       onToolExecutionEnd: toolStatsCollector.onToolExecutionEnd,
@@ -1022,9 +1026,12 @@ async function runAIReply(
     }
 
     // Last-resort fallback: loop finished but no assistant text was produced.
-    // Do NOT leak raw tool outputs; prefer the workspace's configured default
-    // reply flow, and only fall back to a clarifying question if none is set.
+    // When running under a channel's overall KPI timeout, stay silent and let
+    // `channelTotalTimeout` dispatch the default reply at its configured time.
     if (toolStatsCollector.hasToolActivity()) {
+      if (props.deferDefaultReplyToTotalTimeout) {
+        return null
+      }
       const defaultReplyResult = await triggerDefaultReplyFlow({
         workspaceId: conversation.workspaceId,
         defaultReplyFlowId: props.defaultReplyFlowId,

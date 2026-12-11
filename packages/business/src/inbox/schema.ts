@@ -1,3 +1,4 @@
+import { inboxTimeoutConfigInputSchema } from "@chatbotx.io/database/partials"
 import { createSelectSchema, inboxModel } from "@chatbotx.io/database/schema"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { channelTypes } from "@chatbotx.io/utils/channel"
@@ -34,9 +35,12 @@ export const listInboxesRequest = z.object({
 })
 export type ListInboxesRequest = z.infer<typeof listInboxesRequest>
 
+export { inboxTimeoutConfigInputSchema }
+
 export const inboxResource = createSelectSchema(inboxModel, {
   id: zodBigintAsString(),
   workspaceId: zodBigintAsString(),
+  timeoutDefaultReplyFlowId: zodBigintAsString().nullish(),
 })
 export const inboxWithIntegrationsResource = inboxResource.extend({
   integrationWhatsapp: integrationWhatsappResource.nullish(),

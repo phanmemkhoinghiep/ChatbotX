@@ -91,6 +91,7 @@ import { metaBusinessAgentPublicRouter } from "@/features/meta-business-agent/ap
 import { metaCapiEventsPublicRouter } from "@/features/meta-conversions/api/public"
 import { miniAppsPublicRouter } from "@/features/mini-apps/api/public"
 import { minigamesPublicRouter } from "@/features/minigames/api/public"
+import { n8nLogsPublicRouter } from "@/features/n8n-logs/api/public"
 import { ordersPublicRouter } from "@/features/orders/api/public"
 import { paymentProvidersPublicRouter } from "@/features/payment-providers/api/public"
 import { messengerPersonasPublicRouter } from "@/features/personas/api/public"
@@ -229,6 +230,7 @@ export const publicRouter = {
   messengerTemplates: messengerTemplatesPublicRouter,
   miniApps: miniAppsPublicRouter,
   minigames: minigamesPublicRouter,
+  n8nLogs: n8nLogsPublicRouter,
   leaderboards: leaderboardsPublicRouter,
   pipelines: pipelinesPublicRouter,
   templateInstallations: templateInstallationsPublicRouter,

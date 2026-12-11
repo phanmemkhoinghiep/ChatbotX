@@ -3,12 +3,26 @@ import { tagService } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { returnValidationErrors } from "next-safe-action"
 import { workspaceIdrequestParams } from "@/features/common/schema"
+import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
+import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
 import { workspaceActionClient } from "@/lib/safe-action"
 import { createTagRequest } from "../schema/action"
 export const createTagAction = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .inputSchema(createTagRequest)
   .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput }) => {
+    const current = await getCurrentUserAndTargetWorkspace(workspaceId)
+    if (
+      !(
+        current &&
+        hasWorkspacePermission(
+          current.targetWorkspaceMember.permissions,
+          "contacts",
+        )
+      )
+    ) {
+      throw new ChatbotXException("You do not have permission to create tags")
+    }
     try {
       return await tagService.create({ workspaceId, data: parsedInput })
     } catch (error) {

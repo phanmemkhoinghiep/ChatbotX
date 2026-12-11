@@ -1,5 +1,6 @@
 import {
   automatedResponseService,
+  dispatchInboundWithChannelTimeouts,
   isKeywordMediaFileType,
 } from "@chatbotx.io/automated-response"
 import {
@@ -149,25 +150,27 @@ export async function processIncomingMessage(
         jobId: `questionnaire-challenge-${routing.conversation.id}-${message.id}`,
       },
     )
-  } else if (routing.type === "automatedResponse") {
-    const enqueued = await automatedResponseService.enqueue({
+  } else if (
+    routing.type === "automatedResponse" ||
+    routing.type === "handoffReentry"
+  ) {
+    const dispatchResult = await dispatchInboundWithChannelTimeouts({
+      workspaceId: routing.conversation.workspaceId,
+      inboxId,
       conversationId: routing.conversation.id,
       contactInboxId: message.contactInboxId,
       messageId: message.id,
-      messageText: message.text ?? "",
+      messageCreatedAt: message.createdAt,
+      messageText: message.text ?? undefined,
       attachmentFileTypes,
-      workspaceId: routing.conversation.workspaceId,
+      isConversationActive: routing.type === "automatedResponse",
     })
-    if (!enqueued) {
+    if (
+      dispatchResult.action === "enqueued" &&
+      !dispatchResult.enqueued
+    ) {
       await trackNoResponse()
     }
-  } else if (routing.type === "handoffReentry") {
-    await automatedResponseService.enqueueHandoffReentry({
-      conversationId: routing.conversation.id,
-      contactInboxId: message.contactInboxId,
-      messageId: message.id,
-      workspaceId: routing.conversation.workspaceId,
-    })
   } else if (isNotPostbackOrQuickReply) {
     await trackNoResponse()
   }

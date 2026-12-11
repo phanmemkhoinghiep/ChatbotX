@@ -12,5 +12,9 @@ export const automatedResponseService = {
   process: processPendingMessages,
 }
 
+export {
+  type ChannelTimeoutDispatchResult,
+  dispatchInboundWithChannelTimeouts,
+} from "./channel-timeout"
 export { isKeywordMediaFileType } from "./keyword-match"
 export { replyByOutboundAutomatedResponse } from "./process-outbound-message"

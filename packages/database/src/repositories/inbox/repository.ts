@@ -12,6 +12,18 @@ export type InboxAnalyticsOption = {
   channel: string
 }
 
+export type InboxTimeoutConfig = {
+  id: string
+  workspaceId: string
+  channel: string
+  timeoutConfigEnabled: boolean
+  preferHumanFirst: boolean
+  humanReplyTimeoutSeconds: number | null
+  aiTimeoutSeconds: number | null
+  totalTimeoutSeconds: number | null
+  timeoutDefaultReplyFlowId: string | null
+}
+
 /**
  * Reads of the `Inbox` row itself. The richer inbox reads (with integrations,
  * with caching) live in `inboxService`; this exists so a worker handler can
@@ -105,6 +117,64 @@ export const inboxRepository = {
     return await tx.query.inboxModel.findFirst({
       where: { id: input.id },
     })
+  },
+
+  async findTimeoutConfigById(input: {
+    id: string
+    workspaceId: string
+    tx?: DatabaseClient
+  }): Promise<InboxTimeoutConfig | null> {
+    const { tx = db } = input
+    const [row] = await tx
+      .select({
+        id: inboxModel.id,
+        workspaceId: inboxModel.workspaceId,
+        channel: inboxModel.channel,
+        timeoutConfigEnabled: inboxModel.timeoutConfigEnabled,
+        preferHumanFirst: inboxModel.preferHumanFirst,
+        humanReplyTimeoutSeconds: inboxModel.humanReplyTimeoutSeconds,
+        aiTimeoutSeconds: inboxModel.aiTimeoutSeconds,
+        totalTimeoutSeconds: inboxModel.totalTimeoutSeconds,
+        timeoutDefaultReplyFlowId: inboxModel.timeoutDefaultReplyFlowId,
+      })
+      .from(inboxModel)
+      .where(
+        and(
+          eq(inboxModel.id, input.id),
+          eq(inboxModel.workspaceId, input.workspaceId),
+        ),
+      )
+      .limit(1)
+    return row ?? null
+  },
+
+  async updateTimeoutConfig(
+    input: {
+      id: string
+      workspaceId: string
+      values: Pick<
+        typeof inboxModel.$inferInsert,
+        | "timeoutConfigEnabled"
+        | "preferHumanFirst"
+        | "humanReplyTimeoutSeconds"
+        | "aiTimeoutSeconds"
+        | "totalTimeoutSeconds"
+        | "timeoutDefaultReplyFlowId"
+      >
+    },
+    tx: DatabaseClient = db,
+  ): Promise<InboxModel | null> {
+    const [row] = await tx
+      .update(inboxModel)
+      .set(input.values)
+      .where(
+        and(
+          eq(inboxModel.id, input.id),
+          eq(inboxModel.workspaceId, input.workspaceId),
+        ),
+      )
+      .returning()
+    return row ?? null
   },
 
   /**

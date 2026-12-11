@@ -10,6 +10,7 @@ import {
   getContactInputAttachments,
   workspaceService,
 } from "@chatbotx.io/business"
+import { smartDelayService } from "@chatbotx.io/business/smart-delay"
 import { isMessageStorageError } from "@chatbotx.io/database/errors"
 import {
   aiAgentProviderModels,
@@ -64,7 +65,28 @@ function isSupportedImageMimeType(mimeType: string): boolean {
 export async function processAutomatedResponse(
   props: AIJobProcessAutomatedResponse["data"],
 ) {
-  const { conversationId, contactInboxId, messageId } = props
+  const {
+    conversationId,
+    contactInboxId,
+    messageId,
+    aiTimeoutMs,
+    deferDefaultReplyToTotalTimeout,
+    totalTimeoutSmartDelayId,
+    timeoutDefaultReplyFlowId,
+  } = props
+  const cancelTotalTimeoutIfArmed = async () => {
+    if (!totalTimeoutSmartDelayId) {
+      return
+    }
+    await smartDelayService
+      .cancelById({ id: totalTimeoutSmartDelayId })
+      .catch((err) => {
+        logger.warn(
+          { err, totalTimeoutSmartDelayId, conversationId },
+          "[automated-response] failed to cancel channelTotalTimeout after reply",
+        )
+      })
+  }
   const { conversation, contactInbox } =
     await detectConversationAndContactInbox({
       conversationId,
@@ -111,6 +133,14 @@ export async function processAutomatedResponse(
       },
       "Automated response trigger message was not found",
     )
+  } else if (
+    conversation.adminRepliedAt &&
+    conversation.adminRepliedAt.getTime() >= triggerMessage.createdAt.getTime()
+  ) {
+    // A human agent replied at or after this inbound message while the job was
+    // queued (e.g. racing humanReplyTimeout) — skip AI to prevent double reply.
+    await cancelTotalTimeoutIfArmed()
+    return
   }
   const triggerAttachments = triggerMessage
     ? getContactInputAttachments(triggerMessage)
@@ -134,6 +164,7 @@ export async function processAutomatedResponse(
     contactInbox,
   })
   if (automatedResponseResult.status === "handled") {
+    await cancelTotalTimeoutIfArmed()
     return
   }
 
@@ -154,6 +185,7 @@ export async function processAutomatedResponse(
       text: triggerMessage.text,
     }))
   ) {
+    await cancelTotalTimeoutIfArmed()
     return
   }
 
@@ -178,6 +210,7 @@ export async function processAutomatedResponse(
       workspace,
     })
     if (shouldStopAutomatedResponseAfterGlobalRouter(globalRouterResult)) {
+      await cancelTotalTimeoutIfArmed()
       return
     }
     if (globalRouterResult === "retryableFailure") {
@@ -199,6 +232,9 @@ export async function processAutomatedResponse(
     const aiAgent = await aiAgentService.findDefault(conversation.workspaceId)
 
     if (!aiAgent) {
+      if (deferDefaultReplyToTotalTimeout) {
+        return
+      }
       const defaultReplyResult = await triggerDefaultReplyFlow({
         workspaceId: conversation.workspaceId,
         defaultReplyFlowId: workspace.defaultReply,
@@ -379,9 +415,11 @@ export async function processAutomatedResponse(
             })
           : undefined,
         summary,
-        defaultReplyFlowId: workspace.defaultReply,
+        defaultReplyFlowId: timeoutDefaultReplyFlowId ?? workspace.defaultReply,
         defaultReplyFrequency,
         workspaceTimezone: workspace.timezone ?? undefined,
+        aiTimeoutMs,
+        deferDefaultReplyToTotalTimeout,
       })
     } finally {
       clearInterval(typingIntervalId)
@@ -390,10 +428,12 @@ export async function processAutomatedResponse(
     if (aiResult && !aiResult.usedFallbackText) {
       // AI produced its own response; bot_received emit happens inside
       // sendChatMessage via trackingContext (first streamed part only).
+      await cancelTotalTimeoutIfArmed()
       return
     }
 
     if (aiResult?.usedFallbackText) {
+      await cancelTotalTimeoutIfArmed()
       // The tool-call fallback branch inside runAIReply already resolved
       // this — either by sending the default reply flow or the canned
       // fallback text — so don't trigger the default reply flow again here.
@@ -427,6 +467,11 @@ export async function processAutomatedResponse(
     }
 
     // AI agent exists but failed to produce any response at all → fallback flow.
+    // Under a channel's overall KPI timeout, stay silent and let
+    // `channelTotalTimeout` dispatch the default reply when its deadline expires.
+    if (deferDefaultReplyToTotalTimeout) {
+      return
+    }
     const defaultReplyResult = await triggerDefaultReplyFlow({
       workspaceId: conversation.workspaceId,
       defaultReplyFlowId: workspace.defaultReply,

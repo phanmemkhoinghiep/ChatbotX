@@ -103,6 +103,17 @@ export type ChannelSendFlowStepProps<IAuth extends AuthValue> = {
     richResponse?: RichResponseContentAttributes
     sendFrom?: SendFrom
     /**
+     * Resolved agent/sender attribution for webhook channels (e.g. API / n8n).
+     * Never persisted into the stored message; forwarded in outbound webhook
+     * envelopes so downstream bridges know which ChatbotX agent replied.
+     */
+    sender?: {
+      type: "user" | "bot" | "system"
+      userId?: string | null
+      name?: string | null
+      email?: string | null
+    }
+    /**
      * See {@link CommentAnchor}. Honored by Messenger and Instagram; other
      * channels ignore it.
      */
@@ -145,6 +156,13 @@ export type OutgoingSendResult = {
   }
   /** Number of discrete channel messages accepted by the provider. */
   sentCount: number
+  /** Optional response telemetry returned by webhook/API bridges (e.g. n8n). */
+  deliveryMetadata?: {
+    workflowId?: string
+    workflowName?: string
+    executionId?: string
+    latencyMs?: number
+  }
 }
 
 export type MessageHandlers<
@@ -160,6 +178,12 @@ export type MessageHandlers<
         quickReplies?: MessageButtonTemplate[]
         metadata?: MetadataPayload
         sendFrom?: SendFrom
+        sender?: {
+          type: "user" | "bot" | "system"
+          userId?: string | null
+          name?: string | null
+          email?: string | null
+        }
       }
     },
     OutgoingSendResult

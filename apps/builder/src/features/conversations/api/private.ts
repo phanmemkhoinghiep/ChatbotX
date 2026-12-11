@@ -1,9 +1,17 @@
-import { conversationService, tagService } from "@chatbotx.io/business"
+import {
+  conversationMemberScope,
+  conversationService,
+  tagService,
+} from "@chatbotx.io/business"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { bulkUpdateIdsRequest, successResponse } from "@/features/common/schema"
-import { canViewContactEmailAndPhone } from "@/features/contacts/permissions"
+import {
+  canViewContactEmailAndPhone,
+  maskContactEmailAndPhone,
+  requireContactAccessForMember,
+} from "@/features/contacts/permissions"
 import { assertConversationAccessForCaller } from "@/lib/public-api/member-scope"
 import { assertWorkspaceNotBlocked } from "@/lib/workspace-quota"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
@@ -43,6 +51,43 @@ const postDetailsSchema = z.object({
   link: z.string().optional(),
 })
 
+const resolveCallerScope = (
+  workspaceId: string,
+  context: {
+    user: { id: string }
+    workspaceMember: { permissions: Parameters<typeof canViewContactEmailAndPhone>[0] }
+  },
+) =>
+  conversationMemberScope.resolve({
+    workspaceId,
+    userId: context.user.id,
+    permissions: context.workspaceMember.permissions as Parameters<
+      typeof conversationMemberScope.resolve
+    >[0]["permissions"],
+  })
+
+const assertBulkConversationAccess = async (
+  workspaceId: string,
+  context: {
+    user: { id: string }
+    workspaceMember: Parameters<typeof assertConversationAccessForCaller>[0]["member"]
+  },
+  ids: readonly string[],
+) => {
+  const scope = await resolveCallerScope(workspaceId, context)
+  if (scope.chatScope === "all") {
+    return
+  }
+  const caller = {
+    workspace: { id: workspaceId },
+    member: context.workspaceMember,
+    user: context.user,
+  }
+  for (const id of ids) {
+    await assertConversationAccessForCaller(caller, id)
+  }
+}
+
 export const conversationsAuthenticatedAPI = {
   listConversationsAuthenticatedAPI: authorizedAPI
     .route({
@@ -54,14 +99,15 @@ export const conversationsAuthenticatedAPI = {
     .input(listConversationsRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(listConversationsResponse)
-    .handler(
-      async ({ input, context }) =>
-        await listConversations(input, {
-          includeEmailAndPhone: canViewContactEmailAndPhone(
-            context.workspaceMember.permissions,
-          ),
-        }),
-    ),
+    .handler(async ({ input, context }) => {
+      const scope = await resolveCallerScope(input.workspaceId, context)
+      return await listConversations(input, {
+        includeEmailAndPhone: canViewContactEmailAndPhone(
+          context.workspaceMember.permissions,
+        ),
+        scopeWhere: conversationMemberScope.where(scope),
+      })
+    }),
 
   listConversationsByPOSTAuthenticatedAPI: authorizedAPI
     .route({
@@ -73,14 +119,15 @@ export const conversationsAuthenticatedAPI = {
     .input(listConversationsRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(listConversationsResponse)
-    .handler(
-      async ({ input, context }) =>
-        await listConversations(input, {
-          includeEmailAndPhone: canViewContactEmailAndPhone(
-            context.workspaceMember.permissions,
-          ),
-        }),
-    ),
+    .handler(async ({ input, context }) => {
+      const scope = await resolveCallerScope(input.workspaceId, context)
+      return await listConversations(input, {
+        includeEmailAndPhone: canViewContactEmailAndPhone(
+          context.workspaceMember.permissions,
+        ),
+        scopeWhere: conversationMemberScope.where(scope),
+      })
+    }),
 
   findConversationAuthenticatedAPI: authorizedAPI
     .route({
@@ -92,7 +139,29 @@ export const conversationsAuthenticatedAPI = {
     .input(findConversationRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(findConversationResponse)
-    .handler(async ({ input }) => await findConversation(input)),
+    .handler(async ({ input, context }) => {
+      await assertConversationAccessForCaller(
+        {
+          workspace: { id: input.workspaceId },
+          member: context.workspaceMember,
+          user: context.user,
+        },
+        input.id,
+      )
+      const result = await findConversation(input)
+      if (
+        result.data.contact &&
+        !canViewContactEmailAndPhone(context.workspaceMember.permissions)
+      ) {
+        return {
+          data: {
+            ...result.data,
+            contact: maskContactEmailAndPhone(result.data.contact),
+          },
+        }
+      }
+      return result
+    }),
 
   listParticipantsAuthenticatedAPI: authorizedAPI
     .route({
@@ -196,6 +265,17 @@ export const conversationsAuthenticatedAPI = {
     .output(successResponse)
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      const scope = await resolveCallerScope(input.workspaceId, context)
+      if (scope.chatScope !== "all") {
+        for (const contactId of input.contactIds) {
+          await requireContactAccessForMember({
+            permissions: context.workspaceMember.permissions,
+            userId: context.user.id,
+            workspaceId: input.workspaceId,
+            contactId,
+          })
+        }
+      }
 
       await conversationService.assignByContactIds({
         workspaceId: input.workspaceId,
@@ -224,6 +304,7 @@ export const conversationsAuthenticatedAPI = {
     .output(successResponse)
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      await assertBulkConversationAccess(input.workspaceId, context, input.ids)
 
       await conversationService.archiveByIds({
         workspaceId: input.workspaceId,
@@ -252,6 +333,7 @@ export const conversationsAuthenticatedAPI = {
     .output(successResponse)
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      await assertBulkConversationAccess(input.workspaceId, context, input.ids)
 
       await conversationService.unarchiveByIds({
         workspaceId: input.workspaceId,
@@ -280,6 +362,7 @@ export const conversationsAuthenticatedAPI = {
     .output(successResponse)
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      await assertBulkConversationAccess(input.workspaceId, context, input.ids)
 
       await conversationService.setBotEnabledByIds({
         workspaceId: input.workspaceId,
@@ -309,6 +392,7 @@ export const conversationsAuthenticatedAPI = {
     .output(successResponse)
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      await assertBulkConversationAccess(input.workspaceId, context, input.ids)
 
       await conversationService.setBotEnabledByIds({
         workspaceId: input.workspaceId,
@@ -336,6 +420,14 @@ export const conversationsAuthenticatedAPI = {
     .output(successResponse)
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      await assertConversationAccessForCaller(
+        {
+          workspace: { id: input.workspaceId },
+          member: context.workspaceMember,
+          user: context.user,
+        },
+        input.id,
+      )
 
       await conversationService.updateReadStatus({
         workspaceId: input.workspaceId,
@@ -362,6 +454,14 @@ export const conversationsAuthenticatedAPI = {
     )
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      await assertConversationAccessForCaller(
+        {
+          workspace: { id: input.workspaceId },
+          member: context.workspaceMember,
+          user: context.user,
+        },
+        input.id,
+      )
 
       const result = await conversationService.markUnread({
         workspaceId: input.workspaceId,
@@ -382,6 +482,14 @@ export const conversationsAuthenticatedAPI = {
     .output(successResponse)
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      await assertConversationAccessForCaller(
+        {
+          workspace: { id: input.workspaceId },
+          member: context.workspaceMember,
+          user: context.user,
+        },
+        input.id,
+      )
 
       await conversationService.setFollowed({
         workspaceId: input.workspaceId,
@@ -409,6 +517,14 @@ export const conversationsAuthenticatedAPI = {
     .output(successResponse)
     .handler(async ({ input, context }) => {
       await assertWorkspaceNotBlocked(context.workspace.ownerId)
+      await assertConversationAccessForCaller(
+        {
+          workspace: { id: input.workspaceId },
+          member: context.workspaceMember,
+          user: context.user,
+        },
+        input.id,
+      )
 
       await conversationService.setFollowed({
         workspaceId: input.workspaceId,

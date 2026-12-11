@@ -2,6 +2,7 @@ import type { ContactInboxModel } from "@chatbotx.io/database/types"
 import { emit } from "@chatbotx.io/event-bus"
 import { conversationService } from "../conversation/service"
 import { logger } from "../logger"
+import { smartDelayService } from "../smart-delay/service"
 import { workspaceService } from "../workspace/service"
 import { workingSecondsBetween } from "./duration"
 import { resolveMeasuredFrom } from "./measure"
@@ -32,6 +33,19 @@ export async function recordAgentReply(props: {
       workspaceId,
       at,
     })
+    if (claim && sender.kind === "agent") {
+      await smartDelayService
+        .cancelConversationTimeouts({
+          workspaceId,
+          conversationId,
+        })
+        .catch((err) => {
+          logger.warn(
+            { err, workspaceId, conversationId },
+            "Failed to cancel channel timeout timers on human agent reply",
+          )
+        })
+    }
     if (
       sender.kind !== "agent" ||
       !claim ||

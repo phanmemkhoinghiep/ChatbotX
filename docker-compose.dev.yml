@@ -27,7 +27,7 @@ services:
       context: .
       dockerfile: apps/builder/docker/Dockerfile
     ports:
-      - "3123:3000"
+      - "127.0.0.1:3123:3000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -41,6 +41,7 @@ services:
       timeout: 10s
       retries: 3
     environment:
+      - HOSTNAME=0.0.0.0
       - RUN_DB_MIGRATE=true
       - RUN_DB_SEED=true
 
@@ -99,12 +100,12 @@ services:
       context: .
       dockerfile: apps/realtime/docker/Dockerfile
     ports:
-      - "1999:1999"
+      - "127.0.0.1:1999:1999"
     depends_on:
       redis:
         condition: service_healthy
     environment:
-      REDIS_URL: redis://redis:6379
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
       NEXT_PUBLIC_BUILDER_URL: http://builder:3000
       REALTIME_BUILDER_URL: http://builder:3000
 

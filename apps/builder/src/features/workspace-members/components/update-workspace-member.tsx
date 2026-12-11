@@ -20,10 +20,9 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { toast } from "sonner"
-import { isCommunity } from "@/env"
 import { useInvalidateUsers } from "@/features/users/provider/user-hook"
 import { updateWorkspaceMemberAction } from "../actions/update-workspace-member.action"
-import { getSuperAdminPermissions } from "../helpers"
+import { getStaffPermissions } from "../helpers"
 import { useWorkspaceMemberPermissionsCoupling } from "../hooks/use-permissions-coupling"
 import { updateWorkspaceMemberRequest } from "../schema/mutation"
 import type { WorkspaceMemberResource } from "../schema/resource"
@@ -120,7 +119,7 @@ export function UpdateWorkspaceMemberForm({
         formProps: {
           mode: "onChange",
           defaultValues: {
-            permissions: getSuperAdminPermissions(),
+            permissions: getStaffPermissions(),
             notificationTypes: {
               notifyAdmin: false,
               newMessageToHuman: false,
@@ -164,7 +163,6 @@ export function UpdateWorkspaceMemberForm({
           <Label>{t("fields.permissions.label")}</Label>
           <div className="flex flex-col gap-4">
             <SwitchField
-              disabled={isCommunity()}
               formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
               label={t("fields.permissions.superAdmin")}
               name="permissions.superAdmin"

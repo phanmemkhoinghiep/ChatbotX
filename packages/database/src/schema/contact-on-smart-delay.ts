@@ -108,5 +108,17 @@ export const contactOnSmartDelayModel = pgTable(
         // upsertStepInputTimeout.
         sql`${table.status} NOT IN ('completed', 'failed', 'canceled') AND ${table.type} = 'stepInputTimeout'`,
       ),
+    uniqueIndex("ContactOnSmartDelay_humanReplyTimeout_active_key")
+      .on(table.workspaceId, table.conversationId)
+      .where(
+        // One active human-reply timeout timer per conversation.
+        sql`${table.status} NOT IN ('completed', 'failed', 'canceled') AND ${table.type} = 'humanReplyTimeout'`,
+      ),
+    uniqueIndex("ContactOnSmartDelay_channelTotalTimeout_active_key")
+      .on(table.workspaceId, table.conversationId)
+      .where(
+        // One active channel-total KPI timeout timer per conversation.
+        sql`${table.status} NOT IN ('completed', 'failed', 'canceled') AND ${table.type} = 'channelTotalTimeout'`,
+      ),
   ],
 )

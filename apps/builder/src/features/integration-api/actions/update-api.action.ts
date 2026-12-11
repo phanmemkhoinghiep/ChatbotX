@@ -1,6 +1,6 @@
 "use server"
 
-import { assertPublicUrl } from "@chatbotx.io/business"
+import { assertApiCallbackUrl } from "@chatbotx.io/business"
 import { auditService } from "@chatbotx.io/business/audit"
 import { integrationApiRepository } from "@chatbotx.io/database/repositories"
 import type { ApiAuthValue } from "@chatbotx.io/integration-api"
@@ -25,7 +25,7 @@ export const updateApiAction = workspaceActionClient
       parsedInput: UpdateApiRequest
     }) => {
       if (parsedInput.callbackUrl) {
-        await assertPublicUrl(
+        await assertApiCallbackUrl(
           parsedInput.callbackUrl,
           "API channel callback URL",
         )

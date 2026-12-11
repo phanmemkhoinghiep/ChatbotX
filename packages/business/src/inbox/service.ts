@@ -12,11 +12,14 @@ import {
   channelTypes,
   type InboxDisconnectReason,
   inboxStatuses,
+  type InboxTimeoutConfigInput,
+  inboxTimeoutConfigInputSchema,
 } from "@chatbotx.io/database/partials"
 import {
   aiHandoverBulkRunRepository,
   aiHandoverSettingsRepository,
   channelPostSyncRepository,
+  flowRepository,
   type InboxChannelOption,
   inboxRepository,
 } from "@chatbotx.io/database/repositories"
@@ -35,7 +38,11 @@ import {
   releaseParkedChannelPostSync,
   resetChannelPostSyncAfterAuthChange,
 } from "../channel-post/sync-reset"
-import { channelLimitReachedException, notFoundException } from "../errors"
+import {
+  channelLimitReachedException,
+  notFoundException,
+  validationException,
+} from "../errors"
 import { projectIntegrationSmtp } from "../integration-smtp/resource"
 import { logger } from "../logger"
 import { quotaEnforcementService } from "../quota-enforcement/service"
@@ -236,6 +243,52 @@ class InboxService extends BaseService {
       throw notFoundException("Inbox not found")
     }
 
+    return inbox
+  }
+
+  async updateTimeoutConfig(props: {
+    workspaceId: string
+    id: string
+    data: InboxTimeoutConfigInput
+  }): Promise<InboxModel> {
+    const parsed = inboxTimeoutConfigInputSchema.safeParse(props.data)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw validationException(
+        issue?.path.join(".") || "totalTimeoutSeconds",
+        issue?.message || "Invalid channel timeout configuration",
+      )
+    }
+
+    const flowId = parsed.data.timeoutDefaultReplyFlowId ?? null
+    if (flowId) {
+      const exists = await flowRepository.existsInWorkspace({
+        workspaceId: props.workspaceId,
+        id: flowId,
+      })
+      if (!exists) {
+        throw validationException(
+          "timeoutDefaultReplyFlowId",
+          "Selected default reply flow does not belong to this workspace",
+        )
+      }
+    }
+
+    const inbox = await inboxRepository.updateTimeoutConfig({
+      id: props.id,
+      workspaceId: props.workspaceId,
+      values: {
+        timeoutConfigEnabled: parsed.data.timeoutConfigEnabled,
+        preferHumanFirst: parsed.data.preferHumanFirst,
+        humanReplyTimeoutSeconds: parsed.data.humanReplyTimeoutSeconds,
+        aiTimeoutSeconds: parsed.data.aiTimeoutSeconds,
+        totalTimeoutSeconds: parsed.data.totalTimeoutSeconds,
+        timeoutDefaultReplyFlowId: flowId,
+      },
+    })
+    if (!inbox) {
+      throw notFoundException("Inbox not found")
+    }
     return inbox
   }
 

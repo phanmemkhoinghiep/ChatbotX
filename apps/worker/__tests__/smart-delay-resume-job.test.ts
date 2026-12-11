@@ -188,6 +188,8 @@ describe("resume job priority", () => {
     ["waitNode", "resumeWait"],
     ["followUp", "resumeFollowUp"],
     ["quickReplyFollowUp", "resumeQuickReplyFollowUp"],
+    ["humanReplyTimeout", "resumeHumanReplyTimeout"],
+    ["channelTotalTimeout", "resumeChannelTotalTimeout"],
   ] as const)("the %s resume job (%s) carries the same priority rule", (type, name) => {
     const broadcastRow = {
       ...row,

@@ -31,6 +31,7 @@ import {
   workspaceService,
 } from "@chatbotx.io/business"
 import { resolveLastUserInputTracking } from "@chatbotx.io/business/contact-inbox"
+import { smartDelayService } from "@chatbotx.io/business/smart-delay"
 import {
   finalizeContactProfile,
   normalizeLanguage,
@@ -967,11 +968,7 @@ export const receiveMessage = async (
       // through `create-message.action.ts`, so "Page" keyword automation
       // must be checked here too — mirrors the enqueue in that action,
       // including its `user &&` gate (see isEchoOfOwnSend).
-      if (
-        canAutomate &&
-        incomingMessage.messageType === "outgoing" &&
-        incomingMessage.text
-      ) {
+      if (canAutomate && incomingMessage.messageType === "outgoing") {
         try {
           if (
             !(await isEchoOfOwnSend({
@@ -979,14 +976,29 @@ export const receiveMessage = async (
               message: createdMessage,
             }))
           ) {
-            await chatQueue.add(ChatJobAction.checkOutboundAutomatedResponse, {
-              type: ChatJobAction.checkOutboundAutomatedResponse,
-              data: {
-                conversation,
-                contactInbox,
-                message: { id: createdMessage.id, text: incomingMessage.text },
-              },
-            })
+            // Cancel armed human/total channel timeouts on ANY external human
+            // echo (including image/file-only replies without text).
+            await smartDelayService
+              .cancelConversationTimeouts({
+                workspaceId: conversation.workspaceId,
+                conversationId: conversation.id,
+              })
+              .catch((err) => {
+                logger.warn(
+                  { err, conversationId: conversation.id },
+                  "Failed to cancel channel timeout timers on external human echo",
+                )
+              })
+            if (incomingMessage.text) {
+              await chatQueue.add(ChatJobAction.checkOutboundAutomatedResponse, {
+                type: ChatJobAction.checkOutboundAutomatedResponse,
+                data: {
+                  conversation,
+                  contactInbox,
+                  message: { id: createdMessage.id, text: incomingMessage.text },
+                },
+              })
+            }
           }
         } catch (error) {
           // Deliberately fail closed: a failed self-send check must not let a

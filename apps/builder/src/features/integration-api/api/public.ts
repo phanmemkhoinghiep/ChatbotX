@@ -1,3 +1,4 @@
+import { n8nInteractionLogService } from "@chatbotx.io/business"
 import { incomingApiMessageSchema } from "@chatbotx.io/integration-api"
 import { enqueueIntegrationJob } from "@chatbotx.io/worker-config"
 import { z } from "zod"
@@ -44,6 +45,45 @@ export const channelsPublicRouter = {
           integrationType: "api",
           integrationIdentifier: context.inbox.id,
           payload: input,
+        },
+      })
+
+      const pickHeader = (name: string) => {
+        const value = context.headers.get(name)?.trim()
+        return value && value.length > 0 ? value : null
+      }
+      const agentId = pickHeader("x-chatbotx-agent-id")
+      const agentEmail = pickHeader("x-chatbotx-agent-email")
+      const previewContent =
+        input.message.text?.trim() ||
+        (input.message.attachments?.length
+          ? `[${input.message.attachments.length} attachments]`
+          : `[${input.message.contentType}]`)
+
+      await n8nInteractionLogService.recordBestEffort({
+        workspaceId: context.inbox.workspaceId,
+        inboxId: context.inbox.id,
+        userId: agentId,
+        userEmail: agentEmail,
+        senderType: agentId || agentEmail ? "user" : "contact",
+        direction: "inbound",
+        channel: "api",
+        workflowId: pickHeader("x-n8n-workflow-id"),
+        workflowName: pickHeader("x-n8n-workflow-name"),
+        executionId: pickHeader("x-n8n-execution-id"),
+        action: "api_receive_message",
+        content: previewContent,
+        status: "success",
+        occurredAt: new Date(),
+        metadata: {
+          contactSourceId: input.contact.sourceId,
+          messageSourceId: input.message.sourceId,
+          contactName:
+            [input.contact.firstName, input.contact.lastName]
+              .filter(Boolean)
+              .join(" ") || null,
+          contactEmail: input.contact.email ?? null,
+          contactPhone: input.contact.phoneNumber ?? null,
         },
       })
 

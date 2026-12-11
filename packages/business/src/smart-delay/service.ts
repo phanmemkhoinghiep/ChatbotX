@@ -69,6 +69,13 @@ const toSmartDelayRow = (
   type: smartDelayTypes.parse(row.type),
 })
 
+export type ConversationTimeoutType = "humanReplyTimeout" | "channelTotalTimeout"
+
+const CONVERSATION_TIMEOUT_TYPES: readonly ConversationTimeoutType[] = [
+  "humanReplyTimeout",
+  "channelTotalTimeout",
+]
+
 class SmartDelayService extends BaseService {
   async create(props: {
     tx?: DatabaseClient
@@ -292,6 +299,107 @@ class SmartDelayService extends BaseService {
     })
   }
 
+  /**
+   * Arms or restarts the single active conversation-level timeout
+   * (`humanReplyTimeout` or `channelTotalTimeout`). Mirrors the partial unique
+   * indexes on `(workspaceId, conversationId)` for those two types.
+   */
+  async upsertConversationTimeout(props: {
+    tx?: DatabaseClient
+    type: ConversationTimeoutType
+    data: SmartDelayInsert
+  }): Promise<SmartDelayRow> {
+    const { tx = db, type, data } = props
+    const now = new Date()
+    const [row] = await tx
+      .insert(contactOnSmartDelayModel)
+      .values({ ...data, type })
+      .onConflictDoUpdate({
+        target: [
+          contactOnSmartDelayModel.workspaceId,
+          contactOnSmartDelayModel.conversationId,
+        ],
+        targetWhere:
+          type === "humanReplyTimeout"
+            ? sql`${contactOnSmartDelayModel.status} NOT IN ('completed', 'failed', 'canceled') AND ${contactOnSmartDelayModel.type} = 'humanReplyTimeout'`
+            : sql`${contactOnSmartDelayModel.status} NOT IN ('completed', 'failed', 'canceled') AND ${contactOnSmartDelayModel.type} = 'channelTotalTimeout'`,
+        set: {
+          contactInboxId: data.contactInboxId,
+          flowId: data.flowId,
+          flowVersionId: data.flowVersionId,
+          appointmentId: data.appointmentId,
+          createdAt: now,
+          metadata: data.metadata,
+          nodeId: data.nodeId,
+          stepId: data.stepId,
+          status: smartDelayStatuses.enum.pending,
+          triggerAt: data.triggerAt,
+        },
+      })
+      .returning()
+
+    if (!row) {
+      throw new Error(`Failed to upsert ${type} smart delay`)
+    }
+    return toSmartDelayRow(row)
+  }
+
+  async cancelConversationTimeouts(props: {
+    tx?: DatabaseClient
+    workspaceId: string
+    conversationId: string
+    types?: readonly ConversationTimeoutType[]
+  }): Promise<number> {
+    const {
+      tx = db,
+      workspaceId,
+      conversationId,
+      types = CONVERSATION_TIMEOUT_TYPES,
+    } = props
+    if (types.length === 0) {
+      return 0
+    }
+    const rows = await tx
+      .update(contactOnSmartDelayModel)
+      .set({ status: smartDelayStatuses.enum.canceled })
+      .where(
+        and(
+          eq(contactOnSmartDelayModel.workspaceId, workspaceId),
+          eq(contactOnSmartDelayModel.conversationId, conversationId),
+          inArray(contactOnSmartDelayModel.type, [...types]),
+          notInArray(contactOnSmartDelayModel.status, [
+            smartDelayStatuses.enum.completed,
+            smartDelayStatuses.enum.failed,
+            smartDelayStatuses.enum.canceled,
+          ]),
+        ),
+      )
+      .returning({ id: contactOnSmartDelayModel.id })
+    return rows.length
+  }
+
+  async cancelById(props: {
+    tx?: DatabaseClient
+    id: string
+  }): Promise<boolean> {
+    const { tx = db, id } = props
+    const rows = await tx
+      .update(contactOnSmartDelayModel)
+      .set({ status: smartDelayStatuses.enum.canceled })
+      .where(
+        and(
+          eq(contactOnSmartDelayModel.id, id),
+          notInArray(contactOnSmartDelayModel.status, [
+            smartDelayStatuses.enum.completed,
+            smartDelayStatuses.enum.failed,
+            smartDelayStatuses.enum.canceled,
+          ]),
+        ),
+      )
+      .returning({ id: contactOnSmartDelayModel.id })
+    return rows.length > 0
+  }
+
   async markScheduled(props: {
     tx?: DatabaseClient
     id: string
@@ -301,6 +409,35 @@ class SmartDelayService extends BaseService {
       id: props.id,
       status: smartDelayStatuses.enum.scheduled,
     })
+  }
+
+  /**
+   * Atomically transitions a `pending` row whose `triggerAt` still matches
+   * `observedTriggerAt` to `scheduled`. Returns `false` if a concurrent cancel
+   * or newer upsert won the race, preventing stale BullMQ jobs or resurrected
+   * canceled timers.
+   */
+  async claimPendingForSchedule(props: {
+    tx?: DatabaseClient
+    id: string
+    observedTriggerAt: Date
+  }): Promise<boolean> {
+    const { tx = db, id, observedTriggerAt } = props
+    const rows = await tx
+      .update(contactOnSmartDelayModel)
+      .set({
+        status: smartDelayStatuses.enum.scheduled,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(contactOnSmartDelayModel.id, id),
+          eq(contactOnSmartDelayModel.status, smartDelayStatuses.enum.pending),
+          eq(contactOnSmartDelayModel.triggerAt, observedTriggerAt),
+        ),
+      )
+      .returning({ id: contactOnSmartDelayModel.id })
+    return rows.length > 0
   }
 
   async markCompleted(props: {

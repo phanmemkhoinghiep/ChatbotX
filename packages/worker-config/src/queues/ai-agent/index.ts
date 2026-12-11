@@ -84,6 +84,10 @@ const aiJobProcessAutomatedResponseSchema = z.object({
     conversationId: z.string().min(1),
     contactInboxId: z.string().min(1),
     messageId: z.string().min(1),
+    aiTimeoutMs: z.number().int().positive().optional(),
+    deferDefaultReplyToTotalTimeout: z.boolean().optional(),
+    totalTimeoutSmartDelayId: z.string().min(1).optional(),
+    timeoutDefaultReplyFlowId: z.string().min(1).optional(),
   }),
 })
 
