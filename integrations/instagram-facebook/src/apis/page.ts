@@ -12,6 +12,12 @@ export const INSTAGRAM_SUBSCRIBE_FIELDS = [
   "messaging_referrals",
   "message_echoes",
   "feed",
+  // Instagram comment notifications for the linked professional account.
+  // Meta's webhook setup guide lists `messages,comments` as the fields to
+  // subscribe for both Instagram login flavours — without `comments` the
+  // account's comment automation receives nothing, even though the channel
+  // itself is connected and messaging works.
+  "comments",
 ]
 
 export const exchangeLongLivedToken = (
