@@ -1382,7 +1382,8 @@
         "unknown": "Bir şeyler ters gitti.",
         "followUpFailed": "Kurulum tamamlanmadı — kanal ayarlarından tamamlayın.",
         "webhookSubscribeFailed": "Bağlandı, ancak webhook aboneliği başarısız oldu — bağlantı ayarlarından tekrar deneyin.",
-        "providerUnavailable": "Sağlayıcı geçici olarak kullanılamıyor. Birkaç dakika sonra tekrar deneyin."
+        "providerUnavailable": "Sağlayıcı geçici olarak kullanılamıyor. Birkaç dakika sonra tekrar deneyin.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Oturumunuzun süresi doldu. Lütfen yeniden bağlanın.",

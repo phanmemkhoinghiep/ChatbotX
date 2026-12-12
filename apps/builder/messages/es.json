@@ -1382,7 +1382,8 @@
         "unknown": "Algo salió mal.",
         "followUpFailed": "Configuración incompleta: complétala desde los ajustes del canal.",
         "webhookSubscribeFailed": "Conectado, pero falló la suscripción al webhook. Vuelve a intentarlo desde la configuración de la conexión.",
-        "providerUnavailable": "El proveedor no está disponible temporalmente. Vuelve a intentarlo en unos minutos."
+        "providerUnavailable": "El proveedor no está disponible temporalmente. Vuelve a intentarlo en unos minutos.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Tu sesión expiró. Vuelve a conectarte.",

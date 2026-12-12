@@ -4524,7 +4524,8 @@
         "unknown": "問題が発生しました。",
         "followUpFailed": "設定が未完了です。チャネル設定から完了してください。",
         "webhookSubscribeFailed": "接続しましたが、Webhookの登録に失敗しました。接続設定から再試行してください。",
-        "providerUnavailable": "プロバイダーが一時的に利用できません。数分後にもう一度お試しください。"
+        "providerUnavailable": "プロバイダーが一時的に利用できません。数分後にもう一度お試しください。",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "セッションの有効期限が切れました。再接続してください。",

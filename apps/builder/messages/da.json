@@ -4547,7 +4547,8 @@
         "unknown": "Noget gik galt.",
         "followUpFailed": "Opsætning ufuldstændig – afslut den fra kanalindstillingerne.",
         "webhookSubscribeFailed": "Forbundet, men webhook-abonnementet mislykkedes — prøv igen fra forbindelsesindstillingerne.",
-        "providerUnavailable": "Udbyderen er midlertidigt utilgængelig. Prøv igen om et par minutter."
+        "providerUnavailable": "Udbyderen er midlertidigt utilgængelig. Prøv igen om et par minutter.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Din session udløb. Opret forbindelse igen.",

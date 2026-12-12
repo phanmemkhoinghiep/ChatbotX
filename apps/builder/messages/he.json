@@ -2072,7 +2072,8 @@
         "unknown": "משהו השתבש.",
         "followUpFailed": "ההגדרה לא הושלמה — סיים אותה מהגדרות הערוץ.",
         "webhookSubscribeFailed": "מחובר, אך ההרשמה ל-webhook נכשלה — נסה שוב מהגדרות החיבור.",
-        "providerUnavailable": "הספק אינו זמין זמנית. נסו שוב בעוד כמה דקות."
+        "providerUnavailable": "הספק אינו זמין זמנית. נסו שוב בעוד כמה דקות.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "פג תוקף ההפעלה שלך. יש להתחבר שוב.",

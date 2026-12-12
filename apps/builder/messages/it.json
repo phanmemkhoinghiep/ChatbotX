@@ -4547,7 +4547,8 @@
         "unknown": "Qualcosa è andato storto.",
         "followUpFailed": "Configurazione incompleta: completala dalle impostazioni del canale.",
         "webhookSubscribeFailed": "Connesso, ma l'iscrizione al webhook non è riuscita: riprova dalle impostazioni della connessione.",
-        "providerUnavailable": "Il provider è temporaneamente non disponibile. Riprova tra qualche minuto."
+        "providerUnavailable": "Il provider è temporaneamente non disponibile. Riprova tra qualche minuto.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "La sessione è scaduta. Riconnettiti.",

@@ -4524,7 +4524,8 @@
         "unknown": "Algo deu errado.",
         "followUpFailed": "Configuração incompleta — conclua nas configurações do canal.",
         "webhookSubscribeFailed": "Conectado, mas a assinatura do webhook falhou — tente novamente nas configurações da conexão.",
-        "providerUnavailable": "O provedor está temporariamente indisponível. Tente novamente em alguns minutos."
+        "providerUnavailable": "O provedor está temporariamente indisponível. Tente novamente em alguns minutos.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Sua sessão expirou. Reconecte-se.",

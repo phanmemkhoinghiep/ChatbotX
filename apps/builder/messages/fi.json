@@ -4547,7 +4547,8 @@
         "unknown": "Jotain meni pieleen.",
         "followUpFailed": "Asetus on kesken – viimeistele kanavan asetuksista.",
         "webhookSubscribeFailed": "Yhdistetty, mutta webhook-tilaus epäonnistui – yritä uudelleen yhteysasetuksista.",
-        "providerUnavailable": "Palveluntarjoaja ei ole tilapäisesti käytettävissä. Yritä uudelleen muutaman minuutin kuluttua."
+        "providerUnavailable": "Palveluntarjoaja ei ole tilapäisesti käytettävissä. Yritä uudelleen muutaman minuutin kuluttua.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Istuntosi vanheni. Yhdistä uudelleen.",

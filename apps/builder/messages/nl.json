@@ -4547,7 +4547,8 @@
         "unknown": "Er is iets misgegaan.",
         "followUpFailed": "Instellen niet voltooid — rond dit af via de kanaalinstellingen.",
         "webhookSubscribeFailed": "Verbonden, maar het webhook-abonnement is mislukt — probeer het opnieuw via de verbindingsinstellingen.",
-        "providerUnavailable": "De provider is tijdelijk niet beschikbaar. Probeer het over een paar minuten opnieuw."
+        "providerUnavailable": "De provider is tijdelijk niet beschikbaar. Probeer het over een paar minuten opnieuw.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Je sessie is verlopen. Maak opnieuw verbinding.",

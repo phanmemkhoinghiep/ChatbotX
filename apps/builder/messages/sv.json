@@ -1218,7 +1218,8 @@
         "unknown": "Något gick fel.",
         "followUpFailed": "Konfigurationen är inte klar – slutför den i kanalinställningarna.",
         "webhookSubscribeFailed": "Ansluten, men webhook-prenumerationen misslyckades – försök igen från anslutningsinställningarna.",
-        "providerUnavailable": "Leverantören är tillfälligt otillgänglig. Försök igen om några minuter."
+        "providerUnavailable": "Leverantören är tillfälligt otillgänglig. Försök igen om några minuter.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Din session har gått ut. Anslut igen.",
