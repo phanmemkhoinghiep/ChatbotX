@@ -8,14 +8,15 @@ import { isSessionOAuthProvider } from "./assert-link-provider"
 /**
  * Candidate OAuth providers a link can be issued for, in display order.
  *
- * `instagramFacebook` (Instagram signed in through Facebook) is deliberately
- * absent: the product standardises on Instagram's own login
- * (`instagram`), which needs no Facebook Page and no second Meta app — so a
- * link for the Facebook flavour would hand out a connect the workspace
- * cannot complete.
+ * Both Instagram login flavours are offered: `instagram` (Instagram's own
+ * login — no Facebook Page needed) and `instagramFacebook` (signed in through
+ * Facebook — the only flavour that can host a Conversions API box, so it
+ * stays available). A link for either flavour is only issued when that
+ * flavour's platform credential is configured (`assertConnectLinkProvider`).
  */
 const LINK_CANDIDATES: IntegrationType[] = [
   "instagram",
+  "instagramFacebook",
   "tiktok",
   "messenger",
   "threads",

@@ -80,7 +80,20 @@ const config: IntegrationDefinition<
         {
           igId: account.userId,
           igName: account.name,
-          pageId: account.id,
+          // Instagram Login has no Facebook Page, so this slot carries the
+          // Instagram-scoped account id — the same value `igId` holds, and
+          // the one Meta's Instagram Graph API paths need:
+          // `POST /{ig-user-id}/subscribed_apps` (the webhook subscription)
+          // and `/{ig-user-id}/message_attachments` (the attachment upload).
+          //
+          // It used to be `account.id`, which is the **app-scoped** id of the
+          // person who authorized — a different id space. Meta's migration
+          // guide is explicit: "This id is the same value as the `user_id`
+          // field that `GET /me` returns in the Instagram API with Instagram
+          // Login. It is not that response's `id` field." Subscribing the
+          // app-scoped node therefore registered the webhook on the wrong
+          // node, and the channel received nothing.
+          pageId: account.userId,
           version: config.version,
           username: account.username,
           grantedScopes,

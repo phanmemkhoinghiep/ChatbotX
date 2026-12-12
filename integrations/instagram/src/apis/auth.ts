@@ -44,9 +44,11 @@ const isSupportedAccountType = (value: string | undefined): boolean => {
 }
 
 export type InstagramAccount = {
+  /** App-scoped id of the person who authorized (`/me.id`). Not a Graph node for the account. */
   id: string
   name: string
   username: string
+  /** Instagram-scoped account id (`/me.user_id`) — the id every Instagram Graph path takes. */
   userId: string
   profile_picture_url?: string
   accessToken: string
@@ -208,6 +210,12 @@ export async function fetchInstagramAccount(
   }
 
   return {
+    // `id` is **app-scoped** (the person who authorized) and `user_id` is
+    // the **Instagram-scoped** account id — Meta's migration guide: "This id
+    // is the same value as the `user_id` field that `GET /me` returns in the
+    // Instagram API with Instagram Login. It is not that response's `id`
+    // field." The Instagram Graph API paths (`/{ig-user-id}/messages`,
+    // `/{ig-user-id}/subscribed_apps`) take the latter.
     id: res.id,
     name: res.name ?? res.username,
     username: res.username,
