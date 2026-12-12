@@ -27,12 +27,28 @@ import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import {
   CREATE_CHANNEL_ERROR_MESSAGE_KEYS,
+  createChannelPath,
   isCreateChannelErrorCode,
 } from "@/lib/workspace/create-first-workspace"
 import { filterPreviewChannels } from "@/lib/workspace/preview-channels"
 import { withWorkspaceQuery } from "@/lib/workspace/settings-paths"
 
 export const dynamic = "force-dynamic"
+
+/**
+ * A channel was named in the URL but its platform credential is not
+ * configured for this owner.
+ *
+ * Falling through to the picker at the bottom of this page renders the
+ * "Create Workspace" card (`InboxSelectCard` is titled "Create {workspace}") —
+ * so a connect that only ever needed the *current* workspace instead offered
+ * to make a brand-new one, and the person ended up in a workspace they never
+ * asked for. Say what is actually missing, and keep the workspace in the
+ * query so a retry (after the app is configured) connects into the same one.
+ */
+function redirectMissingCredential(workspaceId: string | null): never {
+  redirect(createChannelPath({ error: "credentialMissing", workspaceId }))
+}
 
 type CreateChannelPageProps = {
   searchParams: Promise<{
@@ -163,7 +179,10 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     }),
   ])
 
-  if (selectedChannel === "whatsapp" && whatsapp && isVisible("whatsapp")) {
+  if (selectedChannel === "whatsapp" && isVisible("whatsapp")) {
+    if (!whatsapp) {
+      redirectMissingCredential(workspaceId)
+    }
     const oauthCallbackUrl = await buildProviderCallbackUrl(
       whatsapp,
       WHATSAPP_OAUTH_CALLBACK_PATH,
@@ -177,7 +196,10 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     )
   }
 
-  if (selectedChannel === "messenger" && messenger && isVisible("messenger")) {
+  if (selectedChannel === "messenger" && isVisible("messenger")) {
+    if (!messenger) {
+      redirectMissingCredential(workspaceId)
+    }
     // The Facebook SSO token reuse check needs to mint a `ConnectSession`
     // synchronously on a hit, which a Server Component's render can't do —
     // hand off to a Route Handler that re-checks reuse and either redirects
@@ -186,40 +208,50 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     redirect(withWorkspaceQuery("/channels/create/messenger", workspaceId))
   }
 
-  if (selectedChannel === "instagram" && instagram && isVisible("instagram")) {
+  if (selectedChannel === "instagram" && isVisible("instagram")) {
+    if (!instagram) {
+      redirectMissingCredential(workspaceId)
+    }
     return <InstagramLoginSelect workspaceId={workspaceId} />
   }
 
-  if (
-    selectedChannel === "instagram-direct" &&
-    instagram &&
-    isVisible("instagram")
-  ) {
+  if (selectedChannel === "instagram-direct" && isVisible("instagram")) {
+    if (!instagram) {
+      redirectMissingCredential(workspaceId)
+    }
     redirect(withWorkspaceQuery("/channels/instagram", workspaceId))
   }
 
   // `instagram-facebook` is a login-flavor route discriminator, not its own
   // `ChannelType` — it still creates an `instagram` channel, so it's gated on
   // the same `instagram` visibility flag as the other IG login paths.
-  if (
-    selectedChannel === "instagram-facebook" &&
-    instagramFacebook &&
-    isVisible("instagram")
-  ) {
+  if (selectedChannel === "instagram-facebook" && isVisible("instagram")) {
+    if (!instagramFacebook) {
+      redirectMissingCredential(workspaceId)
+    }
     redirect(withWorkspaceQuery("/channels/instagram-facebook", workspaceId))
   }
 
-  if (selectedChannel === "threads" && threads && isVisible("threads")) {
+  if (selectedChannel === "threads" && isVisible("threads")) {
+    if (!threads) {
+      redirectMissingCredential(workspaceId)
+    }
     const redirectUri = await generateThreadsRedirectUri(threads, workspaceId)
     redirect(redirectUri)
   }
 
-  if (selectedChannel === "zalo" && zalo && isVisible("zalo")) {
+  if (selectedChannel === "zalo" && isVisible("zalo")) {
+    if (!zalo) {
+      redirectMissingCredential(workspaceId)
+    }
     const redirectUri = await generateZaloRedirectUri(zalo, workspaceId)
     redirect(redirectUri)
   }
 
-  if (selectedChannel === "tiktok" && tiktok && isVisible("tiktok")) {
+  if (selectedChannel === "tiktok" && isVisible("tiktok")) {
+    if (!tiktok) {
+      redirectMissingCredential(workspaceId)
+    }
     const redirectUri = await generateTiktokRedirectUri(tiktok, workspaceId)
     redirect(redirectUri)
   }

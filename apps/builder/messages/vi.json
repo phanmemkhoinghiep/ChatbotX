@@ -1424,7 +1424,8 @@
         "unknown": "Đã xảy ra lỗi.",
         "followUpFailed": "Thiết lập chưa hoàn tất — hãy hoàn tất trong cài đặt kênh.",
         "webhookSubscribeFailed": "Đã kết nối, nhưng đăng ký webhook không thành công — hãy thử lại trong cài đặt kết nối.",
-        "providerUnavailable": "Nhà cung cấp tạm thời không phản hồi. Hãy thử lại sau vài phút."
+        "providerUnavailable": "Nhà cung cấp tạm thời không phản hồi. Hãy thử lại sau vài phút.",
+        "credentialMissing": "Ứng dụng của kênh này chưa được cấu hình. Hãy nhờ quản trị viên nền tảng thiết lập rồi kết nối lại."
       },
       "sessionError": {
         "sessionExpired": "Phiên của bạn đã hết hạn. Vui lòng kết nối lại.",

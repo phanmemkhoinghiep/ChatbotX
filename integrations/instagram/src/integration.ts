@@ -16,7 +16,11 @@ import {
   unsubscribePageFromInstagramWebhook,
 } from "./apis/page"
 import { getPostDetails } from "./apis/post"
-import { INSTAGRAM_BUSINESS_SCOPES, INSTAGRAM_FORCE_REAUTH } from "./constants"
+import {
+  INSTAGRAM_BUSINESS_SCOPES,
+  INSTAGRAM_ENABLE_FB_LOGIN,
+  INSTAGRAM_FORCE_REAUTH,
+} from "./constants"
 import { InstagramAPIException } from "./exception"
 import { botHandlers } from "./handlers/bot"
 import { commentHandlers } from "./handlers/comment"
@@ -52,6 +56,7 @@ const config: IntegrationDefinition<
         state,
         scope: INSTAGRAM_BUSINESS_SCOPES.join(","),
         force_reauth: INSTAGRAM_FORCE_REAUTH,
+        enable_fb_login: INSTAGRAM_ENABLE_FB_LOGIN,
       })
       return `https://www.instagram.com/oauth/authorize?${params.toString()}`
     },

@@ -5,10 +5,17 @@ import type {
 } from "@chatbotx.io/database/partials"
 import { isSessionOAuthProvider } from "./assert-link-provider"
 
-/** Candidate OAuth providers a link can be issued for, in display order. */
+/**
+ * Candidate OAuth providers a link can be issued for, in display order.
+ *
+ * `instagramFacebook` (Instagram signed in through Facebook) is deliberately
+ * absent: the product standardises on Instagram's own login
+ * (`instagram`), which needs no Facebook Page and no second Meta app — so a
+ * link for the Facebook flavour would hand out a connect the workspace
+ * cannot complete.
+ */
 const LINK_CANDIDATES: IntegrationType[] = [
   "instagram",
-  "instagramFacebook",
   "tiktok",
   "messenger",
   "threads",
