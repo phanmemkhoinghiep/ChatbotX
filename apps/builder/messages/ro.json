@@ -4547,7 +4547,8 @@
         "unknown": "Ceva nu a funcționat corect.",
         "followUpFailed": "Configurare incompletă — finalizeaz-o din setările canalului.",
         "webhookSubscribeFailed": "Conectat, dar abonarea la webhook a eșuat — încearcă din nou din setările conexiunii.",
-        "providerUnavailable": "Furnizorul este temporar indisponibil. Încearcă din nou în câteva minute."
+        "providerUnavailable": "Furnizorul este temporar indisponibil. Încearcă din nou în câteva minute.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Sesiunea ta a expirat. Te rugăm să te reconectezi.",

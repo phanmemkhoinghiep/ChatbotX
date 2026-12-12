@@ -4547,7 +4547,8 @@
         "unknown": "Terjadi kesalahan.",
         "followUpFailed": "Penyiapan belum selesai — selesaikan dari pengaturan saluran.",
         "webhookSubscribeFailed": "Terhubung, tetapi langganan webhook gagal — coba lagi dari pengaturan koneksi.",
-        "providerUnavailable": "Penyedia sedang tidak tersedia untuk sementara. Coba lagi dalam beberapa menit."
+        "providerUnavailable": "Penyedia sedang tidak tersedia untuk sementara. Coba lagi dalam beberapa menit.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Sesi Anda telah berakhir. Silakan hubungkan kembali.",

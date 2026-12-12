@@ -1424,7 +1424,8 @@
         "unknown": "Xəta baş verdi.",
         "followUpFailed": "Quraşdırma tamamlanmayıb. Kanal parametrlərində quraşdırmanı tamamlayın.",
         "webhookSubscribeFailed": "Qoşuldu, lakin webhook abunəliyi uğursuz oldu — qoşulma parametrlərindən yenidən cəhd edin.",
-        "providerUnavailable": "Provayder müvəqqəti əlçatan deyil. Bir neçə dəqiqədən sonra yenidən cəhd edin."
+        "providerUnavailable": "Provayder müvəqqəti əlçatan deyil. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Sessiyanızın vaxtı bitib. Yenidən qoşulun.",

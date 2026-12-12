@@ -4547,7 +4547,8 @@
         "unknown": "Etwas ist schiefgelaufen.",
         "followUpFailed": "Einrichtung unvollständig – bitte in den Kanaleinstellungen abschließen.",
         "webhookSubscribeFailed": "Verbunden, aber das Webhook-Abonnement ist fehlgeschlagen – versuchen Sie es erneut in den Verbindungseinstellungen.",
-        "providerUnavailable": "Der Anbieter ist vorübergehend nicht erreichbar. Versuche es in ein paar Minuten erneut."
+        "providerUnavailable": "Der Anbieter ist vorübergehend nicht erreichbar. Versuche es in ein paar Minuten erneut.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte erneut verbinden.",

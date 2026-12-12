@@ -1382,7 +1382,8 @@
         "unknown": "حدث خطأ ما.",
         "followUpFailed": "الإعداد غير مكتمل — أكمله من إعدادات القناة.",
         "webhookSubscribeFailed": "متصل، لكن فشل الاشتراك في webhook — أعد المحاولة من إعدادات الاتصال.",
-        "providerUnavailable": "مزوّد الخدمة غير متاح مؤقتًا. حاول مرة أخرى بعد بضع دقائق."
+        "providerUnavailable": "مزوّد الخدمة غير متاح مؤقتًا. حاول مرة أخرى بعد بضع دقائق.",
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
       },
       "sessionError": {
         "sessionExpired": "انتهت صلاحية جلستك. يرجى إعادة الاتصال.",
