@@ -34,6 +34,7 @@ export const CREATE_CHANNEL_ERROR_MESSAGE_KEYS = {
   notMember: "channels.connectMany.sessionError.notMember",
   connectFailed: "channels.connectMany.sessionError.connectFailed",
   tooManyAttempts: "channels.connectMany.sessionError.tooManyAttempts",
+  credentialMissing: "channels.connectMany.reason.credentialMissing",
 } as const satisfies Record<string, MessageKey>
 
 export type CreateChannelErrorCode =

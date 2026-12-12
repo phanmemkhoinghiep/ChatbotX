@@ -1,4 +1,8 @@
-import { INSTAGRAM_BUSINESS_SCOPES, INSTAGRAM_FORCE_REAUTH } from "../constants"
+import {
+  INSTAGRAM_BUSINESS_SCOPES,
+  INSTAGRAM_ENABLE_FB_LOGIN,
+  INSTAGRAM_FORCE_REAUTH,
+} from "../constants"
 import { InstagramException, rescue } from "../exception"
 import {
   instagramBusinessClient,
@@ -9,10 +13,35 @@ import { logger } from "../lib/logger"
 export const INSTAGRAM_OAUTH_AUTHORIZE_URL =
   "https://www.instagram.com/oauth/authorize"
 
-// Meta's Graph API renamed the Creator account_type value from "CREATOR" to
-// "MEDIA_CREATOR" — accept both so existing and newly connected Creator
-// accounts are not rejected as unsupported.
-const VALID_ACCOUNT_TYPES = ["BUSINESS", "CREATOR", "MEDIA_CREATOR"] as const
+/**
+ * Meta's Instagram Graph API reports `account_type` as `"Business"` or
+ * `"Media_Creator"` (Instagram API with Instagram Login reference) — and it
+ * spelled the Creator value `"CREATOR"` before renaming it. Comparing the raw
+ * string against one fixed uppercase list therefore rejected every real
+ * account: a Business account came back as `"Business"`, matched nothing, and
+ * the connect died with "not a supported Business/Creator account" for an
+ * account Meta itself calls a Business account. Compare on a normalised form
+ * instead, and accept the field being absent (Business Login only ever lists
+ * professional accounts, so a missing field is "not reported", not "personal").
+ */
+const SUPPORTED_ACCOUNT_TYPES = new Set([
+  "business",
+  "creator",
+  "mediacreator",
+])
+
+const normaliseAccountType = (value: string | undefined): string =>
+  (value ?? "").toLowerCase().replace(/[^a-z]/g, "")
+
+const isSupportedAccountType = (value: string | undefined): boolean => {
+  const normalised = normaliseAccountType(value)
+  if (!normalised) {
+    // Meta did not report the field — the Business Login consent screen only
+    // offers professional accounts, so this is not evidence of a personal one.
+    return true
+  }
+  return SUPPORTED_ACCOUNT_TYPES.has(normalised)
+}
 
 export type InstagramAccount = {
   id: string
@@ -40,6 +69,7 @@ export function generateAuthUrl({
     state: Buffer.from(JSON.stringify(stateParams ?? {})).toString("base64"),
     scope: INSTAGRAM_BUSINESS_SCOPES.join(","),
     force_reauth: INSTAGRAM_FORCE_REAUTH,
+    enable_fb_login: INSTAGRAM_ENABLE_FB_LOGIN,
   })
   return `${INSTAGRAM_OAUTH_AUTHORIZE_URL}?${params.toString()}`
 }
@@ -169,14 +199,10 @@ export async function fetchInstagramAccount(
     }),
   )
 
-  if (
-    !VALID_ACCOUNT_TYPES.includes(
-      res.account_type as (typeof VALID_ACCOUNT_TYPES)[number],
-    )
-  ) {
+  if (!isSupportedAccountType(res.account_type)) {
     logger.warn(
       { account_type: res.account_type },
-      `Instagram account is not one of the supported account types: ${VALID_ACCOUNT_TYPES.join(", ")}`,
+      `Instagram account is not one of the supported account types: ${[...SUPPORTED_ACCOUNT_TYPES].join(", ")}`,
     )
     return null
   }

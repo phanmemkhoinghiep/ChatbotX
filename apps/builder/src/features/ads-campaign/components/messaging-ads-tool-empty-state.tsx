@@ -26,9 +26,11 @@ export async function MessagingAdsToolEmptyState({
       <p className="text-muted-foreground text-sm">
         {t(config.descriptionKey)}
       </p>
-      <Link className={buttonVariants()} href={config.href(workspaceId)}>
-        {t(config.ctaKey)}
-      </Link>
+      {config.ctaKey && config.href && (
+        <Link className={buttonVariants()} href={config.href(workspaceId)}>
+          {t(config.ctaKey)}
+        </Link>
+      )}
     </div>
   )
 }

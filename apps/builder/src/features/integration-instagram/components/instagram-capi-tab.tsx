@@ -2,8 +2,6 @@
 
 import type { CapiConnection } from "@chatbotx.io/business/meta-conversions/connection-state"
 import type { IntegrationInstagramModel } from "@chatbotx.io/database/types"
-import { buttonVariants } from "@chatbotx.io/ui/components/ui/button"
-import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { CapiConnectButton } from "@/features/meta-conversions/components/capi-connect-button"
 import { CapiConnectionTab } from "@/features/meta-conversions/components/capi-connection-tab"
@@ -49,12 +47,6 @@ export function InstagramCapiTab({
             <p className="text-muted-foreground text-sm">
               {t("metaConversions.unsupportedExplanation")}
             </p>
-            <Link
-              className={buttonVariants()}
-              href={`/channels/create?channel=instagram-facebook&workspaceId=${workspaceId}`}
-            >
-              {t("metaConversions.connectViaFacebook")}
-            </Link>
           </div>
         )
       }

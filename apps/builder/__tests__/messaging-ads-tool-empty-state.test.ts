@@ -32,11 +32,12 @@ describe("resolveMessagingAdsToolEmptyState", () => {
     expect(result?.descriptionKey).toBe(
       "metaConversions.unsupportedExplanation",
     )
-    expect(result?.ctaKey).toBe("metaConversions.connectViaFacebook")
+    // No CTA: the Click to Message box needs the Facebook-login flavour, and
+    // the product standardised on Instagram's own login — so there is no
+    // connect left to offer.
+    expect(result?.ctaKey).toBeNull()
     expect(result?.titleKey).toBeNull()
-    expect(result?.href("ws1")).toBe(
-      "/channels/create?channel=instagram-facebook&workspaceId=ws1",
-    )
+    expect(result?.href).toBeNull()
   })
 
   test("returns NO_INTEGRATIONS_EMPTY_STATE for instagram with no integrations and hasUnsupportedIntegrations false", () => {

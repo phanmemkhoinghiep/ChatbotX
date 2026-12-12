@@ -6,8 +6,9 @@ export type MessagingAdsToolEmptyStateConfig = {
    * of a title + description pair (mirrors the source copy's own shape). */
   titleKey: string | null
   descriptionKey: string
-  ctaKey: string
-  href: (workspaceId: string) => string
+  /** `null` when the state has no action to offer — the explanation is the whole message. */
+  ctaKey: string | null
+  href: ((workspaceId: string) => string) | null
 }
 
 /** Generic "nothing connected on this channel yet" state, channel-agnostic. */
@@ -30,14 +31,18 @@ export const UNSUPPORTED_INTEGRATIONS_EMPTY_STATE: Partial<
 > = {
   instagram: {
     // No separate title — mirrors `instagram-capi-tab.tsx`'s unsupported
-    // block (a single explanation paragraph + CTA), reusing the exact copy
-    // already shown there for the identical condition (every Instagram
-    // integration connected via native login instead of Facebook).
+    // block (a single explanation paragraph), reusing the exact copy already
+    // shown there for the identical condition (every Instagram integration
+    // connected via Instagram's own login instead of Facebook).
+    //
+    // No CTA: a Click to Message box needs the Facebook-login flavour, and
+    // the product standardised on Instagram's own login — so there is no
+    // connect left to offer here, and a button that sent the person off to
+    // a flavour the app cannot complete was a dead end.
     titleKey: null,
     descriptionKey: "metaConversions.unsupportedExplanation",
-    ctaKey: "metaConversions.connectViaFacebook",
-    href: (workspaceId) =>
-      `/channels/create?channel=instagram-facebook&workspaceId=${workspaceId}`,
+    ctaKey: null,
+    href: null,
   },
 }
 
