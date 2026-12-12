@@ -71,7 +71,7 @@ Default to the cheapest tier that fits the task; reserve the top tier for judgme
 - Do not use dynamic `import()` in tsdown-built code (`packages/*`, `integrations/*`, `apps/worker`, `apps/cli`, `apps/mcp-server`, `apps/javascript-executor`) — it breaks the tsdown build. In `apps/builder/src` dynamic imports and `next/dynamic` are allowed (and preferred for heavy client islands). See `.agents/rules/no-dynamic-import.md`.
 
 ## Luật Tiết Kiệm Token (Bắt buộc)
-- **Xóa phiên trước khi giao việc:** Trước khi gửi bất kỳ Task Brief mới nào qua `tmux`, `claude-chinh` bắt buộc gửi `/clear` cho Worker và chờ phiên trống rồi mới giao việc.
-- **Cấm mở sub-agent khảo sát:** `claude-chinh` không tự sinh agent con để quét repo; chỉ tìm kiếm trực tiếp bằng `rg`/`find` theo đường dẫn cụ thể.
+- **Chế độ 1 Worker duy nhất:** không chia việc cho worker khác, không dựng session tmux phụ, **không dùng agent/sub-agent độc lập**. Mọi việc làm tuần tự trong phiên hiện tại trên một nhánh (`feat/<task>`), xong thì merge vào nhánh làm việc và xoá nhánh đó.
+- **KHÔNG tự kiểm tra:** không tự chạy `pnpm lint`, `check-types`, `build` hay `test` trước khi báo hoàn thành — user sẽ test trực tiếp trên hệ thống thực tế. Cần chạy lệnh kiểm tra bất kỳ thì hỏi user trước.
 - **Khóa phạm vi đọc file:** Chỉ đọc đúng các file liên quan trong Task Brief; cấm đọc `pnpm-lock.yaml`, `package-lock.json`, `node_modules/` hoặc file log dài.
-- **Chặn vòng lặp sửa lỗi:** Nếu Worker chạy build/test thất bại quá 3 lần liên tiếp ở cùng một lỗi, phải dừng ngay và báo cáo log lỗi ngắn gọn cho `claude-chinh`.
+- **Chặn vòng lặp sửa lỗi:** Nếu user báo lỗi quá 3 lần liên tiếp ở cùng một điểm, dừng và hỏi lại để chốt hướng sửa.
