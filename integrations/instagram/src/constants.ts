@@ -4,7 +4,7 @@ export const API_URL = "https://graph.instagram.com"
 
 export const INSTAGRAM_OAUTH_URL = "https://api.instagram.com"
 
-export const DEFAULT_API_VERSION = "v26.0"
+export const DEFAULT_API_VERSION = "v27.0"
 
 export const INSTAGRAM_BUSINESS_SCOPES = [
   "instagram_business_basic",
@@ -48,4 +48,4 @@ export const INSTAGRAM_ENABLE_FB_LOGIN = "0"
 export const FACEBOOK_GRAPH_API_URL = "https://graph.facebook.com"
 
 /** Graph version used when publishing through the Facebook Login flavour. */
-export const FACEBOOK_GRAPH_API_VERSION = "v23.0"
+export const FACEBOOK_GRAPH_API_VERSION = "v27.0"

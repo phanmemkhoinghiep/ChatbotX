@@ -77,7 +77,7 @@ const isTrustedMediaUrl = (url: string): boolean => {
  * bytes still come from the shared downloadWhatsappMedia.
  */
 const GRAPH_API_URL = "https://graph.facebook.com"
-const GRAPH_API_VERSION = "v23.0"
+const GRAPH_API_VERSION = "v27.0"
 const MEDIA_ID_CLASSIFY_TIMEOUT_MS = 15_000
 
 /**

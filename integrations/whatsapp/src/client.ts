@@ -7,11 +7,19 @@ import { API_URL, DEFAULT_API_VERSION } from "./constants"
 import { rescue, WhatsappException } from "./exception"
 import type { WhatsappAuthValue } from "./schema"
 
+/**
+ * SDK client dùng chung cho kênh WhatsApp.
+ *
+ * Phiên bản lấy từ `auth.version` (do admin khai báo trong credential) —
+ * trước đây client luôn ghim `DEFAULT_API_VERSION`, nên các lệnh gửi tin đi
+ * qua client này dùng một phiên bản khác với các lệnh gọi còn lại của cùng
+ * kênh (vốn đã theo `auth.version`).
+ */
 export const getWhatsappClient = (auth: WhatsappAuthValue) =>
   new WhatsAppAPI({
     token: auth.tokens.accessToken,
     appSecret: auth.clientSecret,
-    v: DEFAULT_API_VERSION,
+    v: auth.version ?? DEFAULT_API_VERSION,
   })
 
 /**
@@ -44,7 +52,7 @@ export const verifyAccessToken = (
    */
   return rescue(async () => {
     const res = await client.$$apiFetch$$(
-      `${API_URL}/${DEFAULT_API_VERSION}/${auth.metadata.wabaId}/phone_numbers`,
+      `${API_URL}/${auth.version ?? DEFAULT_API_VERSION}/${auth.metadata.wabaId}/phone_numbers`,
     )
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as {
@@ -89,10 +97,11 @@ export const uploadMedia = (
   file: File,
 ): Promise<string> => {
   const client = getWhatsappClient(auth)
+  const version = auth.version ?? DEFAULT_API_VERSION
 
   return rescue(async () => {
     const resSession = await client.$$apiFetch$$(
-      `${API_URL}/${DEFAULT_API_VERSION}/${auth.clientId}/uploads`,
+      `${API_URL}/${version}/${auth.clientId}/uploads`,
       {
         method: "POST",
         body: new URLSearchParams({
@@ -112,7 +121,7 @@ export const uploadMedia = (
     }
 
     const res = await client.$$apiFetch$$(
-      `${API_URL}/${DEFAULT_API_VERSION}/${sessionId}`,
+      `${API_URL}/${version}/${sessionId}`,
       {
         method: "POST",
         headers: {

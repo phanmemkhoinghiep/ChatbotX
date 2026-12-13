@@ -1,6 +1,6 @@
 export const GRAPH_API_URL = "https://graph.facebook.com"
 
-export const DEFAULT_API_VERSION = "v23.0"
+export const DEFAULT_API_VERSION = "v27.0"
 
 /**
  * Decision A (out/plan/ctm-ctid-ads-manager.md "Permission/token model"): the

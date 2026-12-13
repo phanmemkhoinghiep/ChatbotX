@@ -132,7 +132,7 @@ function getAuthForCredential(
 }
 
 /** Fallback only reached if a resolved messenger credential is somehow missing `version` (schema requires it). */
-const DEFAULT_MESSENGER_API_VERSION = "v23.0"
+const DEFAULT_MESSENGER_API_VERSION = "v27.0"
 
 type TenantCredentialResolution = {
   credential: FacebookAwareCredential | null

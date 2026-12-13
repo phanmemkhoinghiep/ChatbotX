@@ -16,7 +16,7 @@ export const oauthCredential = {
 
 export const facebookOauthCredential = {
   ...oauthCredential,
-  version: "v23.0",
+  version: "v27.0",
 } as const
 
 export const expectStateVerbatim = (
