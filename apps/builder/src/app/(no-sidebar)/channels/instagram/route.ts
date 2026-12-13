@@ -24,6 +24,7 @@ export async function GET(req: NextRequest) {
         clientId: String(credential.clientId ?? ''),
         clientSecret: String(credential.clientSecret ?? ''),
         configId: credential.configId ? String(credential.configId) : undefined,
+        loginUrl: credential.loginUrl ? String(credential.loginUrl) : undefined,
         version: credential.version ? String(credential.version) : undefined,
       })
 

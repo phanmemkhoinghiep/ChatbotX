@@ -47,19 +47,46 @@ const appAccessToken = (settings: {
 export function generateAuthUrl({
   clientId,
   configId,
+  loginUrl,
   redirectUrl,
+  state,
   stateParams,
 }: {
   clientId: string
   /** Id của configuration "API setup with Unified login" trong App Dashboard. */
-  configId: string
+  configId?: string
+  /**
+   * Login URL do Meta sinh sẵn (mục "Login URL" trong App Dashboard). Khi có,
+   * dùng đúng URL đó — kể cả các tham số Meta mới thêm sau này.
+   */
+  loginUrl?: string
   version?: string
   redirectUrl: string
+  /**
+   * `state` dạng thô (token opaque của phiên kết nối) — dùng nguyên văn.
+   * Khi không có, `stateParams` được mã hoá base64 như các luồng cũ.
+   */
+  state?: string
   stateParams?: Record<string, unknown>
 }): string {
+  const stateValue =
+    state ??
+    Buffer.from(JSON.stringify(stateParams ?? {})).toString("base64")
+
+  // URL do Meta sinh: giữ nguyên mọi tham số Meta đưa vào, chỉ ghi đè
+  // `state` (nonce của phiên — URL Meta có placeholder `<STATE>`) và
+  // `redirect_uri` (callback Instagram của workspace, không phải URL mẫu
+  // Meta mặc định trong ví dụ).
+  if (loginUrl?.trim()) {
+    const url = new URL(loginUrl.trim())
+    url.searchParams.set("state", stateValue)
+    url.searchParams.set("redirect_uri", redirectUrl)
+    return url.toString()
+  }
+
   const params = new URLSearchParams({
     client_id: clientId,
-    config_id: configId,
+    config_id: configId ?? "",
     redirect_uri: redirectUrl,
     response_type: "code",
     // Meta tự sinh Login URL kèm tham số này: nó bắt buộc Meta dùng
@@ -68,7 +95,7 @@ export function generateAuthUrl({
     override_default_response_type: "true",
     display: "popup",
     prompt: "login",
-    state: Buffer.from(JSON.stringify(stateParams ?? {})).toString("base64"),
+    state: stateValue,
   })
   return `${INSTAGRAM_OAUTH_AUTHORIZE_URL}?${params.toString()}`
 }
@@ -227,9 +254,12 @@ export const checkInstagramLoginApp = async (settings: {
   clientId: string
   clientSecret: string
   configId?: string
+  loginUrl?: string
   version?: string
 }): Promise<{ supported: true } | { supported: false; reason: string }> => {
-  if (!settings.configId?.trim()) {
+  // Đã dán Login URL của Meta → URL đó đã chứa `config_id`, không cần
+  // khai báo riêng.
+  if (!settings.configId?.trim() && !settings.loginUrl?.trim()) {
     return {
       supported: false,
       reason:

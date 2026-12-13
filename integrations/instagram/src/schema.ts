@@ -12,6 +12,8 @@ export type InstagramConfig = Oauth2Config & {
    * Instagram được giao cho ứng dụng).
    */
   configId?: string
+  /** Login URL do Meta sinh sẵn (App Dashboard → "Login URL"). */
+  loginUrl?: string
   stateParams: {
     workspaceId: string
   }
