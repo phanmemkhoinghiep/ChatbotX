@@ -177,11 +177,11 @@ export const CONNECTION_REGISTRY: StoreBoundConnectionRegistry = {
     "google",
   ),
   instagram: fromIntegration(integrationInstagram, "instagram", "instagram"),
-  instagramFacebook: fromIntegration(
-    integrationInstagramFacebook,
-    "instagramFacebook",
-    "instagramFacebook",
-  ),
+  // Luồng đăng nhập Instagram qua Facebook đã bị gỡ (Meta đánh dấu
+  // "API setup with Facebook login" là legacy; setup được khuyến nghị là
+  // Unified Login). Provider còn nằm trong registry để các kết nối đã tồn
+  // tại vẫn đọc/ghi được, nhưng **không còn kết nối mới được**.
+  instagramFacebook: null,
   klaviyo: fromIntegration(integrationKlaviyo, "klaviyo"),
   mailchimp: fromIntegration(integrationMailchimp, "mailchimp"),
   mailerLite: fromIntegration(integrationMailerLite, "mailerLite"),

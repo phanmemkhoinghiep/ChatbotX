@@ -36,9 +36,10 @@ export const UNSUPPORTED_INTEGRATIONS_EMPTY_STATE: Partial<
     // integration connected via Instagram's own login instead of Facebook).
     titleKey: null,
     descriptionKey: "metaConversions.unsupportedExplanation",
-    ctaKey: "metaConversions.connectViaFacebook",
-    href: (workspaceId) =>
-      `/channels/create?channel=instagram-facebook&workspaceId=${workspaceId}`,
+    // Luồng đăng nhập Instagram qua Facebook đã bị gỡ → không còn CTA nào
+    // dẫn tới nó.
+    ctaKey: null,
+    href: null,
   },
 }
 

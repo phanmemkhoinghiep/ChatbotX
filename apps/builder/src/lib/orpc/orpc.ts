@@ -37,7 +37,6 @@ export const UNBATCHED_PROCEDURE_PATHS: ReadonlySet<ProcedurePath> =
     // several Meta Graph calls, so one merged request would also hold a
     // single response open for the slowest of them.
     "integrationMessengerAPIs.connectMessengerPageAPI",
-    "integrationInstagramAPIs.connectInstagramFacebookAccountAPI",
     "integrationInstagramAPIs.connectInstagramAccountAPI",
     "integrationWhatsappAPIs.connectWhatsappNumberAPI",
   ])
