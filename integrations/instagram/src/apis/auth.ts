@@ -282,22 +282,16 @@ export const checkInstagramLoginApp = async (settings: {
     // `/me/assigned_instagram_accounts` thì không — app token không được
     // dùng cho endpoint đó (Meta trả `(#2500) An active access token must be
     // used`), nên probe bằng lệnh đó sẽ báo động giả.
-    const res = await instagramBusinessClient.get<{
-      data?: { scopes?: string[] }
-    }>(`${version}/debug_token`, {
+    // Probe bằng app access token: chỉ để chắc app còn sống. **Không** kết
+    // luận từ scopes của app — với Unified Login, quyền nằm trong
+    // *configuration* (config_id), không nằm trong scopes của app, nên app
+    // chưa App Review vẫn dùng được. Chỉ chặn khi Meta trả đúng lỗi
+    // "Invalid platform app".
+    await instagramBusinessClient.get(`${version}/debug_token`, {
       headers: { Authorization: `Bearer ${appAccessToken(settings)}` },
-      // `input_token` phải là một token hợp lệ: app access token của chính app
-      // cho ta đọc được quyền mà app đang có.
+      // `input_token` phải là một token hợp lệ: app access token của chính app.
       searchParams: { input_token: appAccessToken(settings) },
     })
-    const scopes = res.data?.scopes ?? []
-    if (!scopes.some((scope) => scope.startsWith("instagram_"))) {
-      return {
-        supported: false,
-        reason:
-          "App chưa có quyền Instagram (cần bật sản phẩm Instagram trong App Dashboard).",
-      }
-    }
     return { supported: true }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
