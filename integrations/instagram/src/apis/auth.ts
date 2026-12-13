@@ -162,7 +162,8 @@ async function fetchGrantedScopes(settings: {
     const res = await rescue(endpoint, () =>
       instagramBusinessClient.get<{ data?: { scopes?: string[] } }>(endpoint, {
         headers: { Authorization: `Bearer ${appAccessToken(settings)}` },
-        searchParams: { input_token: "" },
+        // App access token cua chinh app -> doc duoc quyen ma app dang co.
+        searchParams: { input_token: appAccessToken(settings) },
       }),
     )
     return res.data?.scopes ?? null
@@ -285,6 +286,9 @@ export const checkInstagramLoginApp = async (settings: {
       data?: { scopes?: string[] }
     }>(`${version}/debug_token`, {
       headers: { Authorization: `Bearer ${appAccessToken(settings)}` },
+      // `input_token` phải là một token hợp lệ: app access token của chính app
+      // cho ta đọc được quyền mà app đang có.
+      searchParams: { input_token: appAccessToken(settings) },
     })
     const scopes = res.data?.scopes ?? []
     if (!scopes.some((scope) => scope.startsWith("instagram_"))) {
