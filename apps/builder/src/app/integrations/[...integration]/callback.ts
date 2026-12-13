@@ -870,6 +870,7 @@ export const handleCallback = async (
         await exchangeInstagramCode(
           instagramCredential.config,
           code,
+          callbackUrl,
         )
 
       const result = await reconnectInstagramHandler({

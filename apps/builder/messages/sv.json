@@ -1300,6 +1300,10 @@
       "liveHubStep2": "Välj \"AudioCodes Bot API\" och välj HTTP-läge.",
       "liveHubStep3": "Klistra in bot-URL:en och säkerhetstoken ovanifrån.",
       "liveHubStep4": "Dirigera dina nummer till den här boten. DTMF kräver ingen inställning."
+    },
+    "create": {
+      "errorTitle": "Couldn't connect the channel",
+      "backToChannels": "← Back to channel settings"
     }
   },
   "claude": {

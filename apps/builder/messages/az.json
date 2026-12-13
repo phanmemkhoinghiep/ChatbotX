@@ -1506,6 +1506,10 @@
       "liveHubStep2": "\"AudioCodes Bot API\" və HTTP rejimini seçin.",
       "liveHubStep3": "Yuxarıdakı Bot URL-ni və Təhlükəsizlik tokenini yapışdırın.",
       "liveHubStep4": "Nömrələrinizi bu bota yönləndirin. DTMF üçün heç bir ayar lazım deyil."
+    },
+    "create": {
+      "errorTitle": "Couldn't connect the channel",
+      "backToChannels": "← Back to channel settings"
     }
   },
   "workspace": {

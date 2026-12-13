@@ -3489,6 +3489,10 @@
       "liveHubStep2": "選擇「AudioCodes Bot API」並選擇 HTTP 模式。",
       "liveHubStep3": "貼上上方的機器人 URL 和安全性權杖。",
       "liveHubStep4": "將您的號碼路由到此機器人。DTMF 不需要設定。"
+    },
+    "create": {
+      "errorTitle": "無法連接該渠道",
+      "backToChannels": "← 返回渠道設定"
     }
   },
   "workspace": {

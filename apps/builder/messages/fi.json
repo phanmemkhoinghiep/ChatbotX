@@ -4640,6 +4640,10 @@
       "liveHubStep2": "Valitse \"AudioCodes Bot API\" ja HTTP-tila.",
       "liveHubStep3": "Liitä botin URL ja yllä oleva suojaustunnus.",
       "liveHubStep4": "Ohjaa numerosi tälle botille. DTMF ei vaadi asetusta."
+    },
+    "create": {
+      "errorTitle": "Couldn't connect the channel",
+      "backToChannels": "← Back to channel settings"
     }
   },
   "workspace": {
