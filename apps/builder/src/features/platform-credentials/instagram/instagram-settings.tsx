@@ -206,6 +206,7 @@ export function EditInstagramSettingsForm({
             verifyToken: publicConfig?.verifyToken ?? "",
             clientSecret: "",
             configId: publicConfig?.configId ?? "",
+            loginUrl: publicConfig?.loginUrl ?? "",
           } satisfies InstagramUnifiedCredentialUpdate,
         },
       },
@@ -257,6 +258,12 @@ export function EditInstagramSettingsForm({
           label={t("fields.instagramConfigId.label")}
           name="configId"
           required
+        />
+
+        <InputField
+          description={t("fields.instagramLoginUrl.description")}
+          label={t("fields.instagramLoginUrl.label")}
+          name="loginUrl"
         />
 
         <div className="flex items-center justify-between gap-2">

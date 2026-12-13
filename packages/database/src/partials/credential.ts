@@ -89,6 +89,16 @@ export const instagramCredentialSchema = z.object({
    * nơi khai báo quyền và tài khoản Instagram được giao cho ứng dụng.
    */
   configId: z.string().optional(),
+  /**
+   * Login URL do Meta sinh cho configuration "API setup with Unified login"
+   * (mục "Login URL" trong App Dashboard). Dán vào đây thì CRM dùng đúng
+   * URL đó — kể cả các tham số Meta mới thêm sau này. Bỏ trống thì CRM tự
+   * sinh URL từ `clientId` + `configId`.
+   *
+   * CRM vẫn ghi đè `state` (nonce của phiên) và `redirect_uri` (callback
+   * Instagram của workspace), nên URL dán không cần sửa thủ công.
+   */
+  loginUrl: z.string().optional(),
 })
 export type InstagramCredential = z.infer<typeof instagramCredentialSchema>
 
@@ -97,6 +107,7 @@ export const instagramCredentialPublicSchema = instagramCredentialSchema.pick({
   version: true,
   verifyToken: true,
   configId: true,
+  loginUrl: true,
 })
 export type InstagramCredentialPublic = z.infer<
   typeof instagramCredentialPublicSchema
@@ -439,6 +450,7 @@ export type InstagramFacebookCredentialUpdate = InstagramCredentialUpdate
 export const instagramUnifiedCredentialUpdateSchema =
   instagramCredentialUpdateSchema.extend({
     configId: z.string().trim().min(1),
+    loginUrl: z.string().trim().optional(),
   })
 export type InstagramUnifiedCredentialUpdate = z.infer<
   typeof instagramUnifiedCredentialUpdateSchema

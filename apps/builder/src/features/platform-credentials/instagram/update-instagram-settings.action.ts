@@ -20,6 +20,7 @@ export const updateInstagramSettingAction = authActionClient
       verifyToken: parsedInput.verifyToken,
       clientSecret: parsedInput.clientSecret,
       configId: parsedInput.configId,
+      loginUrl: parsedInput.loginUrl,
     }
 
     await platformCredentialService.upsert({

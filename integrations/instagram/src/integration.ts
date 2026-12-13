@@ -11,6 +11,7 @@ import {
 } from "@chatbotx.io/utils/meta-webhook-echo"
 import {
   exchangeCodeForToken,
+  generateAuthUrl,
   fetchAssignedInstagramAccounts,
   fetchInstagramAccountById,
   verifyUnifiedToken,
@@ -50,16 +51,13 @@ const config: IntegrationDefinition<
     configFields: [],
     authorizeUrl: ({ credential, callbackUrl, state }) => {
       const config = credential as InstagramConfig
-      const params = new URLSearchParams({
-        client_id: config.clientId,
-        config_id: config.configId ?? "",
-        redirect_uri: callbackUrl,
-        response_type: "code",
-        display: "popup",
-        prompt: "login",
+      return generateAuthUrl({
+        clientId: config.clientId,
+        configId: config.configId,
+        loginUrl: config.loginUrl,
+        redirectUrl: callbackUrl,
         state,
       })
-      return `https://www.facebook.com/dialog/oauth?${params.toString()}`
     },
     exchangeCode: async ({ code, callbackUrl, credential }) => {
       const config = credential as InstagramConfig
