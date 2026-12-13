@@ -82,7 +82,7 @@ describe("instagramPublisher.publish", () => {
       continuation: { containerId: "c1" },
       status: "pending",
     })
-    expect(calls[0]?.url).toContain("graph.instagram.com")
+    expect(calls[0]?.url).toContain("graph.facebook.com")
     expect(calls[0]?.url).toContain("/ig1/media")
     expect(calls[0]?.body).toContain("image_url=")
     expect(calls[0]?.body).toContain("caption=caption")

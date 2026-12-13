@@ -55,17 +55,17 @@ type InstagramPaginatedResponse<T> = {
 }
 
 /**
- * Lists the authenticated Instagram account's own media. On graph.instagram.com
- * (Instagram Login) the account is addressed via the `me` alias — matching
- * `sendMessage` (`apis/message.ts`) — so this uses `me/media`. Only the first page is
- * returned, mirroring the Messenger `listPublishedPosts` behaviour.
+ * Lists the connected Instagram account's own media. With the Unified Login
+ * BISU token the account is addressed by id — matching `sendMessage`
+ * (`apis/message.ts`) — so this uses `{instagram-account-id}/media`. Only the
+ * first page is returned, mirroring the Messenger `listPublishedPosts` behaviour.
  */
 export const listInstagramMedia = (props: {
   auth: InstagramAuthValue
 }): Promise<InstagramMediaListItem[]> => {
   const { auth } = props
   const version = auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/media`
+  const endpoint = `${version}/${auth.metadata.igId}/media`
 
   return rescue(endpoint, async () => {
     const res = await getWithFieldFallback(
@@ -94,7 +94,7 @@ export const listInstagramStories = (props: {
 }): Promise<InstagramMediaListItem[]> => {
   const { auth } = props
   const version = auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/stories`
+  const endpoint = `${version}/${auth.metadata.igId}/stories`
 
   return rescue(endpoint, async () => {
     const res = await instagramBusinessClient.get<
@@ -256,7 +256,7 @@ export const listManagedMedia = (props: {
 }): Promise<ChannelPostListPage> => {
   const { auth, cursor, limit } = props
   const version = auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/media`
+  const endpoint = `${version}/${auth.metadata.igId}/media`
 
   return rescue(endpoint, async () => {
     const page = await getWithFieldFallback(MANAGED_MEDIA_FIELDS, (fields) => {

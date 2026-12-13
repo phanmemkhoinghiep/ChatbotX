@@ -8271,6 +8271,10 @@
     "beta": "Beta",
     "instagramApp": {
       "description": "The app must have the Instagram product enabled in Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (recommended) or API setup with Instagram business login. An app with only Messenger enabled is rejected by Meta at sign-in."
+    },
+    "instagramConfigId": {
+      "label": "Configuration ID (Unified login)",
+      "description": "The id of the \"API setup with Unified login\" configuration in Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login. This is where the permissions (instagram_basic, instagram_manage_messages…) and the Instagram accounts shared with the app are declared."
     }
   },
   "billing": {

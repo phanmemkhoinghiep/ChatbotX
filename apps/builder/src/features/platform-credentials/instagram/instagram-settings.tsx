@@ -2,8 +2,8 @@
 
 import {
   type InstagramCredentialPublic,
-  type InstagramCredentialUpdate,
-  instagramCredentialUpdateSchema,
+  type InstagramUnifiedCredentialUpdate,
+  instagramUnifiedCredentialUpdateSchema,
 } from "@chatbotx.io/database/partials"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
@@ -186,7 +186,7 @@ export function EditInstagramSettingsForm({
   const { form, handleSubmitWithAction, resetFormAndAction } =
     useHookFormAction(
       updateInstagramSettingAction.bind(null, scope),
-      zodResolver(instagramCredentialUpdateSchema),
+      zodResolver(instagramUnifiedCredentialUpdateSchema),
       {
         actionProps: {
           onSuccess: () => {
@@ -205,7 +205,8 @@ export function EditInstagramSettingsForm({
             version: publicConfig?.version ?? "v27.0",
             verifyToken: publicConfig?.verifyToken ?? "",
             clientSecret: "",
-          } satisfies InstagramCredentialUpdate,
+            configId: publicConfig?.configId ?? "",
+          } satisfies InstagramUnifiedCredentialUpdate,
         },
       },
     )
@@ -248,6 +249,13 @@ export function EditInstagramSettingsForm({
         <InputField
           label={t("fields.apiVersion.label")}
           name="version"
+          required
+        />
+
+        <InputField
+          description={t("fields.instagramConfigId.description")}
+          label={t("fields.instagramConfigId.label")}
+          name="configId"
           required
         />
 

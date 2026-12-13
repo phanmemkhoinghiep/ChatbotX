@@ -83,6 +83,12 @@ export const instagramCredentialSchema = z.object({
   version: z.string(),
   verifyToken: z.string(),
   clientSecret: z.string(),
+  /**
+   * Id của configuration "API setup with Unified login" trong App Dashboard
+   * (Use cases → Manage messaging & content on Instagram → Customize). Đó là
+   * nơi khai báo quyền và tài khoản Instagram được giao cho ứng dụng.
+   */
+  configId: z.string().optional(),
 })
 export type InstagramCredential = z.infer<typeof instagramCredentialSchema>
 
@@ -90,6 +96,7 @@ export const instagramCredentialPublicSchema = instagramCredentialSchema.pick({
   clientId: true,
   version: true,
   verifyToken: true,
+  configId: true,
 })
 export type InstagramCredentialPublic = z.infer<
   typeof instagramCredentialPublicSchema
@@ -421,6 +428,21 @@ export type InstagramCredentialUpdate = z.infer<
 export const instagramFacebookCredentialUpdateSchema =
   instagramCredentialUpdateSchema
 export type InstagramFacebookCredentialUpdate = InstagramCredentialUpdate
+
+/**
+ * Luồng đăng nhập trực tiếp (Instagram API with Unified Login) cần thêm
+ * `config_id` — id của configuration "API setup with Unified login" trong App
+ * Dashboard (Use cases → Manage messaging & content on Instagram → Customize).
+ * Luồng đăng nhập qua Facebook không dùng nó, nên có schema riêng thay vì
+ * bắt buộc chung.
+ */
+export const instagramUnifiedCredentialUpdateSchema =
+  instagramCredentialUpdateSchema.extend({
+    configId: z.string().trim().min(1),
+  })
+export type InstagramUnifiedCredentialUpdate = z.infer<
+  typeof instagramUnifiedCredentialUpdateSchema
+>
 
 export const threadsCredentialUpdateSchema = z.object({
   clientId: z.string().trim().min(1),

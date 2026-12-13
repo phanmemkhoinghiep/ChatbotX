@@ -3289,6 +3289,10 @@
     "beta": "Beta",
     "instagramApp": {
       "description": "Ứng dụng phải bật sản phẩm Instagram trong Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (khuyến nghị) hoặc API setup with Instagram business login. App chỉ bật Messenger sẽ bị Meta từ chối khi đăng nhập."
+    },
+    "instagramConfigId": {
+      "label": "Configuration ID (Unified login)",
+      "description": "Id của configuration \"API setup with Unified login\" trong Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login. Đây là nơi khai báo quyền (instagram_basic, instagram_manage_messages…) và tài khoản Instagram được giao cho ứng dụng."
     }
   },
   "flows": {
