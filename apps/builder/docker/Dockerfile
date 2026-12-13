@@ -17,7 +17,10 @@ RUN turbo prune builder --docker
 
 # Install dependencies
 FROM base AS deps
-ENV NODE_OPTIONS="--max-old-space-size=4096"
+# 3072 + `--concurrency=2`: build builder + worker cung luc tren VPS 16GB
+# lam Node giu toi da 4GB x nhieu task song song -> tran RAM, VPS phai reboot.
+# Build tung service mot lan (docker compose build builder; ... build worker).
+ENV NODE_OPTIONS="--max-old-space-size=3072"
 
 WORKDIR /app
 COPY --from=pre /app/out/json/ .
@@ -54,7 +57,7 @@ RUN --mount=type=cache,target=/app/apps/builder/.next/cache \
   --mount=type=secret,id=TURBO_API,env=TURBO_API \
   --mount=type=secret,id=TURBO_TOKEN,env=TURBO_TOKEN \
   --mount=type=secret,id=TURBO_TEAM,env=TURBO_TEAM \
-  NODE_OPTIONS="--max-old-space-size=4096" SKIP_ENV_CHECK=true pnpm turbo run build --filter=builder
+  NODE_OPTIONS="--max-old-space-size=3072" SKIP_ENV_CHECK=true pnpm turbo run build --filter=builder --concurrency=2
 
 # Standalone image has no pnpm workspace; bundle a tiny migration runner (drizzle-orm + pg only).
 # Versions come from the pnpm-installed /app/packages/database/node_modules, not its

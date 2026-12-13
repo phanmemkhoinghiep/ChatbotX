@@ -16,7 +16,9 @@ COPY . .
 RUN turbo prune worker --docker
 
 FROM base AS deps
-ENV NODE_OPTIONS="--max-old-space-size=4096"
+# Xem apps/builder/docker/Dockerfile: giam ram de build khong tran RAM
+# tren VPS 16GB.
+ENV NODE_OPTIONS="--max-old-space-size=3072"
 
 WORKDIR /app
 COPY --from=pre /app/out/json/ .
@@ -24,7 +26,7 @@ COPY --from=pre /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 
 COPY --from=pre /app/out/full/ .
-RUN SKIP_ENV_CHECK=true pnpm turbo run build --filter=worker
+RUN SKIP_ENV_CHECK=true pnpm turbo run build --filter=worker --concurrency=2
 # The entrypoint runs with `--enable-source-maps`; full maps cost +511MB heap,
 # first-party-only maps +114MB. `turbo prune` omits root scripts; copy it back.
 COPY scripts/prune-sourcemaps.mjs scripts/prune-sourcemaps.mjs
