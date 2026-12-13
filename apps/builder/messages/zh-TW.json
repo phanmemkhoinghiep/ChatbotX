@@ -1720,7 +1720,10 @@
     "tiktokPublishing": {
       "label": "TikTok 發佈"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "instagramApp": {
+      "description": "應用必須在 Meta for Developers 中啟用 Instagram 產品：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（建議）或 API setup with Instagram business login。僅啟用 Messenger 的應用會在登入時被 Meta 拒絕。"
+    }
   },
   "inboxTranslation": {
     "settings": {
@@ -3397,7 +3400,8 @@
         "followUpFailed": "設定尚未完成——請在渠道設定中完成。",
         "webhookSubscribeFailed": "已連接，但 webhook 訂閱失敗——請在連線設定中重試。",
         "providerUnavailable": "服務提供者暫時無法使用。請幾分鐘後再試一次。",
-        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again.",
+        "instagramAppPlatform": "此 Meta 應用尚未啟用 Instagram 產品。請在 Meta for Developers：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（建議）或 API setup with Instagram business login 後再試一次。"
       },
       "sessionError": {
         "sessionExpired": "您的工作階段已過期，請重新連接。",

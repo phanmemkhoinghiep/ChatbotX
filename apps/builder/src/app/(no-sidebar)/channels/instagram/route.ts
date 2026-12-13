@@ -1,5 +1,6 @@
-import type { NextRequest } from "next/server"
-import { startChannelConnect } from "@/features/channel-connect/lib/start-channel-connect"
+import type { NextRequest } from 'next/server'
+import { checkInstagramLoginApp } from '@chatbotx.io/integration-instagram'
+import { startChannelConnect } from '@/features/channel-connect/lib/start-channel-connect'
 
 /**
  * Reached only via a redirect from `/channels/create?channel=instagram-direct`
@@ -11,8 +12,21 @@ import { startChannelConnect } from "@/features/channel-connect/lib/start-channe
  */
 export async function GET(req: NextRequest) {
   return await startChannelConnect(req, {
-    provider: "instagram",
+    provider: 'instagram',
     selectPath: (sessionId) =>
       `/channels/instagram/select?session=${sessionId}`,
+    // Meta chỉ phục vụ `graph.instagram.com` cho app đã bật sản phẩm
+    // "Instagram API with Instagram Login". App chỉ có Facebook/Messenger sẽ
+    // khiến trang đăng nhập của Meta báo *"Invalid platform app"* sau khi
+    // người dùng đã điền thông tin — dò trước để báo ngay trong CRM.
+    preflight: async ({ credential }) => {
+      const check = await checkInstagramLoginApp({
+        clientId: String(credential.clientId ?? ''),
+        clientSecret: String(credential.clientSecret ?? ''),
+        version: credential.version ? String(credential.version) : undefined,
+      })
+
+      return check.supported ? null : 'instagramAppPlatform'
+    },
   })
 }

@@ -35,6 +35,7 @@ export const CREATE_CHANNEL_ERROR_MESSAGE_KEYS = {
   connectFailed: "channels.connectMany.sessionError.connectFailed",
   tooManyAttempts: "channels.connectMany.sessionError.tooManyAttempts",
   credentialMissing: "channels.connectMany.reason.credentialMissing",
+  instagramAppPlatform: "channels.connectMany.reason.instagramAppPlatform",
 } as const satisfies Record<string, MessageKey>
 
 export type CreateChannelErrorCode =

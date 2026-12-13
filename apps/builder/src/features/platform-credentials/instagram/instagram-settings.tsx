@@ -225,7 +225,12 @@ export function EditInstagramSettingsForm({
   return (
     <Form {...form}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmitWithAction}>
-        <InputField label={t("fields.appId.label")} name="clientId" required />
+        <InputField
+          description={t("fields.instagramApp.description")}
+          label={t("fields.appId.label")}
+          name="clientId"
+          required
+        />
 
         <InputField
           label={t("fields.appSecret.label")}

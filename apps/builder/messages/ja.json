@@ -3035,7 +3035,10 @@
     "tiktokPublishing": {
       "label": "TikTok投稿"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "instagramApp": {
+      "description": "アプリは Meta for Developers で Instagram 製品を有効にしてください: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（推奨）または API setup with Instagram business login。Messenger のみ有効にしたアプリはサインイン時に Meta に拒否されます。"
+    }
   },
   "flows": {
     "export": {
@@ -4525,7 +4528,8 @@
         "followUpFailed": "設定が未完了です。チャネル設定から完了してください。",
         "webhookSubscribeFailed": "接続しましたが、Webhookの登録に失敗しました。接続設定から再試行してください。",
         "providerUnavailable": "プロバイダーが一時的に利用できません。数分後にもう一度お試しください。",
-        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again.",
+        "instagramAppPlatform": "この Meta アプリでは Instagram 製品が有効になっていません。Meta for Developers の Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（推奨）または API setup with Instagram business login で有効にしてから再試行してください。"
       },
       "sessionError": {
         "sessionExpired": "セッションの有効期限が切れました。再接続してください。",

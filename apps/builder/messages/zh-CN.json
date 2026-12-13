@@ -1407,7 +1407,8 @@
         "followUpFailed": "设置未完成——请在渠道设置中完成。",
         "webhookSubscribeFailed": "已连接，但 webhook 订阅失败——请在连接设置中重试。",
         "providerUnavailable": "服务提供方暂时不可用。请几分钟后重试。",
-        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again.",
+        "instagramAppPlatform": "此 Meta 应用尚未启用 Instagram 产品。请在 Meta for Developers：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（推荐）或 API setup with Instagram business login 后重试。"
       },
       "sessionError": {
         "sessionExpired": "您的会话已过期，请重新连接。",
@@ -4282,7 +4283,10 @@
     "tiktokPublishing": {
       "label": "TikTok 发布"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "instagramApp": {
+      "description": "应用必须在 Meta for Developers 中启用 Instagram 产品：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（推荐）或 API setup with Instagram business login。仅启用 Messenger 的应用会在登录时被 Meta 拒绝。"
+    }
   },
   "flowAnalytics": {
     "nodes": {
