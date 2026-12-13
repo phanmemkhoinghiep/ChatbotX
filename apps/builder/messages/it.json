@@ -4640,6 +4640,10 @@
       "liveHubStep2": "Scegli \"AudioCodes Bot API\" e seleziona la modalità HTTP.",
       "liveHubStep3": "Incolla l'URL del bot e il token di sicurezza qui sopra.",
       "liveHubStep4": "Instrada i tuoi numeri a questo bot. Il DTMF non richiede impostazioni."
+    },
+    "create": {
+      "errorTitle": "Couldn't connect the channel",
+      "backToChannels": "← Back to channel settings"
     }
   },
   "workspace": {

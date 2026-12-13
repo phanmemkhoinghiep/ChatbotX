@@ -274,11 +274,35 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   const errorMessageKey = isCreateChannelErrorCode(searchParams.error)
     ? CREATE_CHANNEL_ERROR_MESSAGE_KEYS[searchParams.error]
     : undefined
+  const t = await getTranslations()
+
+  // Một lần kết nối hỏng (đổi token, hết hạn, app chưa cấu hình…) quay lại
+  // `/channels/create?error=...`. Trước đây trang này vẫn render danh sách
+  // kênh với tiêu đề "Tạo Workspace" — người dùng tưởng mình bị đưa sang
+  // workspace mới. Lỗi phải hiện ra là lỗi, kèm đường quay lại kênh đang
+  // kết nối.
+  if (errorMessageKey) {
+    return (
+      <div className="mx-auto mt-40 max-w-md rounded-xl border bg-[#F7F3EB] p-6 shadow-sm">
+        <h1 className="font-serif text-lg font-bold text-[#4A3222]">
+          {t("channels.create.errorTitle")}
+        </h1>
+        <p className="mt-2 text-sm text-[#6E4B3A]">{t(errorMessageKey)}</p>
+        {workspaceId ? (
+          <a
+            className="mt-4 inline-block text-sm font-semibold text-[#2D4F43] hover:underline"
+            href={`/space/${workspaceId}/settings/channels`}
+          >
+            {t("channels.create.backToChannels")}
+          </a>
+        ) : null}
+      </div>
+    )
+  }
 
   return (
     <InboxSelectCard
       configuredChannels={configuredChannels}
-      errorMessageKey={errorMessageKey}
       offeredChannels={
         // Without a workspace there is nowhere to scan a Zalo account into,
         // and Voice connects numbers into an existing workspace.

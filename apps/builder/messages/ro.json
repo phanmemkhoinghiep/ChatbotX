@@ -4640,6 +4640,10 @@
       "liveHubStep2": "Alege \"AudioCodes Bot API\" și selectează modul HTTP.",
       "liveHubStep3": "Lipește URL-ul botului și tokenul de securitate de mai sus.",
       "liveHubStep4": "Direcționează numerele tale către acest bot. DTMF nu necesită nicio setare."
+    },
+    "create": {
+      "errorTitle": "Couldn't connect the channel",
+      "backToChannels": "← Back to channel settings"
     }
   },
   "workspace": {

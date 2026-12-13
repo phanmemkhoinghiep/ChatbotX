@@ -112,6 +112,12 @@ export function generateAuthUrl({
 export async function exchangeCodeForToken(
   settings: { clientId: string; clientSecret: string; version?: string },
   code: string,
+  /**
+   * `redirect_uri` đã dùng lúc mở màn hình đăng nhập — Meta so khớp
+   * **chính xác** giá trị này khi đổi code, không có nó thì Meta trả
+   * `(#100 - 36008) Error validating verification code`.
+   */
+  redirectUrl?: string,
 ): Promise<InstagramCodeExchange> {
   const { version = DEFAULT_API_VERSION } = settings
   const endpoint = `${version}/oauth/access_token`
@@ -122,6 +128,7 @@ export async function exchangeCodeForToken(
         client_id: settings.clientId,
         client_secret: settings.clientSecret,
         code,
+        ...(redirectUrl ? { redirect_uri: redirectUrl } : {}),
       },
     }),
   )
@@ -268,13 +275,25 @@ export const checkInstagramLoginApp = async (settings: {
   }
 
   const { version = DEFAULT_API_VERSION } = settings
-  const endpoint = `${version}/me/assigned_instagram_accounts`
 
   try {
-    await instagramBusinessClient.get(endpoint, {
+    // `debug_token` là lệnh app access token hợp lệ (đọc quyền của token);
+    // `/me/assigned_instagram_accounts` thì không — app token không được
+    // dùng cho endpoint đó (Meta trả `(#2500) An active access token must be
+    // used`), nên probe bằng lệnh đó sẽ báo động giả.
+    const res = await instagramBusinessClient.get<{
+      data?: { scopes?: string[] }
+    }>(`${version}/debug_token`, {
       headers: { Authorization: `Bearer ${appAccessToken(settings)}` },
-      searchParams: { fields: "id" },
     })
+    const scopes = res.data?.scopes ?? []
+    if (!scopes.some((scope) => scope.startsWith("instagram_"))) {
+      return {
+        supported: false,
+        reason:
+          "App chưa có quyền Instagram (cần bật sản phẩm Instagram trong App Dashboard).",
+      }
+    }
     return { supported: true }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

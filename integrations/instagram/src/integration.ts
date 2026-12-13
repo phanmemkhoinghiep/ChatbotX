@@ -64,6 +64,7 @@ const config: IntegrationDefinition<
       const { accessToken, grantedScopes } = await exchangeCodeForToken(
         config,
         code,
+        callbackUrl,
       )
       return oauth2Auth(config, callbackUrl, { accessToken }, {
         igId: "",

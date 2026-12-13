@@ -1488,6 +1488,10 @@
       "liveHubStep2": "选择“AudioCodes Bot API”并选择 HTTP 模式。",
       "liveHubStep3": "粘贴上方的机器人 URL 和安全令牌。",
       "liveHubStep4": "将您的号码路由到此机器人。DTMF 无需设置。"
+    },
+    "create": {
+      "errorTitle": "无法连接该渠道",
+      "backToChannels": "← 返回渠道设置"
     }
   },
   "claude": {

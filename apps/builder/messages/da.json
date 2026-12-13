@@ -4640,6 +4640,10 @@
       "liveHubStep2": "Vælg \"AudioCodes Bot API\", og vælg HTTP-tilstand.",
       "liveHubStep3": "Indsæt bot-URL'en og sikkerhedstokenet ovenfra.",
       "liveHubStep4": "Rut dine numre til denne bot. DTMF kræver ingen indstilling."
+    },
+    "create": {
+      "errorTitle": "Couldn't connect the channel",
+      "backToChannels": "← Back to channel settings"
     }
   },
   "workspace": {

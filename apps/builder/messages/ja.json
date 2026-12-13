@@ -4617,6 +4617,10 @@
       "liveHubStep2": "「AudioCodes Bot API」を選び、HTTP モードを選択します。",
       "liveHubStep3": "上のボット URL とセキュリティトークンを貼り付けます。",
       "liveHubStep4": "番号をこのボットにルーティングします。DTMF の設定は不要です。"
+    },
+    "create": {
+      "errorTitle": "チャネルを接続できませんでした",
+      "backToChannels": "← チャネル設定に戻る"
     }
   },
   "workspace": {

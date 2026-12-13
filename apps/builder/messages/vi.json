@@ -1506,6 +1506,10 @@
       "liveHubStep2": "Chọn \"AudioCodes Bot API\" và chọn chế độ HTTP.",
       "liveHubStep3": "Dán URL Bot và Mã bảo mật ở trên.",
       "liveHubStep4": "Định tuyến các số của bạn tới bot này. DTMF không cần cài đặt."
+    },
+    "create": {
+      "errorTitle": "Không kết nối được kênh",
+      "backToChannels": "← Quay lại cài đặt kênh"
     }
   },
   "workspace": {
