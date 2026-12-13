@@ -199,6 +199,10 @@ export function EditTiktokSettingsForm({
         actionProps: {
           onSuccess: () => {
             onClose?.()
+            // Form đọc `publicConfig` từ server component: không refresh thì
+            // mở lại hộp thoại vẫn thấy giá trị cũ (rỗng với các ô vừa
+            // lưu).
+            router.refresh()
           },
           onError: ({ error }) => {
             if (error.serverError) {

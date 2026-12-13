@@ -3292,15 +3292,13 @@
     },
     "beta": "Beta",
     "instagramApp": {
-      "description": "Ứng dụng phải bật sản phẩm Instagram trong Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (khuyến nghị) hoặc API setup with Instagram business login. App chỉ bật Messenger sẽ bị Meta từ chối khi đăng nhập."
+      "label": "instagramApp"
     },
     "instagramConfigId": {
-      "label": "Configuration ID (Unified login)",
-      "description": "Id của configuration \"API setup with Unified login\" trong Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login. Đây là nơi khai báo quyền (instagram_basic, instagram_manage_messages…) và tài khoản Instagram được giao cho ứng dụng."
+      "label": "Configuration ID (Unified login)"
     },
     "instagramLoginUrl": {
-      "label": "Login URL (tùy chọn)",
-      "description": "Dán nguyên URL \"Login URL\" mà Meta sinh ở App Dashboard (Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login). Khi có URL này, CRM dùng đúng URL đó — kể cả các tham số Meta thêm mới — nên không bị lệch với Meta. Để trống thì CRM tự sinh từ App ID + Configuration ID. CRM luôn ghi đè `state` (nonce của phiên) và `redirect_uri` (callback Instagram), nên bạn không cần sửa URL."
+      "label": "Login URL (tùy chọn)"
     }
   },
   "flows": {
