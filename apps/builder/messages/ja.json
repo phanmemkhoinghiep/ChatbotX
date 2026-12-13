@@ -3037,15 +3037,13 @@
     },
     "beta": "Beta",
     "instagramApp": {
-      "description": "アプリは Meta for Developers で Instagram 製品を有効にしてください: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（推奨）または API setup with Instagram business login。Messenger のみ有効にしたアプリはサインイン時に Meta に拒否されます。"
+      "label": "instagramApp"
     },
     "instagramConfigId": {
-      "label": "Configuration ID（Unified login）",
-      "description": "Meta for Developers の「API setup with Unified login」configuration の id：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login。権限（instagram_basic、instagram_manage_messages…）と共有された Instagram アカウントをここで宣言します。"
+      "label": "Configuration ID（Unified login）"
     },
     "instagramLoginUrl": {
-      "label": "Login URL（任意）",
-      "description": "Meta が App Dashboard で生成する「Login URL」をそのまま貼り付けてください（Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login）。設定すると CRM は Meta 生成的 URL をそのまま使う（今後 Meta が追加するパラメータも含む）ため、Meta とずれません。空欄の場合は CRM が App ID + Configuration ID から生成します。CRM は常に `state`（セッション nonce）と `redirect_uri`（Instagram コールバック）を上書きするため、手直しは不要です。"
+      "label": "Login URL（任意）"
     }
   },
   "flows": {

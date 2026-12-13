@@ -1722,15 +1722,13 @@
     },
     "beta": "Beta",
     "instagramApp": {
-      "description": "應用必須在 Meta for Developers 中啟用 Instagram 產品：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（建議）或 API setup with Instagram business login。僅啟用 Messenger 的應用會在登入時被 Meta 拒絕。"
+      "label": "instagramApp"
     },
     "instagramConfigId": {
-      "label": "Configuration ID（Unified login）",
-      "description": "Meta for Developers 中 \"API setup with Unified login\" configuration 的 id：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login。用於宣告權限（instagram_basic、instagram_manage_messages…）以及分享給應用程式的 Instagram 帳號。"
+      "label": "Configuration ID（Unified login）"
     },
     "instagramLoginUrl": {
-      "label": "Login URL（選填）",
-      "description": "貼上 Meta 在 App Dashboard 產生的「Login URL」原始網址（Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login）。填寫後 CRM 直接使用 Meta 提供的網址——包含 Meta 日後新增的參數——因此不會與 Meta 不一致。留空則由 CRM 以 App ID + Configuration ID 產生。CRM 一律覆寫 `state`（工作階段 nonce）與 `redirect_uri`（Instagram 回呼網址），不需手動修改。"
+      "label": "Login URL（選填）"
     }
   },
   "inboxTranslation": {

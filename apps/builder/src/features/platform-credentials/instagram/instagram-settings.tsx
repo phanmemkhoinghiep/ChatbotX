@@ -191,6 +191,10 @@ export function EditInstagramSettingsForm({
         actionProps: {
           onSuccess: () => {
             onClose?.()
+            // Form đọc `publicConfig` từ server component: không refresh thì
+            // mở lại hộp thoại vẫn thấy giá trị cũ (rỗng với các ô vừa
+            // lưu).
+            router.refresh()
           },
           onError: ({ error }) => {
             if (error.serverError) {
@@ -228,7 +232,6 @@ export function EditInstagramSettingsForm({
     <Form {...form}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmitWithAction}>
         <InputField
-          description={t("fields.instagramApp.description")}
           label={t("fields.appId.label")}
           name="clientId"
           required
@@ -254,16 +257,15 @@ export function EditInstagramSettingsForm({
         />
 
         <InputField
-          description={t("fields.instagramConfigId.description")}
           label={t("fields.instagramConfigId.label")}
           name="configId"
           required
         />
 
         <InputField
-          description={t("fields.instagramLoginUrl.description")}
           label={t("fields.instagramLoginUrl.label")}
           name="loginUrl"
+          placeholder="https://www.facebook.com/dialog/oauth?client_id=..."
         />
 
         <div className="flex items-center justify-between gap-2">

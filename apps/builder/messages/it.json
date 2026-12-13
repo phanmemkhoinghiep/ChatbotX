@@ -1722,15 +1722,13 @@
     },
     "beta": "Beta",
     "instagramApp": {
-      "description": "The app must have the Instagram product enabled in Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (recommended) or API setup with Instagram business login. An app with only Messenger enabled is rejected by Meta at sign-in."
+      "label": "instagramApp"
     },
     "instagramConfigId": {
-      "label": "Configuration ID (Unified login)",
-      "description": "The id of the \"API setup with Unified login\" configuration in Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login. This is where the permissions (instagram_basic, instagram_manage_messages…) and the Instagram accounts shared with the app are declared."
+      "label": "Configuration ID (Unified login)"
     },
     "instagramLoginUrl": {
-      "label": "Login URL (optional)",
-      "description": "Paste the exact \"Login URL\" Meta generates in the App Dashboard (Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login). With it, the CRM uses Meta's own URL — including any parameters Meta adds later — so it can never drift from Meta. Leave it empty and the CRM builds the URL from the App ID + Configuration ID. The CRM always overrides `state` (the session nonce) and `redirect_uri` (the Instagram callback), so there is nothing to edit by hand."
+      "label": "Login URL (optional)"
     }
   },
   "actions": {
