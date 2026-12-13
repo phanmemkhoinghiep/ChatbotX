@@ -186,6 +186,7 @@ export function EditZaloSettingsForm({
   onClose?: () => void
 }) {
   const t = useTranslations()
+  const router = useRouter()
   const scope = useCredentialScope()
 
   const { form, handleSubmitWithAction, resetFormAndAction } =

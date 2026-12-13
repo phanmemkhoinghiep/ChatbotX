@@ -21,6 +21,7 @@ import {
   unsubscribePageFromInstagramWebhook,
 } from "./apis/page"
 import { getPostDetails } from "./apis/post"
+import { DEFAULT_API_VERSION } from "./constants"
 import { InstagramAPIException } from "./exception"
 import { botHandlers } from "./handlers/bot"
 import { commentHandlers } from "./handlers/comment"
@@ -85,22 +86,32 @@ const config: IntegrationDefinition<
         return []
       }
 
-      const version = auth.version
+      const version = auth.version ?? DEFAULT_API_VERSION
       const accounts = await fetchAssignedInstagramAccounts({
         accessToken: auth.tokens.accessToken,
         version,
       })
 
-      return accounts.map((account) =>
-        oauth2Auth(auth, auth.redirectUrl, { accessToken: auth.tokens.accessToken }, {
-          igId: account.id,
-          igName: account.name ?? account.username,
-          pageId: account.id,
-          version,
-          username: account.username,
-          grantedScopes: auth.metadata.grantedScopes,
-        }) satisfies InstagramAuthValue,
-      )
+      // Shape của ConnectionCandidate: `sourceId` + `displayName` để picker
+      // hiện tài khoản, `auth` là credential riêng của tài khoản đó (ở đây
+      // cùng một BISU token cho mọi tài khoản được chia sẻ).
+      return accounts.map((account) => ({
+        sourceId: account.id,
+        displayName: account.name ?? account.username,
+        auth: oauth2Auth(
+          auth,
+          auth.redirectUrl,
+          { accessToken: auth.tokens.accessToken },
+          {
+            igId: account.id,
+            igName: account.name ?? account.username,
+            pageId: account.id,
+            version,
+            username: account.username,
+            grantedScopes: auth.metadata.grantedScopes,
+          },
+        ) satisfies InstagramAuthValue,
+      }))
     },
     candidateToConfig: (auth) => ({
       pageId: auth.metadata.pageId,

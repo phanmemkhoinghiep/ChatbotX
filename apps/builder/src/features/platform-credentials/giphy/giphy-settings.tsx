@@ -114,6 +114,7 @@ export function EditGiphySettingsForm({
   onClose?: () => void
 }) {
   const t = useTranslations()
+  const router = useRouter()
   const scope = useCredentialScope()
   const { execute: executeDelete, isPending: isDeleting } = useAction(
     deleteGiphySettingsAction.bind(null, scope),

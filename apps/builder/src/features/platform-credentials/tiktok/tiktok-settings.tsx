@@ -178,6 +178,7 @@ export function EditTiktokSettingsForm({
   onClose?: () => void
 }) {
   const t = useTranslations()
+  const router = useRouter()
   const scope = useCredentialScope()
   const { execute: executeDelete, isPending: isDeleting } = useAction(
     deleteTiktokSettingsAction.bind(null, scope),
