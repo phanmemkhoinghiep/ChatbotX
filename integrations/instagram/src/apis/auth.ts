@@ -62,6 +62,10 @@ export function generateAuthUrl({
     config_id: configId,
     redirect_uri: redirectUrl,
     response_type: "code",
+    // Meta tự sinh Login URL kèm tham số này: nó bắt buộc Meta dùng
+    // `response_type` trong URL thay vì mặc định của configuration. Thiếu nó,
+    // Meta có thể trả về kiểu khác `code` và việc đổi token sẽ hỏng.
+    override_default_response_type: "true",
     display: "popup",
     prompt: "login",
     state: Buffer.from(JSON.stringify(stateParams ?? {})).toString("base64"),
