@@ -24,7 +24,6 @@ import {
 } from "@chatbotx.io/database/partials"
 import type { ConnectSessionModel } from "@chatbotx.io/database/types"
 import { exchangeCodeForToken as exchangeInstagramCode } from "@chatbotx.io/integration-instagram"
-import { exchangeCodeForToken as exchangeInstagramFacebookCode } from "@chatbotx.io/integration-instagram-facebook"
 import {
   buildThreadsAuthValue,
   exchangeCodeForToken as exchangeThreadsCode,
@@ -894,85 +893,6 @@ export const handleCallback = async (
       return redirect(buildReconnectRedirectUrl(safeReferer, result))
     }
 
-    case "instagramFacebook": {
-      const instagramFacebookCredential =
-        await platformCredentialService.resolveForOwner({
-          ownerId: platformOwnerId,
-          type: "instagramFacebook",
-        })
-      if (!instagramFacebookCredential) {
-        return notFound()
-      }
-
-      // Must match the redirect_uri used at authorize time — the tenant's
-      // custom domain for a tenant-owned credential, else the broker.
-      const callbackUrl = await buildProviderCallbackUrl(
-        instagramFacebookCredential,
-        "/integrations/instagram-facebook/callback",
-      )
-
-      // Dedicated Conversions API connect from the Ads tab: stores a separate
-      // token and never touches the channel's own `auth`.
-      if (stateParams.flow === "metaCapi") {
-        return redirectWithMetaCapiOutcome(
-          await completeMetaCapiConnect({
-            channel: "instagram",
-            state: stateParams,
-            workspaceId: workspace.id,
-            userId,
-            credentialConfig: instagramFacebookCredential.config,
-            callbackUrl,
-            code,
-            request: {
-              ipAddress: getGuestClientIp(req.headers),
-              userAgent: req.headers.get("user-agent") ?? undefined,
-            },
-          }),
-          safeReferer,
-        )
-      }
-
-      // Checked before exchanging the single-use `code`: a plain connect
-      // never reaches here anymore (see the comment at the end of
-      // `case "messenger"`), so bail out before burning the code on a
-      // request that has no reconnect to apply it to.
-      if (!stateParams.reconnectIntegrationId) {
-        logger.warn(
-          { workspaceId: workspace.id, integrationType },
-          "legacy instagramFacebook OAuth callback state has no reconnectIntegrationId",
-        )
-        return redirect(
-          createChannelPath({
-            error: "sessionExpired",
-            workspaceId: stateParams.workspaceId,
-          }),
-        )
-      }
-
-      const userToken = await exchangeInstagramFacebookCode(
-        instagramFacebookCredential.config,
-        code,
-        callbackUrl,
-      )
-      const result = await reconnectInstagramFacebookHandler({
-        credentialConfig: instagramFacebookCredential.config,
-        workspaceId: workspace.id,
-        integrationId: stateParams.reconnectIntegrationId,
-        userId,
-        userToken,
-      })
-      if (result.status === "success") {
-        await auditService.record({
-          userId,
-          workspaceId: workspace.id,
-          action: "update",
-          detail: "reconnected the Instagram channel",
-          ipAddress: getGuestClientIp(req.headers),
-          userAgent: req.headers.get("user-agent") ?? undefined,
-        })
-      }
-      return redirect(buildReconnectRedirectUrl(safeReferer, result))
-    }
 
     case "threads": {
       const threadsCredential = await platformCredentialService.resolveForOwner(

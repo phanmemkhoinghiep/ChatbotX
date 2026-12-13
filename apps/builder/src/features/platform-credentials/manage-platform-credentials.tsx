@@ -17,7 +17,6 @@ import { GiphySettings } from "./giphy/giphy-settings"
 import { GoogleSettings } from "./google/google-settings"
 import { GoogleAdsSettings } from "./google-ads/google-ads-settings"
 import { InstagramSettings } from "./instagram/instagram-settings"
-import { InstagramFacebookSettings } from "./instagram-facebook/instagram-facebook-settings"
 import { MakeSettings } from "./make/make-settings"
 import { MessengerSettings } from "./messenger/messenger-settings"
 import { CredentialScopeProvider } from "./provider/credential-scope-context"
@@ -189,12 +188,6 @@ export async function ManagePlatformCredentials({
           isInherited={instagram.isInherited}
           publicConfig={instagram.publicConfig}
           webhookUrl={webhookUrlFor("instagram", instagram)}
-        />
-        <InstagramFacebookSettings
-          callbackOrigin={providerOriginFor(instagramFacebook.isInherited)}
-          isInherited={instagramFacebook.isInherited}
-          publicConfig={instagramFacebook.publicConfig}
-          webhookUrl={webhookUrlFor("instagramFacebook", instagramFacebook)}
         />
         <ThreadsSettings
           callbackOrigin={providerOriginFor(threads.isInherited)}

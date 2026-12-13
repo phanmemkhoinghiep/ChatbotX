@@ -74,13 +74,6 @@ const MESSENGER_CONNECT_ROUTE: ConnectRoute<{
 }> = {
   call: (body) => client.integrationMessengerAPIs.connectMessengerPageAPI(body),
 }
-const INSTAGRAM_FACEBOOK_CONNECT_ROUTE: ConnectRoute<{
-  sessionId: string
-  igId: string
-}> = {
-  call: (body) =>
-    client.integrationInstagramAPIs.connectInstagramFacebookAccountAPI(body),
-}
 const WHATSAPP_CONNECT_ROUTE: ConnectRoute<ConnectWhatsappViaSessionBody> = {
   call: (body) => client.integrationWhatsappAPIs.connectWhatsappNumberAPI(body),
 }
@@ -155,7 +148,8 @@ export const CONNECT_CHANNEL_REGISTRY = {
   },
   instagram: {
     concurrency: CONNECT_CONCURRENCY,
-    connectRoute: INSTAGRAM_FACEBOOK_CONNECT_ROUTE,
+    // Luồng đăng nhập trực tiếp (Unified Login) — luồng qua Facebook đã bị gỡ.
+    connectRoute: INSTAGRAM_DIRECT_CONNECT_ROUTE,
     duplicatedKey: "channels.duplicated.instagram",
     coexistDescriptionKey: "coexist.descriptionInstagram",
     featureLabelKey: "fields.instagram.label",
