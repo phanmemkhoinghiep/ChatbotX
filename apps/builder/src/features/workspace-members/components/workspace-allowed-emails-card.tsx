@@ -126,7 +126,7 @@ export function WorkspaceAllowedEmailsCard({
                   aria-label={t("removeAriaLabel", { email: item.email })}
                   disabled={removingId === item.id}
                   onClick={() => handleRemove(item.id)}
-                  size="icon-sm"
+                  size="icon"
                   type="button"
                   variant="ghost"
                 >

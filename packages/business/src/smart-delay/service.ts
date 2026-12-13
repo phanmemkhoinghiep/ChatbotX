@@ -427,7 +427,6 @@ class SmartDelayService extends BaseService {
       .update(contactOnSmartDelayModel)
       .set({
         status: smartDelayStatuses.enum.scheduled,
-        updatedAt: new Date(),
       })
       .where(
         and(

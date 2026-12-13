@@ -224,7 +224,9 @@ export function N8nTrackingDashboard({
               onValueChange={(val) =>
                 setDraft((prev) => ({
                   ...prev,
-                  userId: val === "ALL" ? "" : val,
+                  // Base UI's Select is generic: khong khai bao `items` thi gia
+                  // tri ra kieu `unknown`, nen ep string o day.
+                  userId: val === "ALL" ? "" : String(val),
                 }))
               }
             >
@@ -246,7 +248,9 @@ export function N8nTrackingDashboard({
               onValueChange={(val) =>
                 setDraft((prev) => ({
                   ...prev,
-                  workflowName: val === "ALL" ? "" : val,
+                  // Base UI's Select is generic: khong khai bao `items` thi gia
+                  // tri ra kieu `unknown`, nen ep string o day.
+                  workflowName: val === "ALL" ? "" : String(val),
                 }))
               }
             >
@@ -268,7 +272,9 @@ export function N8nTrackingDashboard({
               onValueChange={(val) =>
                 setDraft((prev) => ({
                   ...prev,
-                  direction: val === "ALL" ? "" : val,
+                  // Base UI's Select is generic: khong khai bao `items` thi gia
+                  // tri ra kieu `unknown`, nen ep string o day.
+                  direction: val === "ALL" ? "" : String(val),
                 }))
               }
             >
@@ -294,7 +300,9 @@ export function N8nTrackingDashboard({
               onValueChange={(val) =>
                 setDraft((prev) => ({
                   ...prev,
-                  status: val === "ALL" ? "" : val,
+                  // Base UI's Select is generic: khong khai bao `items` thi gia
+                  // tri ra kieu `unknown`, nen ep string o day.
+                  status: val === "ALL" ? "" : String(val),
                 }))
               }
             >

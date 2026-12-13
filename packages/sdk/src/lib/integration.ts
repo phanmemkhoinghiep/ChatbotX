@@ -213,6 +213,13 @@ export type MessageHandlers<
         metadata?: MetadataPayload
         richResponse?: RichResponseContentAttributes
         sendFrom?: SendFrom
+        /** Ai gửi tin (user/bot/system) — cùng shape với `sendMessage`. */
+        sender?: {
+          type: "user" | "bot" | "system"
+          userId?: string | null
+          name?: string | null
+          email?: string | null
+        }
         /** See {@link ChannelSendFlowStepProps}. */
         commentAnchor?: CommentAnchor
         /** See {@link ChannelSendFlowStepProps}. */

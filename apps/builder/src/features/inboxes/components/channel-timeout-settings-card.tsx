@@ -112,7 +112,12 @@ export function ChannelTimeoutSettingsCard({
           inboxes.map((inbox) => (
             <InboxTimeoutRow
               flowOptions={flowOptions}
-              inbox={inbox}
+              inbox={{
+                ...inbox,
+                // Query tra `undefined` cho cot nullable; resource yeu `null`.
+                timeoutDefaultReplyFlowId:
+                  inbox.timeoutDefaultReplyFlowId ?? null,
+              }}
               key={inbox.id}
               workspaceId={workspaceId}
             />
@@ -412,8 +417,11 @@ function InboxTimeoutRow({
               onValueChange={(value) =>
                 setDraft((prev) => ({
                   ...prev,
+                  // Base UI's Select khong khai bao `items` -> gia tri `unknown`.
                   flowId:
-                    value === WORKSPACE_DEFAULT_FLOW_VALUE ? null : value,
+                    value === WORKSPACE_DEFAULT_FLOW_VALUE
+                      ? null
+                      : String(value),
                 }))
               }
               value={draft.flowId ?? WORKSPACE_DEFAULT_FLOW_VALUE}
