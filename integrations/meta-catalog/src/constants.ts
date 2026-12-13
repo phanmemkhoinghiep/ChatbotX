@@ -1,5 +1,5 @@
 export const GRAPH_API_URL = "https://graph.facebook.com"
-export const DEFAULT_API_VERSION = "v24.0"
+export const DEFAULT_API_VERSION = "v27.0"
 export const META_CATALOG_SCOPES = ["catalog_management"] as const
 export const CATALOG_BATCH_SIZE = 1000
 export const MAX_IMAGES_PER_ITEM = 21

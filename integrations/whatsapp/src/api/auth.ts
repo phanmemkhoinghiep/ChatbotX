@@ -71,13 +71,17 @@ export const exchangeAccessToken = (
 }
 
 export const exchangeLongLivedToken = (
-  settings: { clientId: string; clientSecret: string },
+  settings: { clientId: string; clientSecret: string; version?: string },
   accessToken: string,
-): Promise<string> =>
-  rescue(async () => {
+): Promise<string> => {
+  // Cùng phiên bản với lệnh đổi token ngắn hạn phía trên: hai lệnh này là
+  // một chuỗi, lệnh sau dùng token của lệnh trước.
+  const { version = DEFAULT_API_VERSION } = settings
+
+  return rescue(async () => {
     const result = await ky
       .get<ExchangeAccessTokenResponse>(
-        `${API_URL}/${DEFAULT_API_VERSION}/oauth/access_token`,
+        `${API_URL}/${version}/oauth/access_token`,
         {
           searchParams: {
             grant_type: "fb_exchange_token",
@@ -90,6 +94,7 @@ export const exchangeLongLivedToken = (
       .json()
     return result.access_token
   })
+}
 
 async function requestDebugToken(
   accessToken: string,

@@ -61,7 +61,7 @@ export function shareCreditLine({
   const { version = DEFAULT_API_VERSION } = auth
 
   return rescue(async () => {
-    const creditLineId = await retrieveCreditLineId(whatsappSettings)
+    const creditLineId = await retrieveCreditLineId(whatsappSettings, version)
 
     try {
       await api.post(
@@ -84,11 +84,12 @@ export function shareCreditLine({
 
 function retrieveCreditLineId(
   whatsappSettings: WhatsappSettings,
+  version: string,
 ): Promise<string> {
   return rescue(async () => {
     const response = await api
       .get(
-        `${API_URL}/${DEFAULT_API_VERSION}/${whatsappSettings.businessId}/extendedcredits`,
+        `${API_URL}/${version}/${whatsappSettings.businessId}/extendedcredits`,
         {
           searchParams: {
             fields: "id,legal_entity_name",

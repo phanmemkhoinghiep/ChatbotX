@@ -212,7 +212,7 @@ export function EditMessengerSettingsForm({
           mode: "onChange",
           defaultValues: {
             clientId: publicConfig?.clientId ?? "",
-            version: publicConfig?.version ?? "v25.0",
+            version: publicConfig?.version ?? "v27.0",
             verifyToken: publicConfig?.verifyToken ?? "",
             clientSecret: "",
             marketingMessagesConfigId:

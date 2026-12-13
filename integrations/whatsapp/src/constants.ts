@@ -1,4 +1,14 @@
-export const DEFAULT_API_VERSION = "v23.0"
+/**
+ * Phiên bản Graph API dùng khi credential **không** khai báo version.
+ *
+ * Meta đang phục vụ `v27.0`; giữ mặc định ở bản cũ khiến các lệnh gọi
+ * không có version trong URL dùng phiên bản khác với phần còn lại của cùng
+ * một kênh (credential vẫn là nguồn chuẩn — xem `auth.version`).
+ *
+ * Lịch hết hạn phiên bản: v23.0 → 08/10/2027, v25.0 → 29/07/2028.
+ * https://developers.facebook.com/docs/graph-api/changelog/versions
+ */
+export const DEFAULT_API_VERSION = "v27.0"
 
 export const API_URL = "https://graph.facebook.com"
 

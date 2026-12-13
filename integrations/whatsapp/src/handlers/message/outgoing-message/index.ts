@@ -296,6 +296,8 @@ const toRawMessageBody = (
 
 async function postRawMessage(props: {
   client: ReturnType<typeof getWhatsappClient>
+  /** Phiên bản Graph API của credential — gửi tin phải dùng cùng phiên bản với phần còn lại của kênh. */
+  version: string
   phoneNumberId: string
   recipientParams: ReturnType<typeof resolveRecipientParams>
   message: ClientMessage | RawWhatsappMessage
@@ -310,7 +312,7 @@ async function postRawMessage(props: {
     "postRawMessage",
   )
   const response = await props.client.$$apiFetch$$(
-    `${API_URL}/${DEFAULT_API_VERSION}/${props.phoneNumberId}/messages`,
+    `${API_URL}/${props.version}/${props.phoneNumberId}/messages`,
     {
       method: "POST",
       headers: {
@@ -420,6 +422,7 @@ export const sendMessage: MessageHandlers<WhatsappAuthValue>["sendMessage"] =
           isRawWhatsappMessage(whatsappMessage) || isBsuidKeyedRecipient
             ? await postRawMessage({
                 client: whatsappClient,
+                version: ctx.auth.version ?? DEFAULT_API_VERSION,
                 phoneNumberId: ctx.auth.metadata.phoneNumber.id,
                 recipientParams,
                 message: whatsappMessage,
@@ -502,6 +505,7 @@ export const sendFlowStep: MessageHandlers<WhatsappAuthValue>["sendFlowStep"] =
         if (isRawWhatsappMessage(whatsappMessage) || isBsuidKeyedRecipient) {
           sendResponse = await postRawMessage({
             client: whatsappClient,
+            version: ctx.auth.version ?? DEFAULT_API_VERSION,
             phoneNumberId: ctx.auth.metadata.phoneNumber.id,
             recipientParams,
             message: whatsappMessage,

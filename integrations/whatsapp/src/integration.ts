@@ -124,7 +124,11 @@ const config: IntegrationDefinition<
   },
   refreshAuth: async ({ auth }) => {
     const accessToken = await exchangeLongLivedToken(
-      { clientId: auth.clientId, clientSecret: auth.clientSecret },
+      {
+        clientId: auth.clientId,
+        clientSecret: auth.clientSecret,
+        version: auth.version,
+      },
       auth.tokens.accessToken,
     )
     return {
