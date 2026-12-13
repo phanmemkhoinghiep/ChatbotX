@@ -95,7 +95,7 @@ export async function reconnectInstagramHandler(props: {
     // untouched.
     const userInfo = await buildIntegrationUserInfo({
       workspaceId: props.workspaceId,
-      userId: account.userId,
+      userId: account.id,
       userName: account.name,
       userAccessToken: props.userToken,
       avatarUrl: account.profile_picture_url,

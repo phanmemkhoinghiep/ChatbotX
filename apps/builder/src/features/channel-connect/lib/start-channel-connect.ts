@@ -23,6 +23,7 @@ import { getCurrentUserId } from "@/lib/auth/utils"
 import { logger } from "@/lib/log"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
 import {
+  type CreateChannelErrorCode,
   createChannelPath,
   createFirstWorkspace,
 } from "@/lib/workspace/create-first-workspace"
@@ -72,7 +73,7 @@ export type StartChannelConnectOptions = {
    */
   preflight?: (ctx: {
     credential: Record<string, unknown>
-  }) => Promise<string | null>
+  }) => Promise<CreateChannelErrorCode | null>
 }
 
 /**

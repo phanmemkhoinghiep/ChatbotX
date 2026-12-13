@@ -47,7 +47,9 @@ export const dynamic = "force-dynamic"
  * asked for. Say what is actually missing, and keep the workspace in the
  * query so a retry (after the app is configured) connects into the same one.
  */
-function redirectMissingCredential(workspaceId: string | null): never {
+function redirectMissingCredential(
+  workspaceId: string | null | undefined,
+): never {
   redirect(createChannelPath({ error: "credentialMissing", workspaceId }))
 }
 
