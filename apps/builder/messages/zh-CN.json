@@ -4286,6 +4286,10 @@
     "beta": "Beta",
     "instagramApp": {
       "description": "应用必须在 Meta for Developers 中启用 Instagram 产品：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（推荐）或 API setup with Instagram business login。仅启用 Messenger 的应用会在登录时被 Meta 拒绝。"
+    },
+    "instagramConfigId": {
+      "label": "Configuration ID（Unified login）",
+      "description": "Meta for Developers 中 \"API setup with Unified login\" configuration 的 id：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login。这里用于声明权限（instagram_basic、instagram_manage_messages…）以及共享给应用的 Instagram 账号。"
     }
   },
   "flowAnalytics": {

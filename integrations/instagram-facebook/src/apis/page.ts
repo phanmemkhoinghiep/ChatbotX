@@ -4,6 +4,17 @@ import { InstagramAPIException, rescue } from "../exception"
 import { instagramGraphClient } from "../lib/http-client"
 import type { InstagramAuthValue, InstagramProfileRequest } from "../schema"
 
+/**
+ * Field webhook đăng ký trên **node Facebook Page** của tài khoản Instagram
+ * đã liên kết (luồng đăng nhập qua Facebook).
+ *
+ * Danh sách này phải chỉ gồm các field mà node Page thực sự chấp nhận.
+ * Meta trả lỗi `(#100) Param subscribed_fields[n] must be one of {...}` cho
+ * **cả lệnh** khi có một field lạ — nên một field sai khiến Page **không
+ * được đăng ký field nào**, và mọi tin nhắn của tài khoản Instagram ngừng
+ * tới Inbox. Field `comments` (thuộc node tài khoản Instagram, không phải
+ * node Page) đã từng gây đúng lỗi đó.
+ */
 export const INSTAGRAM_SUBSCRIBE_FIELDS = [
   "messages",
   "messaging_postbacks",
@@ -12,12 +23,6 @@ export const INSTAGRAM_SUBSCRIBE_FIELDS = [
   "messaging_referrals",
   "message_echoes",
   "feed",
-  // Instagram comment notifications for the linked professional account.
-  // Meta's webhook setup guide lists `messages,comments` as the fields to
-  // subscribe for both Instagram login flavours — without `comments` the
-  // account's comment automation receives nothing, even though the channel
-  // itself is connected and messaging works.
-  "comments",
 ]
 
 export const exchangeLongLivedToken = (

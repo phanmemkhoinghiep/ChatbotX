@@ -1,7 +1,7 @@
 import { scrubSecretsInString } from "@chatbotx.io/logger"
 import { UNKNOWN_ERROR } from "@chatbotx.io/sdk"
 import ky, { isHTTPError, type KyInstance } from "ky"
-import { API_URL, INSTAGRAM_OAUTH_URL } from "../constants"
+import { API_URL } from "../constants"
 import {
   type ChannelErrorSource,
   InstagramAPIException,
@@ -168,13 +168,6 @@ export const instagramBusinessClient = new InstagramHttpClient({
   baseUrl: API_URL,
   timeout: 30_000,
   retries: 3,
-  retryDelay: 1000,
-})
-
-export const instagramOAuthClient = new InstagramHttpClient({
-  baseUrl: INSTAGRAM_OAUTH_URL,
-  timeout: 30_000,
-  retries: 2,
   retryDelay: 1000,
 })
 

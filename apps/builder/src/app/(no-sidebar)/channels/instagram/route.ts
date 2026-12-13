@@ -23,6 +23,7 @@ export async function GET(req: NextRequest) {
       const check = await checkInstagramLoginApp({
         clientId: String(credential.clientId ?? ''),
         clientSecret: String(credential.clientSecret ?? ''),
+        configId: credential.configId ? String(credential.configId) : undefined,
         version: credential.version ? String(credential.version) : undefined,
       })
 

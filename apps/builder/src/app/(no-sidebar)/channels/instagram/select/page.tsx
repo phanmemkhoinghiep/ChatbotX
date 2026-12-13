@@ -1,52 +1,72 @@
-import { redirect } from "next/navigation"
-import { AhachatImportAvailability } from "@/features/channel-connect/lib/ahachat-import-availability"
-import { resolveSelectSession } from "@/features/channel-connect/lib/select-page"
-import { findConnectPagesOnAhachat } from "@/features/contact-sync/lib/access"
-import { SelectAccount } from "@/features/integration-instagram/components/select-accounts"
-import { createChannelPath } from "@/lib/workspace/create-first-workspace"
+import { Card, CardContent, CardHeader, CardTitle } from "@chatbotx.io/ui/components/ui/card";
+import { getTranslations } from "next-intl/server";
+import { CONNECT_PICKER_CARD_CLASS } from "@/features/channel-connect/components/connect-picker-card";
+import { AhachatImportAvailability } from "@/features/channel-connect/lib/ahachat-import-availability";
+import {
+  resolveSelectSession,
+  toConnectPickerItem,
+} from "@/features/channel-connect/lib/select-page";
+import { findConnectPagesOnAhachat } from "@/features/contact-sync/lib/access";
+import { SelectFacebookAccounts } from "@/features/integration-instagram/components/select-facebook-accounts";
 
-export const dynamic = "force-dynamic"
+export const dynamic = "force-dynamic";
 
 /**
- * `session.targets` always has exactly one entry for the direct-login
- * provider (its `exchangeCode` returns the final per-account auth directly,
- * with no `listCandidates` step) — no live `getInstagramAccount` re-fetch.
+ * Chọn tài khoản Instagram cần kết nối.
+ *
+ * Một BISU token của business portfolio có thể phủ **nhiều** tài khoản
+ * Instagram (`/me/assigned_instagram_accounts`), nên màn hình này là picker
+ * nhiều dòng — giống hướng đăng nhập qua Facebook — chứ không phải một
+ * thẻ xác nhận đơn lẻ.
  */
 export default async function InstagramSelectPage({
   searchParams,
 }: {
-  searchParams: Promise<{ session?: string; connect_error?: string }>
+  searchParams: Promise<{ session?: string; connect_error?: string }>;
 }) {
-  const { sessionId, resolved } = await resolveSelectSession({
-    searchParams,
-    expectedProvider: "instagram",
-    noCandidatesError: "noInstagramAccounts",
-  })
+  const [{ sessionId, resolved }, t] = await Promise.all([
+    resolveSelectSession({
+      searchParams,
+      expectedProvider: "instagram",
+      noCandidatesError: "noInstagramAccounts",
+    }),
+    getTranslations(),
+  ]);
 
-  const target = resolved.session.targets[0]
-  if (!target) {
-    redirect(createChannelPath({ workspaceId: resolved.workspace.id }))
-  }
+  const items = resolved.session.targets
+    .map((target) =>
+      toConnectPickerItem({
+        target,
+        channel: "instagram",
+        alreadyConnectedLabel: t("instagram.selectPage.alreadyConnectedNote"),
+      }),
+    )
+    .sort((current, next) => Number(current.disabled) - Number(next.disabled));
 
   return (
-    <AhachatImportAvailability
-      pageIds={
-        await findConnectPagesOnAhachat({
-          workspaceId: resolved.workspace.id,
-          channel: "instagram",
-          pageIds: target.selectable ? [target.id] : [],
-        })
-      }
-    >
-      <SelectAccount
-        account={{
-          id: target.id,
-          name: target.name,
-          avatarUrl: target.avatarUrl,
-        }}
-        sessionId={sessionId}
-        workspaceId={resolved.workspace.id}
-      />
-    </AhachatImportAvailability>
-  )
+    <Card className={CONNECT_PICKER_CARD_CLASS}>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle>{t("fields.instagram.connectViaFacebook")}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <AhachatImportAvailability
+          pageIds={
+            await findConnectPagesOnAhachat({
+              workspaceId: resolved.workspace.id,
+              channel: "instagram",
+              pageIds: resolved.session.targets
+                .filter((target) => target.selectable)
+                .map((target) => target.id),
+            })
+          }
+        >
+          <SelectFacebookAccounts
+            items={items}
+            sessionId={sessionId}
+            workspaceId={resolved.workspace.id}
+          />
+        </AhachatImportAvailability>
+      </CardContent>
+    </Card>
+  );
 }

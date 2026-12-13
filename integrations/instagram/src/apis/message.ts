@@ -13,7 +13,9 @@ export const sendMessage = (
   payload: InstagramSendMessageRequest,
 ): Promise<InstagramSendMessageResponse> => {
   const version = auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/messages`
+  // BISU token: `/me` là system user của business portfolio, không phải tài
+  // khoản Instagram → phải ghi rõ id tài khoản trong path.
+  const endpoint = `${version}/${auth.metadata.igId}/messages`
   const { message } = payload
 
   return rescue(endpoint, () =>

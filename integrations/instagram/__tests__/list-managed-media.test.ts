@@ -9,7 +9,7 @@ const auth = {
   tokens: { accessToken: "IG_TOKEN" },
   metadata: { version: DEFAULT_API_VERSION },
 } as unknown as InstagramAuthValue
-const MEDIA_URL = `${API_URL}/${DEFAULT_API_VERSION}/me/media`
+const MEDIA_URL = `${API_URL}/${DEFAULT_API_VERSION}/${IG}/media`
 
 const media = (overrides: Record<string, unknown> = {}) => ({
   caption: "Hello",

@@ -16,33 +16,15 @@ export const INSTAGRAM_SUBSCRIBE_FIELDS = [
   "live_comments",
 ]
 
-export type InstagramRefreshTokenResponse = {
-  access_token: string
-  expires_in: number
-}
-
-export const refreshLongLivedToken = (
-  accessToken: string,
-): Promise<InstagramRefreshTokenResponse> => {
-  const endpoint = "refresh_access_token"
-
-  return rescue(endpoint, () =>
-    instagramBusinessClient.get<InstagramRefreshTokenResponse>(endpoint, {
-      searchParams: {
-        grant_type: "ig_refresh_token",
-        access_token: accessToken,
-      },
-    }),
-  )
-}
-
 export const getAccountPictureUrl = async (props: {
   ctx: Context<InstagramAuthValue>
 }): Promise<string | undefined> => {
   const { ctx } = props
   const version = ctx.auth.metadata.version ?? DEFAULT_API_VERSION
   const accessToken = ctx.auth.tokens.accessToken
-  const endpoint = `${version}/me`
+  // BISU token: `/me` là system user của business portfolio → phải ghi rõ
+  // id tài khoản Instagram trong path.
+  const endpoint = `${version}/${ctx.auth.metadata.igId}`
 
   try {
     return await rescue(endpoint, async () => {
@@ -119,7 +101,7 @@ export const deleteProfileFields = (props: {
 }): Promise<void> => {
   const { ctx, fields } = props
   const version = ctx.auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/messenger_profile`
+  const endpoint = `${version}/${ctx.auth.metadata.igId}/messenger_profile`
 
   return rescue(endpoint, () =>
     instagramBusinessClient.delete(endpoint, {
@@ -141,7 +123,7 @@ export const updateProfile = (props: {
 }): Promise<void> => {
   const { ctx, params } = props
   const version = ctx.auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/messenger_profile`
+  const endpoint = `${version}/${ctx.auth.metadata.igId}/messenger_profile`
 
   return rescue(endpoint, () => {
     const queries = new URLSearchParams({
@@ -169,7 +151,7 @@ export const getPersistentMenu = (props: {
 }> => {
   const { ctx } = props
   const version = ctx.auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/messenger_profile`
+  const endpoint = `${version}/${ctx.auth.metadata.igId}/messenger_profile`
 
   return rescue(endpoint, async () => {
     const queries = new URLSearchParams({
@@ -211,7 +193,7 @@ export const addBranding = async (props: {
     url: props.url,
   }
 
-  const endpoint = `${version}/me/messenger_profile`
+  const endpoint = `${version}/${ctx.auth.metadata.igId}/messenger_profile`
 
   if (!persistentMenu || persistentMenu.length === 0) {
     await rescue(endpoint, () =>

@@ -3,7 +3,7 @@
 import { platformCredentialService } from "@chatbotx.io/business"
 import {
   type InstagramCredential,
-  instagramCredentialUpdateSchema,
+  instagramUnifiedCredentialUpdateSchema,
 } from "@chatbotx.io/database/partials"
 
 import { authActionClient } from "@/lib/safe-action"
@@ -11,7 +11,7 @@ import { credentialScopeSchema, resolveCredentialScopedUserId } from "../scope"
 
 export const updateInstagramSettingAction = authActionClient
   .bindArgsSchemas([credentialScopeSchema])
-  .inputSchema(instagramCredentialUpdateSchema)
+  .inputSchema(instagramUnifiedCredentialUpdateSchema)
   .action(async ({ ctx, bindArgsParsedInputs: [scope], parsedInput }) => {
     const scopedUserId = await resolveCredentialScopedUserId(ctx.user, scope)
     const config: InstagramCredential = {
@@ -19,6 +19,7 @@ export const updateInstagramSettingAction = authActionClient
       version: parsedInput.version,
       verifyToken: parsedInput.verifyToken,
       clientSecret: parsedInput.clientSecret,
+      configId: parsedInput.configId,
     }
 
     await platformCredentialService.upsert({

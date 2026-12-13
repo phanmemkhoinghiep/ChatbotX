@@ -15,7 +15,7 @@ export const createPublishAvatarOps = (): AvatarOps => ({
       case "facebook":
         return fetchFacebookPagePictureUrl({ accessToken, pageId: externalId })
       case "instagram":
-        return fetchInstagramProfilePictureUrl({ accessToken })
+        return fetchInstagramProfilePictureUrl({ accessToken, igId: externalId })
       case "instagramFacebook":
         return fetchInstagramFacebookProfilePictureUrl({
           accessToken,

@@ -4,7 +4,7 @@ import { unsubscribePageFromInstagramWebhook } from "../src/apis/page"
 import { DEFAULT_API_VERSION } from "../src/constants"
 import { isDisconnectSafeError } from "../src/lib/error-mapper"
 
-const URL = `https://graph.instagram.com/${DEFAULT_API_VERSION}/ig-1/subscribed_apps`
+const URL = `https://graph.facebook.com/${DEFAULT_API_VERSION}/ig-1/subscribed_apps`
 
 const unsubscribeError = async (
   status: number,

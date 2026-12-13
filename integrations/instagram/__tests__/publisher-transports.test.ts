@@ -47,7 +47,7 @@ const request = (
 })
 
 const flavours = [
-  ["instagram", instagramPublisher, "https://graph.instagram.com/v22.0/"],
+  ["instagram", instagramPublisher, "https://graph.facebook.com/v22.0/"],
   [
     "instagramFacebook",
     instagramFacebookPublisher,

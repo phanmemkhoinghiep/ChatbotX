@@ -6,7 +6,7 @@ import {
 } from "@chatbotx.io/business"
 import type { InstagramAuthValue } from "@chatbotx.io/integration-instagram"
 import {
-  getInstagramAccount,
+  fetchInstagramAccountById,
   integration as instagramChannelIntegration,
   subscribePageToInstagramWebhook,
 } from "@chatbotx.io/integration-instagram"
@@ -54,8 +54,15 @@ export async function reconnectInstagramHandler(props: {
   }
 
   try {
-    const account = await getInstagramAccount(props.userToken)
-    if (!account || account.userId !== integrationInstagram.igId) {
+    // BISU token phủ nhiều tài khoản → xác thực đúng tài khoản đang kết
+    // nối bằng cách đọc node của chính nó, không dựa vào `/me` (với BISU
+    // token `/me` là system user của business portfolio).
+    const account = await fetchInstagramAccountById({
+      igId: integrationInstagram.igId,
+      accessToken: props.userToken,
+      version: props.credentialConfig.version,
+    })
+    if (!account || account.id !== integrationInstagram.igId) {
       return { status: "error", reason: "accountNotFound" }
     }
 
@@ -69,7 +76,7 @@ export async function reconnectInstagramHandler(props: {
       },
       metadata: {
         igId: integrationInstagram.igId,
-        igName: account.name,
+        igName: account.name ?? account.username,
         pageId: integrationInstagram.pageId,
         version: props.credentialConfig.version,
       },
@@ -225,7 +232,7 @@ export async function reconnectInstagramFacebookHandler(props: {
       },
       metadata: {
         igId: integrationInstagram.igId,
-        igName: account.name,
+        igName: account.name ?? account.username,
         pageId: account.pageId,
         version: props.credentialConfig.version,
       },

@@ -3038,6 +3038,10 @@
     "beta": "Beta",
     "instagramApp": {
       "description": "アプリは Meta for Developers で Instagram 製品を有効にしてください: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login（推奨）または API setup with Instagram business login。Messenger のみ有効にしたアプリはサインイン時に Meta に拒否されます。"
+    },
+    "instagramConfigId": {
+      "label": "Configuration ID（Unified login）",
+      "description": "Meta for Developers の「API setup with Unified login」configuration の id：Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login。権限（instagram_basic、instagram_manage_messages…）と共有された Instagram アカウントをここで宣言します。"
     }
   },
   "flows": {

@@ -40,7 +40,7 @@ describe("logChannelError", () => {
   test("logs an expected policy error (code 230) at warn, not error", () => {
     logChannelError(
       { httpStatusCode: 400, code: 230, message: "User consent is required" },
-      { url: "https://graph.instagram.com/v1/123", method: "GET" },
+      { url: "https://graph.facebook.com/v1/123", method: "GET" },
     )
 
     expect(logger.warn).toHaveBeenCalledTimes(1)
@@ -68,14 +68,14 @@ describe("logChannelError", () => {
     logChannelError(
       { httpStatusCode: 400, code: 230, message: "User consent is required" },
       {
-        url: "https://graph.instagram.com/v1/123?access_token=secret&fields=id",
+        url: "https://graph.facebook.com/v1/123?access_token=secret&fields=id",
         method: "GET",
       },
     )
 
     expect(logger.warn).toHaveBeenCalledWith(
       expect.objectContaining({
-        url: "https://graph.instagram.com/v1/123",
+        url: "https://graph.facebook.com/v1/123",
         method: "GET",
       }),
       expect.any(String),

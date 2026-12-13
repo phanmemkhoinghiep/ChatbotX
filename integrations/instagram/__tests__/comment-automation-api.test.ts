@@ -63,9 +63,9 @@ describe("Instagram Login comment automation APIs", () => {
     )
   })
 
-  test("lists posts and Reels from graph.instagram.com using webhook-compatible media ids", async () => {
+  test("lists posts and Reels from graph.facebook.com using webhook-compatible media ids", async () => {
     server.use(
-      http.get(`${API_URL}/${DEFAULT_API_VERSION}/me/media`, ({ request }) => {
+      http.get(`${API_URL}/${DEFAULT_API_VERSION}/${IG}/media`, ({ request }) => {
         expect(request.headers.get("authorization")).toBe(
           `Bearer ${ACCESS_TOKEN}`,
         )
@@ -95,10 +95,10 @@ describe("Instagram Login comment automation APIs", () => {
     ])
   })
 
-  test("sends a comment private reply through graph.instagram.com", async () => {
+  test("sends a comment private reply through graph.facebook.com", async () => {
     server.use(
       http.post(
-        `${API_URL}/${DEFAULT_API_VERSION}/me/messages`,
+        `${API_URL}/${DEFAULT_API_VERSION}/${IG}/messages`,
         async ({ request }) => {
           expect(request.headers.get("authorization")).toBe(
             `Bearer ${ACCESS_TOKEN}`,

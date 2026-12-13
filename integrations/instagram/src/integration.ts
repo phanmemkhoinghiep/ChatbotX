@@ -9,18 +9,17 @@ import {
   isMetaMessageEchoOnlyWebhook,
   META_ECHO_FLAG,
 } from "@chatbotx.io/utils/meta-webhook-echo"
-import { exchangeCodeForToken, fetchInstagramAccount } from "./apis/auth"
 import {
-  refreshLongLivedToken,
+  exchangeCodeForToken,
+  fetchAssignedInstagramAccounts,
+  fetchInstagramAccountById,
+  verifyUnifiedToken,
+} from "./apis/auth"
+import {
   subscribePageToInstagramWebhook,
   unsubscribePageFromInstagramWebhook,
 } from "./apis/page"
 import { getPostDetails } from "./apis/post"
-import {
-  INSTAGRAM_BUSINESS_SCOPES,
-  INSTAGRAM_ENABLE_FB_LOGIN,
-  INSTAGRAM_FORCE_REAUTH,
-} from "./constants"
 import { InstagramAPIException } from "./exception"
 import { botHandlers } from "./handlers/bot"
 import { commentHandlers } from "./handlers/comment"
@@ -45,60 +44,64 @@ const config: IntegrationDefinition<
   connection: {
     kind: "channel",
     strategy: "oauth_redirect",
-    multiAccount: false,
+    // Một BISU token phủ được nhiều tài khoản Instagram của business
+    // portfolio → người dùng chọn tài khoản muốn nối ở màn hình picker.
+    multiAccount: true,
     configFields: [],
     authorizeUrl: ({ credential, callbackUrl, state }) => {
       const config = credential as InstagramConfig
       const params = new URLSearchParams({
         client_id: config.clientId,
+        config_id: config.configId ?? "",
         redirect_uri: callbackUrl,
         response_type: "code",
+        display: "popup",
+        prompt: "login",
         state,
-        scope: INSTAGRAM_BUSINESS_SCOPES.join(","),
-        force_reauth: INSTAGRAM_FORCE_REAUTH,
-        enable_fb_login: INSTAGRAM_ENABLE_FB_LOGIN,
       })
-      return `https://www.instagram.com/oauth/authorize?${params.toString()}`
+      return `https://www.facebook.com/dialog/oauth?${params.toString()}`
     },
     exchangeCode: async ({ code, callbackUrl, credential }) => {
       const config = credential as InstagramConfig
       const { accessToken, grantedScopes } = await exchangeCodeForToken(
         config,
         code,
-        callbackUrl,
       )
-      const account = await fetchInstagramAccount(accessToken)
-      if (!account) {
-        throw new Error(
-          "Instagram account is not a supported Business/Creator account.",
-        )
+      return oauth2Auth(config, callbackUrl, { accessToken }, {
+        igId: "",
+        igName: "",
+        // Unified Login không có Facebook Page: slot này mang chính là
+        // Instagram professional account id — giá trị mà mọi path API của
+        // Meta dùng (`/{ig-user-id}/messages`, `/{ig-user-id}/subscribed_apps`).
+        // Ở bước này chưa biết tài khoản nào được chọn, nên `listCandidates`
+        // điền lại giá trị này cho từng tài khoản.
+        pageId: "",
+        version: config.version,
+        username: "",
+        grantedScopes,
+      }) satisfies InstagramAuthValue
+    },
+    listCandidates: async ({ auth }) => {
+      if (auth.authType !== "oauth2") {
+        return []
       }
-      return oauth2Auth(
-        config,
-        callbackUrl,
-        { accessToken },
-        {
-          igId: account.userId,
-          igName: account.name,
-          // Instagram Login has no Facebook Page, so this slot carries the
-          // Instagram-scoped account id — the same value `igId` holds, and
-          // the one Meta's Instagram Graph API paths need:
-          // `POST /{ig-user-id}/subscribed_apps` (the webhook subscription)
-          // and `/{ig-user-id}/message_attachments` (the attachment upload).
-          //
-          // It used to be `account.id`, which is the **app-scoped** id of the
-          // person who authorized — a different id space. Meta's migration
-          // guide is explicit: "This id is the same value as the `user_id`
-          // field that `GET /me` returns in the Instagram API with Instagram
-          // Login. It is not that response's `id` field." Subscribing the
-          // app-scoped node therefore registered the webhook on the wrong
-          // node, and the channel received nothing.
-          pageId: account.userId,
-          version: config.version,
+
+      const version = auth.version
+      const accounts = await fetchAssignedInstagramAccounts({
+        accessToken: auth.tokens.accessToken,
+        version,
+      })
+
+      return accounts.map((account) =>
+        oauth2Auth(auth, auth.redirectUrl, { accessToken: auth.tokens.accessToken }, {
+          igId: account.id,
+          igName: account.name ?? account.username,
+          pageId: account.id,
+          version,
           username: account.username,
-          grantedScopes,
-        },
-      ) satisfies InstagramAuthValue
+          grantedScopes: auth.metadata.grantedScopes,
+        }) satisfies InstagramAuthValue,
+      )
     },
     candidateToConfig: (auth) => ({
       pageId: auth.metadata.pageId,
@@ -111,8 +114,12 @@ const config: IntegrationDefinition<
     verify: async ({ auth }) =>
       await probeVerify(
         async () => {
-          const account = await fetchInstagramAccount(auth.tokens.accessToken)
-          if (!account || account.userId !== auth.metadata.igId) {
+          const account = await fetchInstagramAccountById({
+            igId: auth.metadata.igId,
+            accessToken: auth.tokens.accessToken,
+            version: auth.version,
+          })
+          if (!account || account.id !== auth.metadata.igId) {
             throw new Error("Instagram account could not be verified")
           }
         },
@@ -176,17 +183,22 @@ const config: IntegrationDefinition<
     })
   },
   refreshAuth: async ({ auth }) => {
-    const refreshed = await refreshLongLivedToken(auth.tokens.accessToken)
-    return {
-      ...auth,
-      tokens: {
-        ...auth.tokens,
-        accessToken: refreshed.access_token,
-        expiresAt: new Date(
-          Date.now() + refreshed.expires_in * 1000,
-        ).toISOString(),
-      },
+    // BISU token (business portfolio) **không** refresh được bằng
+    // `ig_refresh_token`/`fb_exchange_token` — vòng đời của nó do Business
+    // Integration System User Access Token Management API quản lý. Vì vậy
+    // "refresh" ở đây là kiểm tra token còn dùng được: hết hạn hoặc bị thu
+    // hồi thì ném lỗi để platform đánh dấu kênh cần kết nối lại, thay vì
+    // âm thầm giữ một token chết.
+    const usable = await verifyUnifiedToken({
+      accessToken: auth.tokens.accessToken,
+      version: auth.version,
+    })
+    if (!usable) {
+      throw new InstagramAPIException(
+        "Instagram token is no longer valid — reconnect the channel",
+      )
     }
+    return auth
   },
 }
 

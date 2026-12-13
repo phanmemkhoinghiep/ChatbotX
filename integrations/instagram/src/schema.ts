@@ -6,6 +6,12 @@ export const INSTAGRAM_MESSAGE_METADATA = "SENT_FROM_CHATBOTX"
 export type InstagramConfig = Oauth2Config & {
   verifyToken?: string
   version: string
+  /**
+   * Id của configuration "API setup with Unified login" trong App Dashboard —
+   * bắt buộc cho luồng Unified Login (đó là nơi khai báo quyền và tài khoản
+   * Instagram được giao cho ứng dụng).
+   */
+  configId?: string
   stateParams: {
     workspaceId: string
   }

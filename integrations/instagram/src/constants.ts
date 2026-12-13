@@ -1,49 +1,51 @@
 export const MAX_BUTTONS = 3
 
-export const API_URL = "https://graph.instagram.com"
+/**
+ * Host Graph API của luồng **Instagram API with Unified Login**.
+ *
+ * Meta khuyến nghị Unified Login cho tích hợp mới: đây là setup duy nhất
+ * còn được thêm tính năng mới ("API setup with Facebook login still works,
+ * but it's now legacy").
+ * https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login
+ *
+ * Lưu ý: với BISU token, `/me` là **system user của business portfolio**,
+ * không phải tài khoản Instagram — mọi đường dẫn phải ghi rõ
+ * `{instagram-account-id}`.
+ */
+export const API_URL = "https://graph.facebook.com"
 
-export const INSTAGRAM_OAUTH_URL = "https://api.instagram.com"
+/** Dialog OAuth của Meta — điểm khởi động của luồng Unified Login. */
+export const FACEBOOK_DIALOG_BASE = "https://www.facebook.com"
 
 export const DEFAULT_API_VERSION = "v27.0"
 
-export const INSTAGRAM_BUSINESS_SCOPES = [
-  "instagram_business_basic",
-  "instagram_business_manage_messages",
-  "instagram_business_manage_comments",
-  "instagram_business_content_publish",
+/**
+ * Quyền của một configuration "API setup with Unified login".
+ *
+ * Trong Unified Login, quyền **không** gửi kèm URL authorize — chúng được
+ * khai báo trong configuration trên Meta for Developers và quyền thực tế của
+ * token là do configuration đó quyết định. Danh sách này giữ để đối chiếu
+ * khi cấu hình (và để nhắc admin trong form credential).
+ *
+ * Meta (get-started, Unified Login): `instagram_basic` + `instagram_manage_messages`
+ * là bắt buộc; `instagram_manage_comments`, `instagram_content_publish`,
+ * `ads_management`, `ads_read` được yêu cầu kèm; `instagram_manage_insights`
+ * và `instagram_manage_events` là tuỳ chọn.
+ */
+export const INSTAGRAM_UNIFIED_SCOPES = [
+  "instagram_basic",
+  "instagram_manage_messages",
+  "instagram_manage_comments",
+  "instagram_content_publish",
+  "ads_management",
+  "ads_read",
 ]
 
-/**
- * `force_reauth` for Business Login: Instagram asks for the professional
- * account's credentials even when the browser or app is already signed in.
- * Meta added it to fix a broken login and recommends it when users connect
- * on mobile (Instagram Platform changelog, June 14, 2025):
- * https://developers.facebook.com/documentation/instagram-platform/changelog/
- * It also stops a signed-in account from being picked silently when the user
- * meant to connect another one.
- */
-export const INSTAGRAM_FORCE_REAUTH = "true"
-
-/**
- * Keeps the authorization screen Instagram-only.
- *
- * Meta's Business Login screen otherwise offers "Log in with Facebook" as a
- * second way in, and that path mints a **Facebook** identity: the code is
- * then exchanged against `api.instagram.com`, which answers with an
- * Instagram-platform error for a Facebook grant — the connect dies on
- * "wrong platform" even though the person logged in with the right account.
- * `enable_fb_login=0` removes that option, so the grant is an Instagram
- * identity from the start.
- *
- * Reference: Meta for Developers — "Business Login for Instagram"
- * (developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login).
- *
- * Known Meta regression: the parameter has been reported as silently ignored
- * for some accounts, in which case the "Log in with Facebook" button can
- * still appear — the exchange below then surfaces Meta's platform error
- * verbatim, which is the signal to fall back to the Facebook-login flavour.
- */
-export const INSTAGRAM_ENABLE_FB_LOGIN = "0"
+/** Quyền tối thiểu để gửi/nhận tin — dùng để nhắc khi cấu hình. */
+export const INSTAGRAM_UNIFIED_REQUIRED_SCOPES = [
+  "instagram_basic",
+  "instagram_manage_messages",
+]
 
 export const FACEBOOK_GRAPH_API_URL = "https://graph.facebook.com"
 

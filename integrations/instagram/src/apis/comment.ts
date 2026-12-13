@@ -84,7 +84,7 @@ export const sendPrivateReplyMessage = (
   message: InstagramSendMessage | InstagramMessageAttachmentPayload,
 ): Promise<InstagramSendMessageResponse> => {
   const version = auth.metadata.version ?? DEFAULT_API_VERSION
-  const endpoint = `${version}/me/messages`
+  const endpoint = `${version}/${auth.metadata.igId}/messages`
 
   return rescue(endpoint, () =>
     instagramBusinessClient.post<InstagramSendMessageResponse>(endpoint, {
