@@ -61,6 +61,18 @@ export type StartChannelConnectOptions = {
    * to fall back to the normal OAuth start below.
    */
   beforeStart?: (ctx: BeforeStartContext) => Promise<BeforeStartResult>
+  /**
+   * Kiểm tra sẵn lượng trước khi mở phiên OAuth — dùng khi provider có
+   * yêu cầu cấu hình bên ngoài mà lỗi chỉ lộ ra ở màn hình đăng nhập của
+   * Meta (vd: app chưa bật "Instagram API with Instagram Login" → Meta báo
+   * *"Invalid platform app"* sau khi người dùng đã điền thông tin).
+   *
+   * Trả về mã lỗi để hiển thị trên `/channels/create?error=...` (giữ nguyên
+   * workspace để thử lại sau khi sửa cấu hình), hoặc `null` để đi tiếp.
+   */
+  preflight?: (ctx: {
+    credential: Record<string, unknown>
+  }) => Promise<string | null>
 }
 
 /**
@@ -114,6 +126,18 @@ export async function startChannelConnect(
   })
   if (!resolved) {
     notFound()
+  }
+
+  // Preflight (vd: app Meta chưa bật sản phẩm của kênh) — chạy sau khi
+  // credential đã resolve, trước khi mở phiên OAuth, để người dùng thấy
+  // nguyên nhân ngay trong CRM thay vì bị đưa tới trang lỗi của Meta.
+  if (options.preflight) {
+    const errorCode = await options.preflight({
+      credential: resolved.credential,
+    })
+    if (errorCode) {
+      redirect(createChannelPath({ error: errorCode, workspaceId }))
+    }
   }
 
   // A `beforeStart` hook (Messenger's SSO-token reuse check) needs a

@@ -1425,7 +1425,8 @@
         "followUpFailed": "Quraşdırma tamamlanmayıb. Kanal parametrlərində quraşdırmanı tamamlayın.",
         "webhookSubscribeFailed": "Qoşuldu, lakin webhook abunəliyi uğursuz oldu — qoşulma parametrlərindən yenidən cəhd edin.",
         "providerUnavailable": "Provayder müvəqqəti əlçatan deyil. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
-        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again.",
+        "instagramAppPlatform": "This Meta app has not enabled the Instagram product. In Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (recommended) or API setup with Instagram business login, then try again."
       },
       "sessionError": {
         "sessionExpired": "Sessiyanızın vaxtı bitib. Yenidən qoşulun.",
@@ -3285,7 +3286,10 @@
     "tiktokPublishing": {
       "label": "TikTok paylaşımı"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "instagramApp": {
+      "description": "The app must have the Instagram product enabled in Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (recommended) or API setup with Instagram business login. An app with only Messenger enabled is rejected by Meta at sign-in."
+    }
   },
   "metaConversions": {
     "flowStep": {

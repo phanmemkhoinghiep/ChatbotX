@@ -4477,7 +4477,10 @@
     "tiktokPublishing": {
       "label": "Publicare pe TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "instagramApp": {
+      "description": "The app must have the Instagram product enabled in Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (recommended) or API setup with Instagram business login. An app with only Messenger enabled is rejected by Meta at sign-in."
+    }
   },
   "channels": {
     "title": "Canale",
@@ -4548,7 +4551,8 @@
         "followUpFailed": "Configurare incompletă — finalizeaz-o din setările canalului.",
         "webhookSubscribeFailed": "Conectat, dar abonarea la webhook a eșuat — încearcă din nou din setările conexiunii.",
         "providerUnavailable": "Furnizorul este temporar indisponibil. Încearcă din nou în câteva minute.",
-        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again."
+        "credentialMissing": "This channel's app is not configured yet. Ask a platform admin to set it up, then connect again.",
+        "instagramAppPlatform": "This Meta app has not enabled the Instagram product. In Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (recommended) or API setup with Instagram business login, then try again."
       },
       "sessionError": {
         "sessionExpired": "Sesiunea ta a expirat. Te rugăm să te reconectezi.",

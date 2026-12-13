@@ -180,6 +180,56 @@ export const exchangeLongLivedToken = (
   })
 }
 
+/**
+ * App access token dạng `{app-id}|{app-secret}` — dùng để gọi Graph API mà
+ * không cần user token.
+ */
+const appAccessToken = (settings: {
+  clientId: string
+  clientSecret: string
+}): string => `${settings.clientId}|${settings.clientSecret}`;
+
+/**
+ * Kiểm tra app Meta đã bật **Instagram API with Instagram Login** chưa.
+ *
+ * `graph.instagram.com` chỉ phục vụ app có sản phẩm Instagram: một app chỉ
+ * bật Facebook/Messenger sẽ bị Meta từ chối ở chính host này, và trang đăng
+ * nhập của Meta hiện lỗi *"Invalid platform app"* — người dùng điền hết
+ * thông tin rồi mới thấy lỗi, không biết nguyên nhân.
+ *
+ * Gọi thử `/me` bằng app access token **trước khi** đưa người dùng sang
+ * màn hình đăng nhập để báo ngay trong CRM.
+ *
+ * Chỉ chặn khi Meta trả đúng lỗi trên; mọi kết quả khác (kể cả lỗi khác)
+ * đều để connect tiếp tục — một lệnh dò không được chặn nhầm.
+ */
+export const checkInstagramLoginApp = async (settings: {
+  clientId: string
+  clientSecret: string
+  version?: string
+}): Promise<{ supported: true } | { supported: false; reason: string }> => {
+  const { version = DEFAULT_API_VERSION } = settings
+
+  try {
+    await instagramBusinessClient.get("me", {
+      searchParams: {
+        fields: "id",
+        access_token: appAccessToken(settings),
+      },
+    })
+    return { supported: true }
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : String(error)
+
+    if (/invalid platform app/i.test(message)) {
+      return { supported: false, reason: message }
+    }
+
+    return { supported: true }
+  }
+}
+
 export async function fetchInstagramAccount(
   userAccessToken: string,
 ): Promise<InstagramAccount | null> {

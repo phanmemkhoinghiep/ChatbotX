@@ -1425,7 +1425,8 @@
         "followUpFailed": "Thiết lập chưa hoàn tất — hãy hoàn tất trong cài đặt kênh.",
         "webhookSubscribeFailed": "Đã kết nối, nhưng đăng ký webhook không thành công — hãy thử lại trong cài đặt kết nối.",
         "providerUnavailable": "Nhà cung cấp tạm thời không phản hồi. Hãy thử lại sau vài phút.",
-        "credentialMissing": "Ứng dụng của kênh này chưa được cấu hình. Hãy nhờ quản trị viên nền tảng thiết lập rồi kết nối lại."
+        "credentialMissing": "Ứng dụng của kênh này chưa được cấu hình. Hãy nhờ quản trị viên nền tảng thiết lập rồi kết nối lại.",
+        "instagramAppPlatform": "Ứng dụng Meta chưa bật sản phẩm Instagram. Trong Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (khuyến nghị) hoặc API setup with Instagram business login, rồi thử lại."
       },
       "sessionError": {
         "sessionExpired": "Phiên của bạn đã hết hạn. Vui lòng kết nối lại.",
@@ -3285,7 +3286,10 @@
     "tiktokPublishing": {
       "label": "Đăng bài lên TikTok"
     },
-    "beta": "Beta"
+    "beta": "Beta",
+    "instagramApp": {
+      "description": "Ứng dụng phải bật sản phẩm Instagram trong Meta for Developers: Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login (khuyến nghị) hoặc API setup with Instagram business login. App chỉ bật Messenger sẽ bị Meta từ chối khi đăng nhập."
+    }
   },
   "flows": {
     "export": {
