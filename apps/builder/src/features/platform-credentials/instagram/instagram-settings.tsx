@@ -30,6 +30,7 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useState } from "react"
 import { toast } from "sonner"
+import { z } from "zod"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { CredentialFallbackNote } from "../credential-fallback-note"
 import { DeleteCredentialDialog } from "../delete-credential-dialog"
@@ -42,25 +43,36 @@ export function InstagramSettings({
   isInherited = false,
   callbackOrigin,
   webhookUrl,
+  credentialType = "instagram",
 }: {
   publicConfig: InstagramCredentialPublic | null
   isInherited?: boolean
   /** Origin to register with Meta. See `MessengerSettings`' equivalent prop. */
   callbackOrigin: string
   webhookUrl: string
+  /** `instagram` (ung dung nhan tin) hoac `instagramPublishing` (ung dung danh bai). */
+  credentialType?: "instagram" | "instagramPublishing"
 }) {
   const { handleCopy } = useClipboard()
+  const t = useTranslations()
   const authCallbackUrl = `${callbackOrigin}/integrations/instagram/callback`
+  const title =
+    credentialType === "instagramPublishing"
+      ? t("fields.publishingApp.label", { network: "Instagram" })
+      : "Instagram"
 
   return (
     <Card>
       <CardHeader className="items-center justify-center">
         <CardTitle className="flex items-center gap-2">
           <SiInstagram className="size-6" fill={SiInstagramHex} />
-          <span>Instagram</span>
+          <span>{title}</span>
         </CardTitle>
         <CardAction>
-          <EditInstagramSettingsDialog publicConfig={publicConfig} />
+          <EditInstagramSettingsDialog
+            credentialType={credentialType}
+            publicConfig={publicConfig}
+          />
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -140,8 +152,10 @@ export function InstagramSettings({
 
 export function EditInstagramSettingsDialog({
   publicConfig,
+  credentialType = "instagram",
 }: {
   publicConfig: InstagramCredentialPublic | null
+  credentialType?: "instagram" | "instagramPublishing"
 }) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
@@ -162,6 +176,7 @@ export function EditInstagramSettingsDialog({
         </DialogTitle>
 
         <EditInstagramSettingsForm
+          credentialType={credentialType}
           onClose={() => {
             setOpen(false)
             router.refresh()
@@ -176,9 +191,11 @@ export function EditInstagramSettingsDialog({
 export function EditInstagramSettingsForm({
   publicConfig,
   onClose,
+  credentialType = "instagram",
 }: {
   publicConfig: InstagramCredentialPublic | null
   onClose?: () => void
+  credentialType?: "instagram" | "instagramPublishing"
 }) {
   const t = useTranslations()
   const router = useRouter()
@@ -187,7 +204,13 @@ export function EditInstagramSettingsForm({
   const { form, handleSubmitWithAction, resetFormAndAction } =
     useHookFormAction(
       updateInstagramSettingAction.bind(null, scope),
-      zodResolver(instagramUnifiedCredentialUpdateSchema),
+      zodResolver(
+        instagramUnifiedCredentialUpdateSchema.extend({
+          credentialType: z
+            .enum(["instagram", "instagramPublishing"])
+            .default("instagram"),
+        }),
+      ),
       {
         actionProps: {
           onSuccess: () => {
@@ -212,7 +235,10 @@ export function EditInstagramSettingsForm({
             clientSecret: "",
             configId: publicConfig?.configId ?? "",
             loginUrl: publicConfig?.loginUrl ?? "",
-          } satisfies InstagramUnifiedCredentialUpdate,
+            credentialType,
+          } satisfies InstagramUnifiedCredentialUpdate & {
+            credentialType: "instagram" | "instagramPublishing"
+          },
         },
       },
     )
@@ -275,7 +301,7 @@ export function EditInstagramSettingsForm({
               disabled={form.formState.isSubmitting}
               feature="Instagram"
               isDeleting={isDeleting}
-              onConfirm={() => executeDelete()}
+              onConfirm={() => executeDelete({ credentialType })}
             />
           )}
           <div className="ms-auto flex gap-2">

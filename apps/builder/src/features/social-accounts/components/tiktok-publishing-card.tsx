@@ -4,9 +4,8 @@ import type { SocialProvider } from "@chatbotx.io/database/partials"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { orpc } from "@/lib/orpc/query"
-import { ConnectButton } from "./connect-button"
 import { ConnectLoadError } from "./connect-network-section"
-import { SocialLoginRow } from "./social-login-row"
+import { PublishingAccounts } from "./publishing-accounts"
 
 const TIKTOK: SocialProvider = "tiktok"
 
@@ -44,9 +43,6 @@ export const TikTokPublishingCard = ({
   if (!connectable && logins.length === 0) {
     return null
   }
-  const connectedCount = logins.filter(
-    (account) => account.status === "connected",
-  ).length
 
   return (
     <section
@@ -57,32 +53,14 @@ export const TikTokPublishingCard = ({
         <h2 className="me-auto font-semibold text-base" id="connect-tiktok">
           {t("posts.connect.tiktokTitle")}
         </h2>
-        {canManage ? (
-          <ConnectButton
-            connectable={connectable}
-            connectedCount={connectedCount}
-            disabled={readOnly}
-            label={t("posts.connect.addPublishingAccount")}
-            provider={TIKTOK}
-            variant="outline"
-            workspaceId={workspaceId}
-          />
-        ) : null}
       </header>
-      {logins.length > 0 ? (
-        <ul className="space-y-2">
-          {logins.map((account) => (
-            <SocialLoginRow
-              account={account}
-              canManage={canManage}
-              connectable={connectable}
-              key={account.id}
-              readOnly={readOnly}
-              workspaceId={workspaceId}
-            />
-          ))}
-        </ul>
-      ) : null}
+      <PublishingAccounts
+        canManage={canManage}
+        connectable={connectable}
+        provider={TIKTOK}
+        readOnly={readOnly}
+        workspaceId={workspaceId}
+      />
     </section>
   )
 }

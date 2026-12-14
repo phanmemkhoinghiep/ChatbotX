@@ -4304,6 +4304,9 @@
       "publishing": "发布与评论",
       "ads": "广告与转化",
       "hint": "按用途拆分应用，让每个权限只需审核一次：消息、发布、广告。请选择此应用的用途。"
+    },
+    "publishingApp": {
+      "label": "发布应用（{network}）"
     }
   },
   "flowAnalytics": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {已连接 # 个账号。点击可再添加一个。} other {已连接 # 个账号。点击可再添加一个。}}",
       "truncated": "显示前 {count} 个页面。",
       "tiktokTitle": "TikTok 发布账号",
+      "publishingAccountsTitle": "发布账号",
       "pageCount": "{count, plural, one {# 个主页} other {# 个主页}}",
       "verify": "验证",
       "verified": "账号已验证。",

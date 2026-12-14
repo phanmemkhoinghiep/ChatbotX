@@ -16,30 +16,56 @@
 | Type gate trong Docker build (`check-types` trước build) | ✅ xong | `55cfa5425` |
 | **Bước 1 — tách app Ads** (`messengerAds`, 5 call site, thẻ "Facebook Ads") | ✅ xong, đã deploy | `32a494537`, `20426816c` |
 | **P2 (3b.1–3b.2)** — 3 loại credential publishing + sửa scopes IG | ✅ xong (chưa dùng) | `874462187` |
-| **P2 (3b.3–3b.7)** — business layer + migration + UI | ⬜ **chưa làm — bắt đầu từ đây** | — |
+| **P2 (3b.3–3b.6)** — business layer + adapter Meta + UI | ✅ xong, **chưa deploy** | commit của phiên này |
+| **P2 3b.5** — bình luận tự động qua credential publishing | ⬜ **hoãn** (xem ghi chú dưới) | — |
 
-### Bắt đầu tiên cho phần còn lại
+### Phần đã làm trong phiên này
 
-1. **Sinh migration** (bắt buộc trước khi lưu tài khoản đăng bài Meta):
+- **Migration** `packages/database/drizzle/20261214090000_allow_social_account_providers/migration.sql`:
+  gỡ `SocialAccount_tiktok_check` (bảng `SocialAccount` nhận mọi provider của enum
+  `socialProvider`) và thay `PublishDestination_tiktok_check` bằng
+  `PublishDestination_provider_binding_check` (chỉ TikTok bắt buộc gắn binding tài khoản đăng bài;
+  Meta được gắn hoặc inbox hoặc tài khoản đăng bài). **Chưa apply** — người vận hành duyệt rồi
+  `pnpm db:migrate`. Migration viết tay (không kèm `snapshot.json`), giống các migration gần đây;
+  chuỗi snapshot của repo vốn đã lệch trước đó (thư mục `20261208`–`20261211` không có snapshot).
+- **Business layer**: `tiktokOnly` bị gỡ — `socialAccountPorts` giờ là một adapter cho mỗi mạng;
+  nhánh "social account" của `publish-destination/credentials.ts` dùng chung cho mọi provider
+  (`fence.kind: "socialAccount"`, `publisherKey` theo provider); `findCredentialSource` và
+  `publishDestinationStateRepository` nhận binding của tài khoản đăng bài Meta; trạng thái đích
+  đăng bài theo trạng thái tài khoản (`derivePublishState` dùng `socialAccount` thay vì
+  `publisherKey === "tiktok"`).
+- **Adapter Meta** (`packages/channel-registry/src/social-account.ts` + 3 file trong
+  `integrations/{messenger,instagram,threads}/src/apis/publishing-social-account.ts`): đăng nhập
+  riêng cho Facebook (Facebook Login → các Page là đích đăng bài, mỗi Page có token riêng),
+  Instagram (Unified Login → BISU token, mọi IG account được giao là đích) và Threads (token
+  Threads → profile của chính nó). Threads tự làm mới token; Facebook có token dài hạn; IG thì
+  không (Meta quản lý vòng đời BISU token).
+- **Callback**: nhánh `flow: "socialAccount"` được rút ra khỏi `case "tiktok"` thành một nhánh
+  chung trước `switch` — mọi mạng dùng app đăng bài riêng và callback path của riêng nó (Meta
+  dùng chung path với inbox: danh sách `redirect_uri` là **theo từng app**).
+- **UI**: trang Connect (Posts) liệt kê tài khoản đăng bài của Facebook/Instagram/Threads ngay
+  dưới các inbox của mạng đó, kèm nút "Thêm tài khoản đăng bài"; trang Platform credentials có
+  thêm 3 thẻ (Facebook/Instagram/Threads publishing app), ô "Mục đích ứng dụng" bị ẩn với app
+  đăng bài (mục đích của nó là đăng bài).
 
-   ```bash
-   cd packages/database && pnpm make:migration allow_social_account_providers
-   ```
+### Ghi chú — 3b.5 (bình luận tự động) hoãn
 
-   Nới `check("SocialAccount_tiktok_check")` ở `packages/database/src/schema/social-account.ts` để
-   cho phép `facebook | instagram | threads`. **Không tự apply** — người vận hành duyệt rồi
-   `pnpm db:migrate`.
+`create-fb-comment-form.tsx` **không** dùng credential `messenger`: `type: "messenger"` ở đó là
+*loại kênh* của automation, không phải loại credential. Trả lời bình luận vẫn đi qua token của
+inbox mà automation theo dõi, nên muốn tách app A2 cho bình luận thì phải cho automation trả lời
+bằng tài khoản đăng bài (thay đổi ở worker, không chỉ ở form) — việc riêng, chưa làm.
 
-   Lưu ý: `drizzle-kit` không có trong image build (`chatbotx-builder-deps` chỉ cài deps cần cho
-   build) → chạy lệnh trên ở môi trường có dev-dependency, không phải trong container build.
+### Bước tiếp theo (người vận hành)
 
-2. **Business layer**: `packages/business/src/social-account/operations.ts` (bỏ `tiktokOnly`),
-   `packages/business/src/publish-destination/credentials.ts` (tổng quát hoá nhánh social account),
-   `publishCredentialRepository.findCredentialSource` (trả binding social account của Meta).
-
-3. **UI**: `apps/builder/src/features/publish-destinations` (nút kết nối tài khoản đăng bài cho
-   FB/IG/Threads), `features/platform-credentials` (3 loại credential mới),
-   `features/fb-comments/components/create-fb-comment-form.tsx` (chuyển sang credential publishing).
+1. **Duyệt + apply migration**: `pnpm --filter @chatbotx.io/database db:migrate` (sau khi đọc
+   `20261214090000_allow_social_account_providers/migration.sql`).
+2. **Tạo app A2 trên Meta** (Facebook Page / Instagram / Threads — có thể dùng chung một app A2
+   cho cả ba, hoặc một app riêng mỗi nền tảng như mô hình đích): quyền theo §3b.1, `redirect_uri`
+   là callback path của mạng (Meta cho phép cùng một path ở nhiều app), webhook thì không cần.
+3. **Nhập app A2** vào Platform credentials (thẻ "Facebook (publishing)" / "Instagram (publishing)"
+   / "Threads (publishing)"), rồi vào Posts → Connect bấm "Thêm tài khoản đăng bài".
+4. **Kiểm thử** theo §3b.7 — trước hết xem token của tài khoản đăng bài thuộc app A2
+   (`debug_token` → `app_id`) và bài đăng đi bằng token đó, không đụng token của inbox.
 
 ### Quy tắc vận hành khi build Docker (quan trọng — VPS 16GB)
 

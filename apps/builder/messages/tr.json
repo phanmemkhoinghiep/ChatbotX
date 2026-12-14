@@ -3265,6 +3265,9 @@
       "publishing": "Publishing & comments",
       "ads": "Ads & conversions",
       "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
+    },
+    "publishingApp": {
+      "label": "Yayın uygulaması ({network})"
     }
   },
   "flows": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {# hesap bağlı. Başka bir hesap eklemek için tıklayın.} other {# hesap bağlı. Başka bir hesap eklemek için tıklayın.}}",
       "truncated": "İlk {count} sayfa gösteriliyor.",
       "tiktokTitle": "TikTok paylaşım hesapları",
+      "publishingAccountsTitle": "Yayın hesapları",
       "pageCount": "{count, plural, one {# sayfa} other {# sayfa}}",
       "verify": "Doğrula",
       "verified": "Hesap doğrulandı.",

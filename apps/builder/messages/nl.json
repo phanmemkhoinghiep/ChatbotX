@@ -2810,6 +2810,9 @@
       "publishing": "Publishing & comments",
       "ads": "Ads & conversions",
       "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
+    },
+    "publishingApp": {
+      "label": "Publicatie-app ({network})"
     }
   },
   "condition": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {# account verbonden. Klik om er nog een toe te voegen.} other {# accounts verbonden. Klik om er nog een toe te voegen.}}",
       "truncated": "De eerste {count} pagina's worden getoond.",
       "tiktokTitle": "TikTok-accounts voor publiceren",
+      "publishingAccountsTitle": "Publicatieaccounts",
       "pageCount": "{count, plural, one {# pagina} other {# pagina's}}",
       "verify": "Verifiëren",
       "verified": "Account geverifieerd.",

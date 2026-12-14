@@ -1737,6 +1737,9 @@
       "publishing": "Publishing & comments",
       "ads": "Ads & conversions",
       "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
+    },
+    "publishingApp": {
+      "label": "App di pubblicazione ({network})"
     }
   },
   "actions": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {# account collegato. Fai clic per aggiungerne un altro.} other {# account collegati. Fai clic per aggiungerne un altro.}}",
       "truncated": "Visualizzazione delle prime {count} pagine.",
       "tiktokTitle": "Account di pubblicazione TikTok",
+      "publishingAccountsTitle": "Account di pubblicazione",
       "pageCount": "{count, plural, one {# pagina} other {# pagine}}",
       "verify": "Verifica",
       "verified": "Account verificato.",

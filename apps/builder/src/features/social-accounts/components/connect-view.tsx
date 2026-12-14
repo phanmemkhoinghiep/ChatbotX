@@ -99,6 +99,9 @@ export const ConnectView = ({
         <ConnectNetworkSection
           canConnect={canConnect(group.provider)}
           canManage={canManage}
+          connectablePublishing={connectableProviders.includes(
+            group.provider,
+          )}
           group={group}
           key={group.provider}
           onRetryConnections={

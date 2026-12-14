@@ -152,6 +152,15 @@ export const instagramCredentialSchema = z.object({
 })
 export type InstagramCredential = z.infer<typeof instagramCredentialSchema>
 
+/**
+ * Credential cua ung dung danh bai cua Instagram (Unified Login): can them
+ * `config_id` va `loginUrl` cua configuration, giong credential inbox.
+ */
+export const instagramPublishingCredentialSchema = instagramCredentialSchema
+export type InstagramPublishingCredential = z.infer<
+  typeof instagramPublishingCredentialSchema
+>
+
 export const instagramCredentialPublicSchema = instagramCredentialSchema.pick({
   clientId: true,
   version: true,
@@ -161,6 +170,12 @@ export const instagramCredentialPublicSchema = instagramCredentialSchema.pick({
 })
 export type InstagramCredentialPublic = z.infer<
   typeof instagramCredentialPublicSchema
+>
+
+export const instagramPublishingCredentialPublicSchema =
+  instagramCredentialPublicSchema
+export type InstagramPublishingCredentialPublic = z.infer<
+  typeof instagramPublishingCredentialPublicSchema
 >
 
 export const instagramFacebookCredentialSchema = instagramCredentialSchema
@@ -182,6 +197,12 @@ export const threadsCredentialSchema = z.object({
 })
 export type ThreadsCredential = z.infer<typeof threadsCredentialSchema>
 
+/** Credential cua ung dung danh bai cua Threads (cung shape voi Threads). */
+export const threadsPublishingCredentialSchema = threadsCredentialSchema
+export type ThreadsPublishingCredential = z.infer<
+  typeof threadsPublishingCredentialSchema
+>
+
 export const threadsCredentialPublicSchema = threadsCredentialSchema.pick({
   clientId: true,
   version: true,
@@ -190,6 +211,12 @@ export const threadsCredentialPublicSchema = threadsCredentialSchema.pick({
 })
 export type ThreadsCredentialPublic = z.infer<
   typeof threadsCredentialPublicSchema
+>
+
+export const threadsPublishingCredentialPublicSchema =
+  threadsCredentialPublicSchema
+export type ThreadsPublishingCredentialPublic = z.infer<
+  typeof threadsPublishingCredentialPublicSchema
 >
 
 export const googleCredentialSchema = z.object({
@@ -379,8 +406,8 @@ export const credentialSchemas = {
   messenger: messengerCredentialSchema,
   messengerAds: messengerAdsCredentialSchema,
   messengerPublishing: messengerPublishingCredentialSchema,
-  instagramPublishing: messengerPublishingCredentialSchema,
-  threadsPublishing: messengerPublishingCredentialSchema,
+  instagramPublishing: instagramPublishingCredentialSchema,
+  threadsPublishing: threadsPublishingCredentialSchema,
   instagram: instagramCredentialSchema,
   instagramFacebook: instagramFacebookCredentialSchema,
   threads: threadsCredentialSchema,
@@ -401,8 +428,8 @@ export const credentialPublicSchemas = {
   messenger: messengerCredentialPublicSchema,
   messengerAds: messengerAdsCredentialPublicSchema,
   messengerPublishing: messengerPublishingCredentialPublicSchema,
-  instagramPublishing: messengerPublishingCredentialPublicSchema,
-  threadsPublishing: messengerPublishingCredentialPublicSchema,
+  instagramPublishing: instagramPublishingCredentialPublicSchema,
+  threadsPublishing: threadsPublishingCredentialPublicSchema,
   instagram: instagramCredentialPublicSchema,
   instagramFacebook: instagramFacebookCredentialPublicSchema,
   threads: threadsCredentialPublicSchema,
@@ -423,8 +450,8 @@ export type CredentialByType = {
   messenger: MessengerCredential
   messengerAds: MessengerAdsCredential
   messengerPublishing: MessengerPublishingCredential
-  instagramPublishing: MessengerPublishingCredential
-  threadsPublishing: MessengerPublishingCredential
+  instagramPublishing: InstagramPublishingCredential
+  threadsPublishing: ThreadsPublishingCredential
   instagram: InstagramCredential
   instagramFacebook: InstagramFacebookCredential
   threads: ThreadsCredential
@@ -445,8 +472,8 @@ export type CredentialPublicByType = {
   messenger: MessengerCredentialPublic
   messengerAds: MessengerAdsCredentialPublic
   messengerPublishing: MessengerPublishingCredentialPublic
-  instagramPublishing: MessengerPublishingCredentialPublic
-  threadsPublishing: MessengerPublishingCredentialPublic
+  instagramPublishing: InstagramPublishingCredentialPublic
+  threadsPublishing: ThreadsPublishingCredentialPublic
   instagram: InstagramCredentialPublic
   instagramFacebook: InstagramFacebookCredentialPublic
   threads: ThreadsCredentialPublic
@@ -529,6 +556,16 @@ export type InstagramUnifiedCredentialUpdate = z.infer<
   typeof instagramUnifiedCredentialUpdateSchema
 >
 
+/**
+ * Ung dung danh bai cua Instagram dung chung luong Unified Login voi inbox
+ * (chi khac `config_id`), nen cung schema.
+ */
+export const instagramPublishingCredentialUpdateSchema =
+  instagramUnifiedCredentialUpdateSchema
+export type InstagramPublishingCredentialUpdate = z.infer<
+  typeof instagramPublishingCredentialUpdateSchema
+>
+
 export const threadsCredentialUpdateSchema = z.object({
   clientId: z.string().trim().min(1),
   version: z.string().trim().min(1),
@@ -539,6 +576,13 @@ export const threadsCredentialUpdateSchema = z.object({
 })
 export type ThreadsCredentialUpdate = z.infer<
   typeof threadsCredentialUpdateSchema
+>
+
+/** Ung dung danh bai cua Threads dung chung shape voi credential inbox. */
+export const threadsPublishingCredentialUpdateSchema =
+  threadsCredentialUpdateSchema
+export type ThreadsPublishingCredentialUpdate = z.infer<
+  typeof threadsPublishingCredentialUpdateSchema
 >
 
 export const googleCredentialUpdateSchema = z.object({
