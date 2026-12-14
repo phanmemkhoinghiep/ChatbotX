@@ -37,16 +37,50 @@ Trong **Cài đặt nền tảng → Platform credentials → Messenger / Thread
 Lựa chọn được lưu vào credential (`purpose` + `scopes`) và dùng cho **mọi** lần connect của
 ứng dụng đó — không phải mỗi workspace một danh sách.
 
-## Ràng buộc đã biết
+## Mô hình sở hữu: một tài khoản admin duy nhất
 
-1. **Cùng một chủ sở hữu ⇒ cùng một ứng dụng.** Muốn ứng dụng khác nhau thì phải là chủ sở hữu
-   (user) khác nhau. Trên bản community (self-hosted), UI chỉ tạo được credential dùng chung
-   (`scope: "user"` quy về credential toàn cục) — xem `apps/builder/src/features/platform-credentials/scope.ts`.
-   Muốn credential riêng theo chủ sở hữu thì cần mở rộng scope đó, hoặc tạo credential bằng script.
-2. **Luồng Ads dùng credential `messenger`** (`apps/builder/src/app/integrations/[...integration]/callback.ts`,
-   `case "facebookAds"`) — nên ứng dụng Ads phải là ứng dụng `messenger` của workspace C.
-3. **Đăng bài dùng token của chính kênh** (`packages/utils/src/publish-destination.ts`) — nên ứng dụng
-   đăng bài và ứng dụng nhắn tin là một app nếu cùng một tài khoản. Muốn tách hẳn thì cần một
+Phòng khám dùng **một** tài khoản admin để thiết lập; các tài khoản còn lại là agent, chỉ
+làm việc theo ca và KPI. Nghĩa là **cả 3 ứng dụng thuộc cùng một chủ sở hữu**.
+
+Đây đúng là chỗ ChatbotX cần mở rộng: credential hiện gắn theo
+**(chủ sở hữu, loại kênh)** (`PlatformCredential.userId` + `type`), và việc chọn ứng dụng khi
+connect được resolve từ **chủ sở hữu của workspace**
+(`resolveCredentialOwnerIdForWorkspace` → `tenant.ownerId` → `workspace.ownerId`).
+⇒ Với một chủ sở hữu, mọi workspace dùng chung **một** ứng dụng cho mỗi loại kênh: chưa
+tách được 3 ứng dụng theo 3 workspace.
+
+### Hướng sửa: credential theo workspace
+
+Thêm `workspaceId` (nullable) vào `PlatformCredential` và đổi thứ tự tra cứu:
+
+```
+(workspace, type)  →  (owner, type)  →  credential toàn cục (platform)
+```
+
+- Một tài khoản admin vẫn thiết lập được cả 3 ứng dụng: chọn "áp dụng cho workspace X" khi
+  lưu credential.
+- Không cần đổi mô hình người dùng; chỉ đổi cách **chọn ứng dụng**.
+- Cần một migration (thêm cột nullable + index) — migration được sinh nhưng **không tự apply**
+  (`AGENTS.md`: không tự chạy `db:migrate`).
+
+Các chỗ phải sửa cùng lúc:
+
+| Nơi | Việc |
+|---|---|
+| `packages/database/src/schema/platform-credential.ts` | thêm `workspaceId` |
+| `packages/business/src/platform-credential/service.ts` | `resolveForOwner` → thêm biến thể tra theo workspace; giữ nguyên đường cũ |
+| `apps/builder/src/lib/platform-credential-owner.ts` | truyền `workspaceId` xuống khi tra cứu credential (đang chỉ truyền owner) |
+| `apps/builder/src/features/platform-credentials/scope.ts` + form | thêm scope "áp dụng cho workspace" (hiện `scope: "user"` ở community vẫn quy về credential toàn cục) |
+| `apps/worker/...` (resolve credential khi gửi tin) | tra theo workspace của inbox trước, rồi mới theo owner |
+
+### Hai ràng buộc còn lại (không do cách chọn ứng dụng)
+
+1. **Luồng Ads dùng credential `messenger`**
+   (`apps/builder/src/app/integrations/[...integration]/callback.ts`, `case "facebookAds"`) — nên ứng
+   dụng Ads phải là ứng dụng `messenger` của workspace C. Sau khi có credential theo workspace thì
+   điều này đúng như mong muốn.
+2. **Đăng bài dùng token của chính kênh** (`packages/utils/src/publish-destination.ts`) — ứng dụng
+   đăng bài và ứng dụng nhắn tin vẫn là một app nếu cùng một tài khoản. Muốn tách hẳn thì cần một
    đăng nhập riêng cho publishing (như TikTok đang có), chưa hỗ trợ cho Facebook/Instagram/Threads.
 
 ## Cách kiểm tra ứng dụng đã đủ quyền chưa
