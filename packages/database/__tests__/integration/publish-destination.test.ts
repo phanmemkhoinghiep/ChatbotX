@@ -127,14 +127,14 @@ describe.skipIf(!databaseUrl)(
         ).rejects.toThrow("PublishDestination_binding_check")
       })
 
-      test("only TikTok binds a social account destination, and TikTok must", async () => {
+      test("TikTok must bind a social account destination", async () => {
         const inboxId = await insertInbox(workspaceId, "messenger")
         await expect(
           client.query(
             `INSERT INTO "PublishDestination" ("id","workspaceId","provider","inboxId") VALUES ($1,$2,'tiktok',$3)`,
             [nextId(), workspaceId, inboxId],
           ),
-        ).rejects.toThrow("PublishDestination_tiktok_check")
+        ).rejects.toThrow("PublishDestination_provider_binding_check")
       })
 
       test("an inbox has one binding", async () => {
@@ -151,13 +151,22 @@ describe.skipIf(!databaseUrl)(
         ).rejects.toThrow("PublishDestination_inboxId_key")
       })
 
-      test("a social account only holds TikTok", async () => {
-        await expect(
-          client.query(
-            `INSERT INTO "SocialAccount" ("id","workspaceId","provider","externalAccountId","displayName") VALUES ($1,$2,'facebook','x','x')`,
-            [nextId(), workspaceId],
-          ),
-        ).rejects.toThrow("SocialAccount_tiktok_check")
+      test("a social account of any network is allowed", async () => {
+        const accountId = nextId()
+        await client.query(
+          `INSERT INTO "SocialAccount" ("id","workspaceId","provider","externalAccountId","displayName") VALUES ($1,$2,'facebook','x','x')`,
+          [accountId, workspaceId],
+        )
+        const destinationId = nextId()
+        await client.query(
+          `INSERT INTO "SocialAccountDestination" ("id","socialAccountId","workspaceId","kind","externalId","name") VALUES ($1,$2,$3,'page','p','p')`,
+          [destinationId, accountId, workspaceId],
+        )
+        // The Meta network binds its publishing login, not an inbox.
+        await client.query(
+          `INSERT INTO "PublishDestination" ("id","workspaceId","provider","socialAccountDestinationId") VALUES ($1,$2,'facebook',$3)`,
+          [nextId(), workspaceId, destinationId],
+        )
       })
     })
 

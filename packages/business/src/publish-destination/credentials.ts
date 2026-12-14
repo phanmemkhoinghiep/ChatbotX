@@ -60,7 +60,7 @@ export type PublishCredentialFence =
     }
   | {
       kind: "socialAccount"
-      /** The ciphertext the TikTok token was decrypted from. */
+      /** The ciphertext the publishing login's token was decrypted from. */
       ciphertext: EncryptedData
       socialAccountId: string
     }
@@ -161,7 +161,12 @@ const loadInboxCredentials = async (
   }
 }
 
-const loadTiktokCredentials = async (
+/**
+ * The credential of a destination bound to a publishing login: the login's own
+ * token (or the destination's, where the platform gave one), never the token of
+ * an inbox.
+ */
+const loadSocialAccountCredentials = async (
   source: Extract<PublishCredentialSource, { kind: "socialAccount" }>,
 ): Promise<PublishCredentialsResult> => {
   if (source.accountStatus !== "connected") {
@@ -205,7 +210,7 @@ const loadTiktokCredentials = async (
         kind: "socialAccount",
         socialAccountId: source.socialAccountId,
       },
-      publisherKey: "tiktok",
+      publisherKey: source.publisherKey,
     },
     ok: true,
   }
@@ -231,7 +236,7 @@ export const loadPublishCredentials = async (input: {
   }
   return source.kind === "inbox"
     ? await loadInboxCredentials(source)
-    : await loadTiktokCredentials(source)
+    : await loadSocialAccountCredentials(source)
 }
 
 /** Why a publish failed on the auth side: a rejected token or a missing permission. */
@@ -247,7 +252,8 @@ export type PublishAuthFailureCategory = Extract<
  *   reconnect prompt), only while it still holds the token the call used;
  * - `permissionDenied` records `permissionMissing` on the binding, with the
  *   same token condition.
- * TikTok keeps the social account status. Returns whether anything was written.
+ * A publishing login keeps the social account status. Returns whether anything
+ * was written.
  */
 export const recordPublishAuthFailure = async (input: {
   category: PublishAuthFailureCategory

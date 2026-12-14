@@ -99,9 +99,11 @@ export const publishDestinationModel = pgTable(
       "PublishDestination_binding_check",
       sql`num_nonnulls(${table.inboxId}, ${table.socialAccountDestinationId}) = 1`,
     ),
+    // TikTok has no inbox: it always publishes through a publishing login. The
+    // Meta networks may publish through either an inbox or a publishing login.
     check(
-      "PublishDestination_tiktok_check",
-      sql`(${table.provider} = 'tiktok') = (${table.socialAccountDestinationId} IS NOT NULL)`,
+      "PublishDestination_provider_binding_check",
+      sql`${table.provider} <> 'tiktok' OR ${table.socialAccountDestinationId} IS NOT NULL`,
     ),
   ],
 )

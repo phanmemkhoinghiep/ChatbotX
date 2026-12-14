@@ -2,7 +2,6 @@ import type { EncryptedData } from "@chatbotx.io/encryption"
 import { sql } from "drizzle-orm"
 import {
   boolean,
-  check,
   index,
   jsonb,
   pgEnum,
@@ -47,9 +46,9 @@ export const socialDestinationKind = pgEnum(
 )
 
 /**
- * One TikTok login a workspace publishes through (its own Login Kit app,
- * separate from the inbox integration): connecting one creates no inbox,
- * integration or messaging webhook. The tokens are encrypted with an AAD that binds the
+ * One publishing login a workspace publishes through (its own app, separate from
+ * the inbox integration): connecting one creates no inbox, integration or
+ * messaging webhook. The tokens are encrypted with an AAD that binds the
  * ciphertext to this row (`social-account:<workspaceId>:<id>`) and are never
  * part of any DTO, log or cache.
  */
@@ -102,9 +101,8 @@ export const socialAccountModel = pgTable(
     index("SocialAccount_tokenExpiresAt_idx")
       .on(table.tokenExpiresAt)
       .where(sql`${table.status} = 'connected'`),
-    // Facebook Page, Instagram and Threads publish with their inbox's token (see
-    // `PublishDestination`); only TikTok keeps a separate publishing login.
-    check("SocialAccount_tiktok_check", sql`${table.provider} = 'tiktok'`),
+    // The provider is limited by the `socialProvider` enum (facebook,
+    // instagram, threads, tiktok): every network has its own publishing login.
   ],
 )
 

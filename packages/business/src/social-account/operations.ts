@@ -5,11 +5,11 @@ import {
   type ConnectedSocialDestination,
   missingSocialScopes,
   type SocialProvider,
+  type SocialPublishingCredentialType,
 } from "@chatbotx.io/utils/social-account"
 import {
   ChatbotXException,
   conflictException,
-  notFoundException,
 } from "../errors"
 import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { logger } from "../logger"
@@ -47,7 +47,8 @@ type ProviderSettings = {
  * adapters and passes them in, so no dependency points back at it.
  */
 export type SocialAccountProviderPort = {
-  credentialType: "tiktokPublishing"
+  /** The platform app this network's publishing login uses. */
+  credentialType: SocialPublishingCredentialType
   /** Re-lists the destinations of a connected login; absent where the network has one profile. */
   listDestinations?: (
     credentials: SocialAccountCredentials,
@@ -65,8 +66,11 @@ export type SocialAccountProviderPort = {
   ) => Promise<{ grantedScopes: string[] | null }>
 }
 
-/** Social accounts are TikTok-only; the registry's map is passed in by the caller. */
-export type SocialAccountPorts = Record<"tiktok", SocialAccountProviderPort>
+/** One adapter per network; the registry's map is passed in by the caller. */
+export type SocialAccountPorts = Record<
+  SocialProvider,
+  SocialAccountProviderPort
+>
 
 type AccountRef = { id: string; workspaceId: string }
 
@@ -83,15 +87,6 @@ type CachedPublishingSettings =
 /** TikTok codes that say the creator cannot post now (not an outage or a throttle). */
 const isCreatorRestriction = (code: string): boolean =>
   code.startsWith("spam_risk") || code === "reached_active_user_cap"
-
-/** Social accounts are TikTok-only; any other stored provider is a data error. */
-const tiktokOnly = (provider: SocialProvider): "tiktok" => {
-  if (provider !== "tiktok") {
-    // The table is TikTok-only (CHECK); anything else is not a social account.
-    throw notFoundException("Social account not found")
-  }
-  return provider
-}
 
 /** A platform call failed for a reason that is not the account's token. */
 const providerUnavailable = (): ChatbotXException =>
@@ -191,7 +186,7 @@ const revokeBestEffort = async (
 ): Promise<void> => {
   try {
     const credentials = await socialAccountService.getCredentials(input)
-    const port = credentials ? ports[tiktokOnly(credentials.provider)] : null
+    const port = credentials ? ports[credentials.provider] : null
     if (!(credentials && port?.revoke)) {
       return
     }
@@ -267,7 +262,7 @@ export const socialAccountOperationService = {
    */
   async verify(input: AccountRef, ports: SocialAccountPorts) {
     const credentials = await loadCredentials(input)
-    const port = ports[tiktokOnly(credentials.provider)]
+    const port = ports[credentials.provider]
     const fence = { readAccessToken: credentials.accessTokenCiphertext }
     try {
       const { grantedScopes } = await port.verify(credentials)
@@ -300,7 +295,7 @@ export const socialAccountOperationService = {
    */
   async syncDestinations(input: AccountRef, ports: SocialAccountPorts) {
     const credentials = await loadCredentials(input)
-    const port = ports[tiktokOnly(credentials.provider)]
+    const port = ports[credentials.provider]
     if (!port.listDestinations) {
       return await socialAccountService.get(input)
     }

@@ -50,3 +50,18 @@ export function decodeBase64UrlText(encoded: string): string {
     atob(encoded.replaceAll("-", "+").replaceAll("_", "/")),
   )
 }
+
+/**
+ * UTF-8 base64url of `text`, without padding.
+ *
+ * The counterpart of the builder's `decodeOAuthState`, which reads the bytes
+ * back with Node's base64url decoder: the JSON has to survive the round trip
+ * byte for byte, so this does NOT percent-encode the way
+ * {@link encodeBase64UrlText} does.
+ */
+export function encodeBase64UrlUtf8(text: string): string {
+  return btoa(String.fromCharCode(...new TextEncoder().encode(text)))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "")
+}

@@ -57,7 +57,7 @@ export type PublishDestinationStateRow = {
   socialAccountDestinationId: string | null
   socialAccountId: string | null
   state: PublishDestinationState
-  tiktokDestinationActive: boolean | null
+  socialAccountDestinationActive: boolean | null
   tokenRefreshError: string | null
   username: string | null
   viaFacebook: boolean
@@ -104,11 +104,11 @@ const stateColumns = () => ({
   threadsTokenError: integrationThreadsModel.tokenRefreshError,
   threadsUserId: integrationThreadsModel.threadsUserId,
   threadsUsername: integrationThreadsModel.username,
-  tiktokAvatar: socialAccountDestinationModel.avatar,
-  tiktokExternalId: socialAccountDestinationModel.externalId,
-  tiktokName: socialAccountDestinationModel.name,
-  tiktokUsername: socialAccountDestinationModel.username,
-  tiktokDestinationActive: socialAccountDestinationModel.isActive,
+  socialAccountAvatar: socialAccountDestinationModel.avatar,
+  socialAccountExternalId: socialAccountDestinationModel.externalId,
+  socialAccountName: socialAccountDestinationModel.name,
+  socialAccountUsername: socialAccountDestinationModel.username,
+  socialAccountDestinationActive: socialAccountDestinationModel.isActive,
   workspaceId: publishDestinationModel.workspaceId,
 })
 
@@ -116,16 +116,22 @@ type RawStateRow = Awaited<ReturnType<typeof selectRaw>>[number]
 
 const toStateRow = (row: RawStateRow): PublishDestinationStateRow => {
   const viaFacebook = row.igType === "facebook"
+  // A destination bound to a publishing login publishes with that login; an
+  // inbox destination publishes with the inbox's token.
+  const isSocialAccount = Boolean(row.socialAccountDestinationId)
   const publisherKey: PublisherKey =
     row.provider === "tiktok"
       ? "tiktok"
-      : publisherKeyForInbox({ provider: row.provider, viaFacebook })
+      : isSocialAccount
+        ? row.provider
+        : publisherKeyForInbox({ provider: row.provider, viaFacebook })
   const externalId =
-    row.pageId ?? row.igId ?? row.threadsUserId ?? row.tiktokExternalId
+    row.pageId ?? row.igId ?? row.threadsUserId ?? row.socialAccountExternalId
   const profileUrl = buildPublishDestinationProfileUrl({
     externalId: row.pageId ?? null,
     provider: row.provider,
-    username: row.igUsername ?? row.threadsUsername ?? row.tiktokUsername,
+    username:
+      row.igUsername ?? row.threadsUsername ?? row.socialAccountUsername,
   })
   const tokenRefreshError =
     row.messengerTokenError ??
@@ -134,7 +140,7 @@ const toStateRow = (row: RawStateRow): PublishDestinationStateRow => {
     null
   return {
     accountStatus: row.accountStatus,
-    avatar: row.tiktokAvatar ?? row.inboxAvatar,
+    avatar: row.socialAccountAvatar ?? row.inboxAvatar,
     avatarFetchedAt: row.avatarFetchedAt,
     checkedAt: row.checkedAt,
     externalId,
@@ -148,7 +154,7 @@ const toStateRow = (row: RawStateRow): PublishDestinationStateRow => {
       row.threadsIntegrationId ??
       null,
     missingScopes: row.missingScopes,
-    name: row.inboxName ?? row.tiktokName,
+    name: row.inboxName ?? row.socialAccountName,
     pausedUntil: row.pausedUntil,
     pauseReason: row.pauseReason,
     profileUrl,
@@ -162,18 +168,17 @@ const toStateRow = (row: RawStateRow): PublishDestinationStateRow => {
       inboxStatus: row.inboxStatus,
       publishStatus: row.publishStatus,
       publisherKey,
-      socialAccount:
-        row.provider === "tiktok"
-          ? {
-              isActive: row.tiktokDestinationActive ?? false,
-              status: row.accountStatus ?? "disconnected",
-            }
-          : null,
+      socialAccount: isSocialAccount
+        ? {
+            isActive: row.socialAccountDestinationActive ?? false,
+            status: row.accountStatus ?? "disconnected",
+          }
+        : null,
       tokenRefreshError,
     }),
-    tiktokDestinationActive: row.tiktokDestinationActive,
+    socialAccountDestinationActive: row.socialAccountDestinationActive,
     tokenRefreshError,
-    username: row.tiktokUsername,
+    username: row.socialAccountUsername,
     viaFacebook,
     workspaceId: row.workspaceId,
   }

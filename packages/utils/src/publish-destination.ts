@@ -39,10 +39,8 @@ export const PUBLISH_REQUIRED_SCOPES: Record<PublisherKey, readonly string[]> =
       "pages_read_engagement",
       "pages_show_list",
     ],
-    instagram: [
-      "instagram_business_basic",
-      "instagram_business_content_publish",
-    ],
+    // Instagram Login (Unified) — `instagram_business_*` la ten cua luong cu.
+    instagram: ["instagram_basic", "instagram_content_publish"],
     instagramFacebook: [
       "instagram_basic",
       "instagram_content_publish",
@@ -166,11 +164,11 @@ export const scopesFromDebugToken = (
 const INBOX_CONNECTED = "connected"
 
 export type PublishStateInput = {
-  /** TikTok only: the publishing login and destination it is bound to. */
+  /** The publishing login and destination it is bound to; absent for an inbox destination. */
   socialAccount?: { isActive: boolean; status: string } | null
   /** `null` when the permissions were never captured. */
   grantedScopes: readonly string[] | null
-  /** `Inbox.status`; `null` for a destination with no inbox (TikTok). */
+  /** `Inbox.status`; `null` for a destination with no inbox (a publishing login). */
   inboxStatus: string | null
   publishStatus: PublishDestinationStatus
   publisherKey: PublisherKey
@@ -187,7 +185,11 @@ export const missingPublishScopes = (
     (scope) => !grantedScopes.includes(scope),
   )
 
-const deriveTiktokState = (
+/**
+ * The state of a destination bound to a publishing login (a `SocialAccount`):
+ * the login's own status decides, not the inbox behind it.
+ */
+const deriveSocialAccountState = (
   input: PublishStateInput,
 ): PublishDestinationState => {
   const account = input.socialAccount
@@ -199,7 +201,7 @@ const deriveTiktokState = (
   }
   if (
     input.grantedScopes &&
-    missingPublishScopes("tiktok", input.grantedScopes).length > 0
+    missingPublishScopes(input.publisherKey, input.grantedScopes).length > 0
   ) {
     return "permissionMissing"
   }
@@ -220,8 +222,8 @@ const deriveTiktokState = (
 export const derivePublishState = (
   input: PublishStateInput,
 ): PublishDestinationState => {
-  if (input.publisherKey === "tiktok") {
-    return deriveTiktokState(input)
+  if (input.socialAccount) {
+    return deriveSocialAccountState(input)
   }
   if (input.inboxStatus !== INBOX_CONNECTED) {
     return "inboxDisconnected"

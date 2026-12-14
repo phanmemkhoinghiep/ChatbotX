@@ -284,8 +284,12 @@ export const publishDestinationRepository = {
     )
   },
 
-  /** The TikTok destinations' bindings, created when a sync merges the destinations. */
-  async ensureForTiktokDestinations(
+  /**
+   * The publishing logins' destinations' bindings, created when a sync merges
+   * the destinations. The provider of the login is the provider of the binding:
+   * one publishing login of one network publishes with its own token.
+   */
+  async ensureForSocialAccountDestinations(
     input: {
       socialAccountDestinationIds: readonly string[]
       workspaceId: string
@@ -297,7 +301,10 @@ export const publishDestinationRepository = {
       return
     }
     const destinations = await tx
-      .select({ id: socialAccountDestinationModel.id })
+      .select({
+        id: socialAccountDestinationModel.id,
+        provider: socialAccountModel.provider,
+      })
       .from(socialAccountDestinationModel)
       .innerJoin(
         socialAccountModel,
@@ -307,7 +314,6 @@ export const publishDestinationRepository = {
             socialAccountDestinationModel.socialAccountId,
           ),
           eq(socialAccountModel.workspaceId, input.workspaceId),
-          eq(socialAccountModel.provider, "tiktok"),
         ),
       )
       .where(
@@ -324,7 +330,7 @@ export const publishDestinationRepository = {
       .values(
         destinations.map((destination) => ({
           id: createId(),
-          provider: "tiktok" as const,
+          provider: destination.provider,
           socialAccountDestinationId: destination.id,
           workspaceId: input.workspaceId,
         })),

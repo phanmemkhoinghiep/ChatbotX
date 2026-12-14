@@ -692,8 +692,9 @@ class SocialAccountService extends BaseService {
       },
       tx,
     )
-    // TikTok destinations publish through a binding row; create it with the destination.
-    await publishDestinationRepository.ensureForTiktokDestinations(
+    // The destinations of a publishing login publish through a binding row;
+    // create it with the destination.
+    await publishDestinationRepository.ensureForSocialAccountDestinations(
       { socialAccountDestinationIds: stored.map((row) => row.id), workspaceId },
       tx,
     )
