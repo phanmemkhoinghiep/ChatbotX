@@ -268,6 +268,12 @@ const toCredentialSource = (
       workspaceId: row.workspaceId,
     }
   }
+  // TikTok publishes only through a publishing login (DB check: a TikTok
+  // destination must carry a social-account binding), so it never reaches the
+  // inbox branch below.
+  if (row.provider === "tiktok") {
+    return null
+  }
   if (!(row.inboxId && row.inboxStatus)) {
     return null
   }

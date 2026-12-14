@@ -63,22 +63,19 @@ export const withPublishingToken = async (input: {
   if (!source) {
     return input.ctx
   }
-  let token: string | null
-  try {
-    token = await publishingTokenFor({
-      externalId: source.externalId,
-      provider: source.provider,
-      workspaceId: input.workspaceId,
-    })
-  } catch (error) {
-    // The publishing login is only an improvement: a failure to read it must
-    // never keep the reply from going out with the inbox's own token.
+  // The publishing login is only an improvement: a failure to read it must
+  // never keep the reply from going out with the inbox's own token.
+  const token = await publishingTokenFor({
+    externalId: source.externalId,
+    provider: source.provider,
+    workspaceId: input.workspaceId,
+  }).catch((error: unknown) => {
     logger.warn(
       { err: toLogSafeError(error), workspaceId: input.workspaceId },
       "publishing token could not be read; the inbox token is used",
     )
-    return input.ctx
-  }
+    return null
+  })
   if (!token) {
     return input.ctx
   }
