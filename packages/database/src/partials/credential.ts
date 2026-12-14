@@ -91,12 +91,6 @@ export type MessengerCredential = z.infer<typeof messengerCredentialSchema>
 export const messengerAdsCredentialSchema = messengerCredentialSchema
 export type MessengerAdsCredential = z.infer<typeof messengerAdsCredentialSchema>
 
-export const messengerAdsCredentialPublicSchema =
-  messengerCredentialPublicSchema
-export type MessengerAdsCredentialPublic = z.infer<
-  typeof messengerAdsCredentialPublicSchema
->
-
 export const messengerCredentialPublicSchema = messengerCredentialSchema.pick({
   clientId: true,
   version: true,
@@ -107,6 +101,13 @@ export const messengerCredentialPublicSchema = messengerCredentialSchema.pick({
 export type MessengerCredentialPublic = z.infer<
   typeof messengerCredentialPublicSchema
 >
+
+export const messengerAdsCredentialPublicSchema =
+  messengerCredentialPublicSchema
+export type MessengerAdsCredentialPublic = z.infer<
+  typeof messengerAdsCredentialPublicSchema
+>
+
 
 export const instagramCredentialSchema = z.object({
   clientId: z.string(),

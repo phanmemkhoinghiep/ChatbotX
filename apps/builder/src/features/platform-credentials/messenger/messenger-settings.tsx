@@ -254,7 +254,9 @@ export function EditMessengerSettingsForm({
             marketingMessagesConfigId:
               publicConfig?.marketingMessagesConfigId ?? "",
             purpose: publicConfig?.purpose ?? undefined,
-          } satisfies MessengerCredentialUpdate,
+          } satisfies MessengerCredentialUpdate & {
+            credentialType: "messenger" | "messengerAds"
+          },
         },
       },
     )
