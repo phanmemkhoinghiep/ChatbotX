@@ -29,7 +29,7 @@ export const socialAccountsPublicRouter = {
       path: "/v1/social-accounts",
       summary: "List social accounts",
       description:
-        "Lists the TikTok publishing logins (TikTok publishes through its own app; Facebook, Instagram and Threads publish with their inbox and are listed by `publishDestinations.list`) with their destinations, status, the permissions still missing and the content types accepted. Tokens are never returned. An account in `needsReauth` must be reconnected by a workspace super admin from the Posts page.",
+        "Lists the publishing logins (every network publishes through a login of its own: TikTok's Login Kit, Meta's publishing app) with their destinations, status, the permissions still missing and the content types accepted. Tokens are never returned. An account in `needsReauth` must be reconnected by a workspace super admin from the Posts page.",
       tags,
     })
     .output(listSocialAccountsResponse)

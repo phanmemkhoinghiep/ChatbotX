@@ -19,10 +19,11 @@ import { connectTabPath } from "./connect-route"
 export const SOCIAL_ACCOUNT_OAUTH_FLOW = "socialAccount"
 
 /**
- * Sends a workspace admin to the network's login dialog to connect a TikTok account
- * for publishing (the only network with a separate publishing login). The
- * dialog asks only for profile read and publishing permissions; the callback (`callback-social-account.ts`) stores the result and
- * creates no inbox, integration or messaging webhook.
+ * Sends a workspace admin to the network's login dialog to connect an account
+ * for publishing (every network has a publishing app of its own: TikTok's
+ * Login Kit, Meta's publishing app). The dialog asks only for profile read and
+ * publishing permissions; the callback (`callback-social-account.ts`) stores the
+ * result and creates no inbox, integration or messaging webhook.
  *
  * Session members only, and only a super admin: an API token cannot reach this.
  * The `state` carries a single-use nonce that is also set as an httpOnly cookie,
@@ -62,6 +63,9 @@ export async function startSocialAccountOAuth(input: {
   return redirect(
     adapter.generateAuthUrl({
       clientId: credential.config.clientId,
+      // The app's own configuration: the Instagram publishing app needs the id
+      // of its Unified Login configuration and Meta's login URL.
+      config: { ...credential.config },
       redirectUrl,
       stateParams: {
         flow: SOCIAL_ACCOUNT_OAUTH_FLOW,
@@ -70,6 +74,8 @@ export async function startSocialAccountOAuth(input: {
         socialProvider: provider,
         workspaceId: workspace.id,
       },
+      version:
+        "version" in credential.config ? credential.config.version : undefined,
     }),
   )
 }
