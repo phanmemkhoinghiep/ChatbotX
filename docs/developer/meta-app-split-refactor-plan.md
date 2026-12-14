@@ -129,6 +129,77 @@ kèm ô "Mục đích ứng dụng" và preset quyền tương ứng (`META_APP_
 thêm preset cho `tiktok`, `threads`, `zalo`, `whatsapp`. Tái sử dụng cho mọi loại credential có
 `purpose`.
 
+### Bước 3b — Publishing: **đăng nhập riêng** (P2, đã chốt)
+
+> **Đã chốt P2:** publishing dùng **đăng nhập riêng** (ứng dụng riêng, token riêng) — y hệt
+> cách TikTok đang làm với `tiktokPublishing`. Rõ ràng tách bạch, không cần migration, không
+> phụ thuộc việc credential gắn theo workspace (§8).
+
+Hiện trạng: `packages/utils/src/social-account.ts` đặt `connectSupported: false` cho
+facebook / instagram / threads ("publishes with the inbox integration token, never a separate
+login"), và chỉ TikTok có đăng nhập riêng. Đảo lại cho Meta:
+
+#### 3b.1 — Mở `connectSupported` cho Meta + sửa tập quyền publishing
+
+`packages/utils/src/social-account.ts` → `SOCIAL_PROVIDER_CAPABILITIES`:
+
+| Provider | `connectSupported` | `requiredScopes` (sau khi sửa) |
+|---|---|---|
+| `facebook` | `false` → **`true`** | `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `pages_manage_engagement` |
+| `instagram` | `false` → **`true`** | `instagram_basic`, `instagram_content_publish` (tên luồng **Unified Login**; hiện đang ghi `instagram_business_*` — tên của luồng cũ) |
+| `threads` | `false` → **`true`** | `threads_basic`, `threads_content_publish`, `threads_manage_replies`, `threads_delete` |
+
+#### 3b.2 — Loại credential mới cho ứng dụng publishing
+
+Thêm vào `packages/database/src/partials/credential.ts` (mẫu `messengerAds`):
+`messengerPublishing`, `instagramPublishing`, `threadsPublishing` — mỗi loại một ứng dụng riêng.
+
+#### 3b.3 — Tổng quát hoá đường đăng nhập social account
+
+`packages/business/src/social-account/service.ts` + `operations.ts` (hiện viết riêng cho TikTok:
+scope `user.info.basic` / `video.publish`, đổi token qua Login Kit) → dùng chung được cho Meta vì
+khung đã có sẵn: tạo `SocialAccount` row + `auth` riêng + `status`.
+
+Các nơi mở dialog đăng nhập social account (hiện chỉ có cho TikTok) cần thêm Facebook / Instagram /
+Threads, và **resolve credential theo loại mới** (`messengerPublishing` …).
+
+#### 3b.4 — Publish destination dùng được token của social account
+
+`packages/business/src/publish-destination/credentials.ts`:
+
+- `loadPublishCredentials` hiện rẽ 2 nhánh: `loadInboxCredentials` (token của inbox) và
+  `loadTiktokCredentials` (token của social account, **đang viết riêng cho TikTok**).
+- Cần tổng quát hoá nhánh social account: dùng `source.accessToken` + `fence.kind:
+  "socialAccount"` cho mọi provider, thay vì một hàm riêng cho TikTok.
+- `publishCredentialRepository.findCredentialSource` phải trả về cả binding của social account
+  (hiện chỉ TikTok có).
+- `packages/channel-registry/src/publish-*-ops.ts` (publisher Facebook / Instagram / Threads): lấy
+  `accessToken` từ credentials → không cần đổi, nhưng phải chắc publisher **không** tự lấy token
+  của inbox.
+
+#### 3b.5 — Bình luận tự động
+
+`apps/builder/src/features/fb-comments/components/create-fb-comment-form.tsx:22` đang dùng credential
+`messenger` → chuyển sang credential publishing (`messengerPublishing`) để bình luận cũng dùng app A2.
+
+#### 3b.6 — UI
+
+- Trang publish destinations (`apps/builder/src/features/publish-destinations`): thêm nút **"Kết nối
+  tài khoản đăng bài"** cho Facebook / Instagram / Threads (mẫu: nút của TikTok).
+- Sau khi đăng nhập, danh sách "đích đăng bài" của tài khoản đó (Pages / profile) được quản lý
+  như tài khoản TikTok.
+- Form credential: thêm các loại mới vào trang Platform credentials, với ô "Mục đích ứng dụng"
+  đã có.
+
+#### 3b.7 — Kiểm thử
+
+| Bước | Mong đợi |
+|---|---|
+| Đăng nhập publishing bằng app A2 | token thuộc app A2 (kiểm `debug_token` → `app_id` của token) |
+| Đăng bài từ workspace | dùng token của tài khoản publishing, **không** đụng token của inbox |
+| Bài đăng lên Page/profile | thành công; quyền `pages_manage_posts` / `instagram_content_publish` có trong token |
+| Nhắn tin vẫn chạy | inbox dùng app A1, không bị ảnh hưởng |
+
 ### Bước 4 — Vận hành trên Meta (không có code)
 
 Tạo ứng dụng trên Meta for Developers cho từng (nền tảng × công việc):
