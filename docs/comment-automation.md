@@ -54,6 +54,39 @@ Key files:
 | Public API (CLI/MCP) | `api/public.ts` in each of `fb-comments`, `ig-comments`, `threads-comments`, `tiktok-comments` (scope `automation`); range stats (`analytics.commentAutomation{ReplyStats,UserComments,BotReplies,Errors}`) in [`apps/builder/src/features/analytics/api/public.ts`](../apps/builder/src/features/analytics/api/public.ts) and the per-counter contacts drill-down in [`public-comment-automation.ts`](../apps/builder/src/features/analytics/api/public-comment-automation.ts) next to it (scope `analytics`); missed-comment runs in [`apps/builder/src/features/shared/comment-automation/api/public.ts`](../apps/builder/src/features/shared/comment-automation/api/public.ts) |
 | Job types | [`packages/worker-config/src/queues/integration/index.ts`](../packages/worker-config/src/queues/integration/index.ts) |
 
+## Which token a comment action goes out with
+
+A public reply under a post, a like and a hide are **publishing** actions: they
+act on a post, not on a conversation. When the workspace connected a
+**publishing app** for that page or profile (Posts → Connect → "Add publishing
+account"), they go out with **that app's token**, so the messaging app never
+needs the comment permissions (`pages_manage_engagement`,
+`instagram_manage_comments`, `threads_manage_replies`) — each permission is one
+App Review of its own, and the app that only reads the comments does not carry
+the ones that write under them.
+
+| Where | File |
+|---|---|
+| The publishing login that covers an inbox | [`packages/business/src/social-account/publishing-source.ts`](../packages/business/src/social-account/publishing-source.ts) (`publishingSourceOfInbox`) |
+| The token of that login | [`packages/business/src/social-account/publishing-token.ts`](../packages/business/src/social-account/publishing-token.ts) (`publishingTokenFor`) |
+| The context a comment action goes out with | [`apps/worker/src/lib/publishing-token.ts`](../apps/worker/src/lib/publishing-token.ts) (`withPublishingToken`) |
+| Where it is applied | [`apps/worker/src/chat/handlers/send-message.ts`](../apps/worker/src/chat/handlers/send-message.ts) (public reply, like, hide) |
+
+Rules:
+
+- **The inbox's own token stays the fallback.** A workspace without a publishing
+  login keeps answering with it, exactly as before; a publishing login that
+  does not cover THIS page or profile is never used (its token would answer
+  for a different account).
+- **A private reply is a DM** and stays with the inbox's token: messaging is
+  what the messaging app is for.
+- **TikTok is left out**: its publishing app answers with the Content Posting
+  API, which cannot reply to comments.
+- The publishing token is never written back into the inbox's integration row:
+  the publishing login owns its token, and its own refresh scan renews it.
+  The expiry of the inbox's token is dropped on the swapped auth, so the SDK
+  never refreshes a token of another app with the inbox's app credentials.
+
 ## Facebook ID formats (critical)
 
 Facebook `feed` webhooks send composite ids. Getting these wrong is the #1 source of

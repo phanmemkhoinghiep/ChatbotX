@@ -77,6 +77,7 @@ import {
   settleCommentModeration,
 } from "../../lib/comment-moderation"
 import { logger } from "../../lib/logger"
+import { withPublishingToken } from "../../lib/publishing-token"
 import {
   allIntegrations,
   resolveIntegrationContextFromContactInbox,
@@ -394,11 +395,24 @@ export async function sendMessageToChannel(
       })
     }
 
-    const { integration, ctx } =
+    const { integration, ctx: inboxCtx, integrationRow } =
       await resolveIntegrationContextFromContactInbox({
         workspaceId: conversation.workspaceId,
         contactInbox,
       })
+
+    // A public comment reply posts under a post: it goes out with the
+    // publishing app's token when the workspace connected one for that page,
+    // so the messaging app never needs the comment permissions. A private
+    // reply is a DM and stays with the inbox's own token.
+    const ctx = isPublicComment
+      ? await withPublishingToken({
+          ctx: inboxCtx,
+          integrationRow,
+          integrationType: integration.name,
+          workspaceId: conversation.workspaceId,
+        })
+      : inboxCtx
 
     const isComment = message.type === "comment"
 
@@ -859,11 +873,20 @@ export async function deleteMessageFromChannel(
     conversation.workspaceId,
     moderation,
     (async () => {
-      const { integration, ctx } =
+      const { integration, ctx: inboxCtx, integrationRow } =
         await resolveIntegrationContextFromContactInbox({
           workspaceId: conversation.workspaceId,
           contactInbox,
         })
+      // Deleting a comment under a post is a publishing action: it goes out
+      // with the publishing app's token when the workspace connected one for
+      // that page.
+      const ctx = await withPublishingToken({
+        ctx: inboxCtx,
+        integrationRow,
+        integrationType: integration.name,
+        workspaceId: conversation.workspaceId,
+      })
       await integration.runChannelHandler("comment", "deleteComment", {
         ctx,
         data: { commentId },
@@ -933,9 +956,19 @@ export async function editMessageFromChannel(
     return
   }
 
-  const { integration, ctx } = await resolveIntegrationContextFromContactInbox({
+  const { integration, ctx: inboxCtx, integrationRow } =
+    await resolveIntegrationContextFromContactInbox({
+      workspaceId: conversation.workspaceId,
+      contactInbox,
+    })
+
+  // Editing a comment under a post is a publishing action: it goes out with
+  // the publishing app's token when the workspace connected one for that page.
+  const ctx = await withPublishingToken({
+    ctx: inboxCtx,
+    integrationRow,
+    integrationType: integration.name,
     workspaceId: conversation.workspaceId,
-    contactInbox,
   })
 
   await integration.runChannelHandler("comment", "editComment", {
@@ -1042,11 +1075,21 @@ export async function changeMessageStateOnChannel(
         createdAt: found.createdAt,
       })
 
-      const { integration, ctx } =
+      const { integration, ctx: inboxCtx, integrationRow } =
         await resolveIntegrationContextFromContactInbox({
           workspaceId: conversation.workspaceId,
           contactInbox,
         })
+
+      // A like and a hide act on a comment under a post: publishing actions,
+      // so they go out with the publishing app's token when the workspace
+      // connected one for that page.
+      const ctx = await withPublishingToken({
+        ctx: inboxCtx,
+        integrationRow,
+        integrationType: integration.name,
+        workspaceId: conversation.workspaceId,
+      })
 
       const calls: Promise<void>[] = []
       if (liked !== undefined && likeIsCurrent) {

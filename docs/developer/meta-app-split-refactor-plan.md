@@ -17,7 +17,7 @@
 | **Bước 1 — tách app Ads** (`messengerAds`, 5 call site, thẻ "Facebook Ads") | ✅ xong, đã deploy | `32a494537`, `20426816c` |
 | **P2 (3b.1–3b.2)** — 3 loại credential publishing + sửa scopes IG | ✅ xong (chưa dùng) | `874462187` |
 | **P2 (3b.3–3b.6)** — business layer + adapter Meta + UI | ✅ xong, **chưa deploy** | commit của phiên này |
-| **P2 3b.5** — bình luận tự động qua credential publishing | ⬜ **hoãn** (xem ghi chú dưới) | — |
+| **P2 3b.5** — bình luận tự động qua app đăng bài | ✅ xong, **chưa deploy** | commit của phiên này |
 
 ### Phần đã làm trong phiên này
 
@@ -48,12 +48,30 @@
   thêm 3 thẻ (Facebook/Instagram/Threads publishing app), ô "Mục đích ứng dụng" bị ẩn với app
   đăng bài (mục đích của nó là đăng bài).
 
-### Ghi chú — 3b.5 (bình luận tự động) hoãn
+### 3b.5 — bình luận tự động đi qua app đăng bài
 
-`create-fb-comment-form.tsx` **không** dùng credential `messenger`: `type: "messenger"` ở đó là
-*loại kênh* của automation, không phải loại credential. Trả lời bình luận vẫn đi qua token của
-inbox mà automation theo dõi, nên muốn tách app A2 cho bình luận thì phải cho automation trả lời
-bằng tài khoản đăng bài (thay đổi ở worker, không chỉ ở form) — việc riêng, chưa làm.
+Bình luận tự động **bản chất là đăng bài tự động** (trả lời dưới bài viết, thả cảm xúc, ẩn bình
+luận) → nó thuộc công việc "đăng bài", không thuộc "nhắn tin". Nên:
+
+- `packages/business/src/social-account/publishing-source.ts` (`publishingSourceOfInbox`): inbox nào
+  (Messenger / Instagram / Instagram qua Facebook / Threads) ứng với tài khoản đăng bài nào (theo
+  `pageId` / `igId` / `threadsUserId`). TikTok không có: app đăng bài của TikTok dùng Content
+  Posting API, không trả lời bình luận được.
+- `packages/business/src/social-account/publishing-token.ts` (`publishingTokenFor`): token của tài
+  khoản đăng bài phủ đúng trang/profile đó (Page token riêng cho Facebook; token của login cho
+  IG/Threads). Không phủ đúng thì không dùng — token đó sẽ trả lời nhầm tài khoản.
+- `apps/worker/src/lib/publishing-token.ts` (`withPublishingToken`): đổi token trong context của
+  lệnh bình luận, kèm auth store **không ghi lại** (token thuộc tài khoản đăng bài, refresh scan
+  của nó lo; hạn của token inbox bị bỏ để SDK không refresh nhầm token của app khác bằng
+  credential của inbox).
+- Áp dụng ở `apps/worker/src/chat/handlers/send-message.ts`: **trả lời công khai** (public reply),
+  **thả cảm xúc** và **ẩn bình luận**. Trả lời riêng (private reply) là tin nhắn → vẫn dùng token
+  của inbox.
+- Fallback: workspace chưa kết nối app đăng bài nào → vẫn dùng token của inbox, y như trước.
+
+Nhờ vậy app nhắn tin (A1) không còn phải xin `pages_manage_engagement`,
+`instagram_manage_comments`, `threads_manage_replies` — mỗi quyền là một lần App Review riêng.
+Xem `docs/comment-automation.md` ("Which token a comment action goes out with").
 
 ### Bước tiếp theo (người vận hành)
 
