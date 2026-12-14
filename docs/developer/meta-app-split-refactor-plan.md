@@ -7,7 +7,7 @@
 > (Instagram nhắn tin *và* đăng bài; Facebook đăng bài *và* quảng cáo; TikTok nhắn tin, đăng bài,
 > quảng cáo) — và mỗi công việc cần một ứng dụng riêng để tập quyền tối thiểu.
 
-## 0. Trạng thái triển khai (cập nhật 2026-12-14)
+## 0. Trạng thái triển khai (cập nhật 2026-12-15)
 
 | Phần | Trạng thái | Commit |
 |---|---|---|
@@ -15,9 +15,23 @@
 | Gỡ `pages_read_user_content` khỏi quyền xin | ✅ xong | `77b0bcf14`, `2d5ef9de4` |
 | Type gate trong Docker build (`check-types` trước build) | ✅ xong | `55cfa5425` |
 | **Bước 1 — tách app Ads** (`messengerAds`, 5 call site, thẻ "Facebook Ads") | ✅ xong, đã deploy | `32a494537`, `20426816c` |
-| **P2 (3b.1–3b.2)** — 3 loại credential publishing + sửa scopes IG | ✅ xong (chưa dùng) | `874462187` |
-| **P2 (3b.3–3b.6)** — business layer + adapter Meta + UI | ✅ xong, **chưa deploy** | commit của phiên này |
-| **P2 3b.5** — bình luận tự động qua app đăng bài | ✅ xong, **chưa deploy** | commit của phiên này |
+| **P2 (3b.1–3b.2)** — 3 loại credential publishing + sửa scopes IG | ✅ xong, đã deploy | `874462187` |
+| **P2 (3b.3–3b.6)** — business layer + adapter Meta + UI | ✅ xong, **đã deploy** | `c1d9a2d2f`…`150fcd2c5` |
+| **P2 3b.5** — bình luận tự động qua app đăng bài | ✅ xong, **đã deploy** | `9dd181e1c` |
+| Migration `20261214090000_allow_social_account_providers` | ✅ **đã apply** | `64e48b3cf` (sửa lỗi type) |
+
+### Lần deploy 2026-12-15
+
+- Migration **đã apply** trên DB production (ledger `drizzle.__drizzle_migrations`, dòng
+  `20261214090000_allow_social_account_providers`; `SocialAccount_tiktok_check` và
+  `PublishDestination_tiktok_check` đã gỡ, `PublishDestination_provider_binding_check` đã có).
+- Image mới: builder `210177f26893`, worker `6b96157648a7`; `up -d builder worker` xong, cả hai
+  healthy, `/api/health` trả 200.
+- Build đầu tiên **fail** ở type gate (`TS7053` tại `publish-destination/credentials.ts`): nhánh
+  `provider === "tiktok"` đã bị gỡ ở commit `c1d9a2d2f` mà chưa thay bằng điều kiện tương đương.
+  Sửa ở `64e48b3cf` (TikTok không có binding tài khoản đăng bài → trả `null` ở nhánh inbox).
+- Việc còn lại **không phải code**: tạo app A2 trên Meta và kết nối tài khoản đăng bài
+  (xem "Bước tiếp theo" bên dưới).
 
 ### Phần đã làm trong phiên này
 
@@ -81,6 +95,7 @@ Xem `docs/comment-automation.md` ("Which token a comment action goes out with").
 
 1. **Duyệt + apply migration**: `pnpm --filter @chatbotx.io/database db:migrate` (sau khi đọc
    `20261214090000_allow_social_account_providers/migration.sql`).
+   ✅ **Đã apply 2026-12-15** — không cần chạy lại.
 2. **Tạo app A2 trên Meta** (Facebook Page / Instagram / Threads — có thể dùng chung một app A2
    cho cả ba, hoặc một app riêng mỗi nền tảng như mô hình đích): quyền theo §3b.1, `redirect_uri`
    là callback path của mạng (Meta cho phép cùng một path ở nhiều app), webhook thì không cần.
