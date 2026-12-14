@@ -3307,6 +3307,9 @@
       "publishing": "Publishing & comments",
       "ads": "Ads & conversions",
       "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
+    },
+    "publishingApp": {
+      "label": "{network} (publishing)"
     }
   },
   "metaConversions": {
@@ -13399,6 +13402,7 @@
       "connectedAlready": "{count, plural, one {# account connected. Click to add another.} other {# accounts connected. Click to add another.}}",
       "truncated": "Showing the first {count} pages.",
       "tiktokTitle": "TikTok publishing accounts",
+      "publishingAccountsTitle": "Publishing accounts",
       "pageCount": "{count, plural, one {# page} other {# pages}}",
       "verify": "Verify",
       "verified": "Account verified.",

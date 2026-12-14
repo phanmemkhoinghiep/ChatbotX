@@ -10,7 +10,9 @@ export const deleteMessengerSettingsAction = authActionClient
   .bindArgsSchemas([credentialScopeSchema])
   .inputSchema(
     z.object({
-      credentialType: z.enum(["messenger", "messengerAds"]).default("messenger"),
+      credentialType: z
+        .enum(["messenger", "messengerAds", "messengerPublishing"])
+        .default("messenger"),
     }),
   )
   .action(async ({ ctx, bindArgsParsedInputs: [scope], parsedInput }) => {

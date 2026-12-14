@@ -3052,6 +3052,9 @@
       "publishing": "Publishing & comments",
       "ads": "Ads & conversions",
       "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
+    },
+    "publishingApp": {
+      "label": "Julkaisusovellus ({network})"
     }
   },
   "flows": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {# tili yhdistetty. Lisää toinen napsauttamalla.} other {# tiliä yhdistetty. Lisää toinen napsauttamalla.}}",
       "truncated": "Näytetään ensimmäiset {count} sivua.",
       "tiktokTitle": "TikTok-julkaisutilit",
+      "publishingAccountsTitle": "Julkaisutilit",
       "pageCount": "{count, plural, one {# sivu} other {# sivua}}",
       "verify": "Vahvista",
       "verified": "Tili vahvistettu.",

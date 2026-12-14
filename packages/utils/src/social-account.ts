@@ -89,26 +89,29 @@ export const SOCIAL_PROVIDER_CAPABILITIES: Record<
   SocialProviderCapability
 > = {
   facebook: {
-    // Publishes with the inbox integration token, never a separate login.
-    connectSupported: false,
+    // A publishing login of its own: the app A2 asks only for the Page
+    // publishing permissions, so the messaging app keeps its own App Review.
+    connectSupported: true,
     destinationKind: "page",
     requiredScopes: [
       "pages_show_list",
       "pages_manage_posts",
       "pages_read_engagement",
+      "pages_manage_engagement",
     ],
   },
   instagram: {
-    // Publishes with the inbox integration token, never a separate login.
-    connectSupported: false,
+    // A publishing login of its own (Instagram Login / Unified).
+    connectSupported: true,
     destinationKind: "profile",
     // Luong Instagram Login (Unified): ten quyen hien hanh la `instagram_basic`
     // va `instagram_content_publish` — `instagram_business_*` la ten cua luong cu.
     requiredScopes: ["instagram_basic", "instagram_content_publish"],
   },
   threads: {
-    // Publishes with the inbox integration token, never a separate login.
-    connectSupported: false,
+    // A publishing login of its own: `threads_content_publish` is what the
+    // messaging app must not be dragged into.
+    connectSupported: true,
     destinationKind: "profile",
     requiredScopes: [
       "threads_basic",
@@ -163,12 +166,37 @@ export type ConnectedSocialAccount = {
   externalAccountId: string
   /** Permissions the platform reports as granted (or the requested ones when it reports none). */
   grantedScopes: string[]
-  /** Only TikTok connects a social account; Meta networks publish with inbox tokens. */
-  provider: Extract<SocialProvider, "tiktok">
+  /** The network the login belongs to. */
+  provider: SocialProvider
   refreshToken: string | null
   /** `null` when the account token never expires. */
   tokenExpiresAt: Date | null
   username: string | null
+}
+
+/**
+ * The platform app (`PlatformCredential` type) each network's publishing login
+ * uses. One app per network: the publishing app of Facebook is not the app the
+ * Pages are messaged through.
+ */
+export const SOCIAL_PUBLISHING_CREDENTIAL_TYPES = [
+  "messengerPublishing",
+  "instagramPublishing",
+  "threadsPublishing",
+  "tiktokPublishing",
+] as const
+export type SocialPublishingCredentialType =
+  (typeof SOCIAL_PUBLISHING_CREDENTIAL_TYPES)[number]
+
+/** The publishing app of each network. */
+export const SOCIAL_PROVIDER_PUBLISHING_CREDENTIAL: Record<
+  SocialProvider,
+  SocialPublishingCredentialType
+> = {
+  facebook: "messengerPublishing",
+  instagram: "instagramPublishing",
+  threads: "threadsPublishing",
+  tiktok: "tiktokPublishing",
 }
 
 /**

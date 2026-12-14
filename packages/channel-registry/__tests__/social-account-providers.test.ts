@@ -4,8 +4,13 @@ import { socialAccountProviders } from "../src/social-account"
 const CALLBACK_PATH = /^\/integrations\/[a-z-]+\/callback$/
 
 describe("socialAccountProviders", () => {
-  test("only TikTok connects a social account; Meta networks publish with inbox tokens", () => {
-    expect(Object.keys(socialAccountProviders)).toEqual(["tiktok"])
+  test("every network connects a social account through its own publishing app", () => {
+    expect(Object.keys(socialAccountProviders)).toEqual([
+      "facebook",
+      "instagram",
+      "threads",
+      "tiktok",
+    ])
   })
 
   test("the adapter names its own network, platform app and callback path", () => {
@@ -13,6 +18,23 @@ describe("socialAccountProviders", () => {
     expect(adapter.provider).toBe("tiktok")
     expect(adapter.callbackPath).toMatch(CALLBACK_PATH)
     expect(adapter.credentialType).toBe("tiktokPublishing")
+  })
+
+  test("the Meta networks have a publishing app of their own", () => {
+    expect(socialAccountProviders.facebook.credentialType).toBe(
+      "messengerPublishing",
+    )
+    expect(socialAccountProviders.instagram.credentialType).toBe(
+      "instagramPublishing",
+    )
+    expect(socialAccountProviders.threads.credentialType).toBe(
+      "threadsPublishing",
+    )
+    for (const provider of ["facebook", "instagram", "threads"] as const) {
+      const adapter = socialAccountProviders[provider]
+      expect(adapter.provider).toBe(provider)
+      expect(adapter.callbackPath).toMatch(CALLBACK_PATH)
+    }
   })
 
   test("TikTok refreshes its token with the app's credentials", () => {
@@ -23,6 +45,11 @@ describe("socialAccountProviders", () => {
   test("a timeout does not need a new login", () => {
     expect(
       socialAccountProviders.tiktok.requiresReconnect(
+        new Error("socket hang up"),
+      ),
+    ).toBe(false)
+    expect(
+      socialAccountProviders.facebook.requiresReconnect(
         new Error("socket hang up"),
       ),
     ).toBe(false)

@@ -34,11 +34,9 @@ export const ConnectButton = ({
 }) => {
   const t = useTranslations()
   const supported =
-    provider === "tiktok" &&
-    SOCIAL_PROVIDER_CAPABILITIES[provider].connectSupported &&
-    connectable
+    SOCIAL_PROVIDER_CAPABILITIES[provider].connectSupported && connectable
   const { execute, isPending } = useAction(
-    connectSocialAccountAction.bind(null, workspaceId, "tiktok"),
+    connectSocialAccountAction.bind(null, workspaceId, provider),
     {
       onError: ({ error }) =>
         toast.error(error.serverError ?? t("messages.errorLoadingData")),

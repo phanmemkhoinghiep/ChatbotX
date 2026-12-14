@@ -3052,6 +3052,9 @@
       "publishing": "投稿とコメント",
       "ads": "広告とコンバージョン",
       "hint": "目的ごとにアプリを分けると、権限ごとに審査は1回だけになります（メッセージ・投稿・広告）。このアプリの目的を選択してください。"
+    },
+    "publishingApp": {
+      "label": "投稿用アプリ（{network}）"
     }
   },
   "flows": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {#件のアカウントが接続済みです。クリックして別のアカウントを追加できます。} other {#件のアカウントが接続済みです。クリックして別のアカウントを追加できます。}}",
       "truncated": "最初の{count}ページを表示しています。",
       "tiktokTitle": "TikTok投稿用アカウント",
+      "publishingAccountsTitle": "投稿用アカウント",
       "pageCount": "{count, plural, one {#ページ} other {#ページ}}",
       "verify": "確認",
       "verified": "アカウントを確認しました。",

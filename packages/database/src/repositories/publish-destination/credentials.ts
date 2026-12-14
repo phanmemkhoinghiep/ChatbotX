@@ -25,8 +25,9 @@ export const PUBLISH_TOKEN_REJECTED_ERROR = "publishTokenRejected"
 /**
  * What the publish pipeline needs to pick the credential of a destination. For
  * an inbox destination `auth` is the integration's raw `auth` column (parse it
- * with the channel's schema, never log it or put it in a DTO); for TikTok the
- * tokens live on the account and are read through the social account service.
+ * with the channel's schema, never log it or put it in a DTO); for a publishing
+ * login the tokens live on the social account and are read through the social
+ * account service.
  */
 export type PublishCredentialSource =
   | {
@@ -50,9 +51,9 @@ export type PublishCredentialSource =
       accountStatus: string
       destinationActive: boolean
       externalId: string
-      provider: "tiktok"
+      provider: SocialProvider
       publishDestinationId: string
-      publisherKey: "tiktok"
+      publisherKey: PublisherKey
       socialAccountDestinationId: string
       socialAccountId: string
       workspaceId: string
@@ -105,11 +106,11 @@ export const publishCredentialRepository = {
         publishStatus: publishDestinationModel.publishStatus,
         sadId: publishDestinationModel.socialAccountDestinationId,
         socialAccountId: socialAccountDestinationModel.socialAccountId,
+        socialAccountExternalId: socialAccountDestinationModel.externalId,
         threadsAuth: integrationThreadsModel.auth,
         threadsErr: integrationThreadsModel.tokenRefreshError,
         threadsId: integrationThreadsModel.id,
         threadsUserId: integrationThreadsModel.threadsUserId,
-        tiktokExternalId: socialAccountDestinationModel.externalId,
         workspaceId: publishDestinationModel.workspaceId,
       })
       .from(publishDestinationModel)
@@ -232,30 +233,36 @@ type CredentialRow = {
   provider: SocialProvider
   publishStatus: "ok" | "permissionMissing"
   sadId: string | null
+  socialAccountExternalId: string | null
   socialAccountId: string | null
   threadsAuth: unknown
   threadsErr: string | null
   threadsId: string | null
   threadsUserId: string | null
-  tiktokExternalId: string | null
   workspaceId: string
 }
+
+/**
+ * The publisher of a destination bound to a publishing login. Every network
+ * publishes with its own publisher: Instagram's publishing login is the
+ * Instagram Login flavour (graph.instagram.com), never the Facebook one.
+ */
+const publisherKeyForSocialAccount = (
+  provider: SocialProvider,
+): PublisherKey => provider
 
 const toCredentialSource = (
   row: CredentialRow,
 ): PublishCredentialSource | null => {
-  if (row.provider === "tiktok") {
-    if (!(row.sadId && row.socialAccountId && row.tiktokExternalId)) {
-      return null
-    }
+  if (row.sadId && row.socialAccountId && row.socialAccountExternalId) {
     return {
       accountStatus: row.accountStatus ?? "disconnected",
       destinationActive: row.destinationActive ?? false,
-      externalId: row.tiktokExternalId,
+      externalId: row.socialAccountExternalId,
       kind: "socialAccount",
-      provider: "tiktok",
+      provider: row.provider,
       publishDestinationId: row.id,
-      publisherKey: "tiktok",
+      publisherKey: publisherKeyForSocialAccount(row.provider),
       socialAccountDestinationId: row.sadId,
       socialAccountId: row.socialAccountId,
       workspaceId: row.workspaceId,

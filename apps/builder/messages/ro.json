@@ -4494,6 +4494,9 @@
       "publishing": "Publishing & comments",
       "ads": "Ads & conversions",
       "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
+    },
+    "publishingApp": {
+      "label": "Aplicație de publicare ({network})"
     }
   },
   "channels": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {# cont conectat. Faceți clic pentru a adăuga altul.} other {# conturi conectate. Faceți clic pentru a adăuga altul.}}",
       "truncated": "Se afișează primele {count} pagini.",
       "tiktokTitle": "Conturi TikTok pentru publicare",
+      "publishingAccountsTitle": "Conturi de publicare",
       "pageCount": "{count, plural, one {# pagină} other {# pagini}}",
       "verify": "Verifică",
       "verified": "Cont verificat.",

@@ -1737,6 +1737,9 @@
       "publishing": "發文與留言",
       "ads": "廣告與轉換",
       "hint": "依用途拆分應用程式，讓每個權限只需審核一次：訊息、發文、廣告。請選擇此應用程式的用途。"
+    },
+    "publishingApp": {
+      "label": "發布應用程式（{network}）"
     }
   },
   "inboxTranslation": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {已連結 # 個帳號。點擊可再新增一個。} other {已連結 # 個帳號。點擊可再新增一個。}}",
       "truncated": "顯示前 {count} 個頁面。",
       "tiktokTitle": "TikTok 發佈帳號",
+      "publishingAccountsTitle": "發布帳號",
       "pageCount": "{count, plural, one {# 個專頁} other {# 個專頁}}",
       "verify": "驗證",
       "verified": "帳號已驗證。",

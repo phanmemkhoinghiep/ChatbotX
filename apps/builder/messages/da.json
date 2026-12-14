@@ -3052,6 +3052,9 @@
       "publishing": "Publishing & comments",
       "ads": "Ads & conversions",
       "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
+    },
+    "publishingApp": {
+      "label": "Publiceringsapp ({network})"
     }
   },
   "flows": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {# konto forbundet. Klik for at tilføje en til.} other {# konti forbundet. Klik for at tilføje en til.}}",
       "truncated": "Viser de første {count} sider.",
       "tiktokTitle": "TikTok-konti til udgivelse",
+      "publishingAccountsTitle": "Publiceringskonti",
       "pageCount": "{count, plural, one {# side} other {# sider}}",
       "verify": "Bekræft",
       "verified": "Konto bekræftet.",

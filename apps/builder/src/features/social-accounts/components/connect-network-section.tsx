@@ -11,15 +11,20 @@ import {
 import { ConnectFlowButton } from "./connect-flow-button"
 import { ConnectInboxRow } from "./connect-inbox-row"
 import { ConnectPageRow } from "./connect-page-row"
+import { PublishingAccounts } from "./publishing-accounts"
 
 /**
  * One network with its inboxes, and Connect (also how another one is added or
  * one that is off comes back). Only a super admin connects, a blocked
  * workspace is read-only, and a channel the tenant hides is not offered.
+ *
+ * The Meta networks publish through a login of their own as well: their
+ * publishing accounts are listed here, under the inboxes they publish with.
  */
 export const ConnectNetworkSection = ({
   canConnect,
   canManage,
+  connectablePublishing,
   group,
   onRetryConnections,
   readOnly,
@@ -28,6 +33,8 @@ export const ConnectNetworkSection = ({
   /** Connect and Reconnect are offered: manage rights, not read-only, and the channel-visibility policy lets this workspace create the channel. */
   canConnect: boolean
   canManage: boolean
+  /** The owner configured this network's publishing app: its publishing logins are offered. */
+  connectablePublishing: boolean
   group: InboxNetworkGroup
   /** Set when the connection states could not be read: an empty list is then unknown, not empty. */
   onRetryConnections?: () => void
@@ -112,6 +119,18 @@ export const ConnectNetworkSection = ({
           {t("posts.connect.truncated", { count: group.destinations.length })}
         </p>
       ) : null}
+      {provider === "tiktok" ? null : (
+        <div className="pt-3">
+          <PublishingAccounts
+            canManage={canManage}
+            connectable={connectablePublishing}
+            provider={provider}
+            readOnly={readOnly}
+            title={t("posts.connect.publishingAccountsTitle")}
+            workspaceId={workspaceId}
+          />
+        </div>
+      )}
     </section>
   )
 }

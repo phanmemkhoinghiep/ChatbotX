@@ -3307,6 +3307,9 @@
       "publishing": "Đăng bài & bình luận",
       "ads": "Quảng cáo & đo chuyển đổi",
       "hint": "Tách ứng dụng theo mục đích để mỗi quyền chỉ cần một lần xét duyệt: nhắn tin, đăng bài, quảng cáo. Chọn đúng mục đích của ứng dụng này."
+    },
+    "publishingApp": {
+      "label": "Ứng dụng đăng bài {network}"
     }
   },
   "flows": {
@@ -13399,6 +13402,7 @@
       "connectedAlready": "{count, plural, one {Đã kết nối # tài khoản. Bấm để thêm tài khoản khác.} other {Đã kết nối # tài khoản. Bấm để thêm tài khoản khác.}}",
       "truncated": "Đang hiển thị {count} trang đầu tiên.",
       "tiktokTitle": "Tài khoản đăng bài TikTok",
+      "publishingAccountsTitle": "Tài khoản đăng bài",
       "pageCount": "{count, plural, one {# trang} other {# trang}}",
       "verify": "Xác minh",
       "verified": "Đã xác minh tài khoản.",

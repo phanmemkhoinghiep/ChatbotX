@@ -12,6 +12,7 @@ import {
 import { auditService, withAuditContext } from "@chatbotx.io/business/audit"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { socialAccountProviders } from "@chatbotx.io/channel-registry/social-account"
 import {
   CONNECTION_REGISTRY,
   connectionService,
@@ -618,6 +619,50 @@ export const handleCallback = async (
 
   let authResult: AuthValue
   let googleSheetsAuth: Oauth2AuthValue | null = null
+
+  // A publishing connect (the Posts page): every network has its own
+  // publishing app — its own credential, its own callback path — so both come
+  // from the network's adapter. The Meta networks answer on the same path as
+  // their inbox (the app's redirect_uri list is per app).
+  if (stateParams.flow === "socialAccount") {
+    const provider = stateParams.socialProvider
+    if (!provider) {
+      logger.debug(
+        { workspaceId: workspace.id },
+        "socialAccount state without a network",
+      )
+      return notFound()
+    }
+    const adapter = socialAccountProviders[provider]
+    const publishingCredential =
+      await platformCredentialService.resolveForOwner({
+        ownerId: platformOwnerId,
+        type: adapter.credentialType,
+      })
+    if (!publishingCredential) {
+      return notFound()
+    }
+    return redirectWithSocialConnectOutcome(
+      await completeSocialAccountConnect({
+        callbackUrl: await buildProviderCallbackUrl(
+          publishingCredential,
+          adapter.callbackPath,
+        ),
+        code,
+        credentialConfig: publishingCredential.config,
+        provider,
+        request: {
+          ipAddress: getGuestClientIp(req.headers),
+          userAgent: req.headers.get("user-agent") ?? undefined,
+        },
+        state: stateParams,
+        userId,
+        workspaceId: workspace.id,
+      }),
+      safeReferer,
+    )
+  }
+
   switch (integrationType) {
     case "messenger": {
       const messengerCredential =
@@ -1005,37 +1050,6 @@ export const handleCallback = async (
     }
 
     case "tiktok": {
-      // Publishing connect from the Posts page: its own TikTok app (Login Kit +
-      // Content Posting API), resolved apart from the inbox app below.
-      if (stateParams.flow === "socialAccount") {
-        const publishingCredential =
-          await platformCredentialService.resolveForOwner({
-            ownerId: platformOwnerId,
-            type: "tiktokPublishing",
-          })
-        if (!publishingCredential) {
-          return notFound()
-        }
-        return redirectWithSocialConnectOutcome(
-          await completeSocialAccountConnect({
-            callbackUrl: await buildProviderCallbackUrl(
-              publishingCredential,
-              "/integrations/tiktok/callback",
-            ),
-            code,
-            credentialConfig: publishingCredential.config,
-            provider: "tiktok",
-            request: {
-              ipAddress: getGuestClientIp(req.headers),
-              userAgent: req.headers.get("user-agent") ?? undefined,
-            },
-            state: stateParams,
-            userId,
-            workspaceId: workspace.id,
-          }),
-          safeReferer,
-        )
-      }
       const tiktokCredential = await platformCredentialService.resolveForOwner({
         ownerId: platformOwnerId,
         type: "tiktok",

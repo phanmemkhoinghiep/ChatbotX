@@ -38,6 +38,7 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useState } from "react"
 import { toast } from "sonner"
+import { z } from "zod"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { CredentialFallbackNote } from "../credential-fallback-note"
 import { DeleteCredentialDialog } from "../delete-credential-dialog"
@@ -50,16 +51,23 @@ export function ThreadsSettings({
   publicConfig,
   isInherited = false,
   callbackOrigin,
+  credentialType = "threads",
 }: {
   publicConfig: ThreadsCredentialPublic | null
   isInherited?: boolean
   /** Origin to register with Meta. See `ZaloSettings`' equivalent prop. */
   callbackOrigin: string
+  /** `threads` (ung dung nhan tin) hoac `threadsPublishing` (ung dung danh bai). */
+  credentialType?: "threads" | "threadsPublishing"
 }) {
   const t = useTranslations()
   const { handleCopy } = useClipboard()
   const webhookUrl = buildThreadsWebhookUrl(publicConfig?.clientId)
   const authCallbackUrl = `${callbackOrigin}/integrations/threads/callback`
+  const title =
+    credentialType === "threadsPublishing"
+      ? t("fields.publishingApp.label", { network: "Threads" })
+      : t("fields.threads.label")
 
   return (
     <Card>
@@ -69,10 +77,13 @@ export function ThreadsSettings({
             className="size-6 dark:fill-zinc-100"
             fill={SiThreadsHex}
           />
-          <span>{t("fields.threads.label")}</span>
+          <span>{title}</span>
         </CardTitle>
         <CardAction>
-          <EditThreadsSettingsDialog publicConfig={publicConfig} />
+          <EditThreadsSettingsDialog
+            credentialType={credentialType}
+            publicConfig={publicConfig}
+          />
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -133,8 +144,10 @@ function CredentialRow(props: {
 
 function EditThreadsSettingsDialog({
   publicConfig,
+  credentialType = "threads",
 }: {
   publicConfig: ThreadsCredentialPublic | null
+  credentialType?: "threads" | "threadsPublishing"
 }) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
@@ -154,6 +167,7 @@ function EditThreadsSettingsDialog({
           {t("messages.editFeature", { feature: t("fields.threads.label") })}
         </DialogTitle>
         <EditThreadsSettingsForm
+          credentialType={credentialType}
           onClose={() => {
             setOpen(false)
             router.refresh()
@@ -168,15 +182,23 @@ function EditThreadsSettingsDialog({
 function EditThreadsSettingsForm({
   publicConfig,
   onClose,
+  credentialType = "threads",
 }: {
   publicConfig: ThreadsCredentialPublic | null
   onClose?: () => void
+  credentialType?: "threads" | "threadsPublishing"
 }) {
   const t = useTranslations()
   const scope = useCredentialScope()
   const { form, handleSubmitWithAction } = useHookFormAction(
     updateThreadsSettingAction.bind(null, scope),
-    zodResolver(threadsCredentialUpdateSchema),
+    zodResolver(
+      threadsCredentialUpdateSchema.extend({
+        credentialType: z
+          .enum(["threads", "threadsPublishing"])
+          .default("threads"),
+      }),
+    ),
     {
       actionProps: {
         onSuccess: () => onClose?.(),
@@ -194,7 +216,10 @@ function EditThreadsSettingsForm({
           verifyToken: publicConfig?.verifyToken ?? "",
           clientSecret: "",
           purpose: publicConfig?.purpose ?? undefined,
-        } satisfies ThreadsCredentialUpdate,
+          credentialType,
+        } satisfies ThreadsCredentialUpdate & {
+          credentialType: "threads" | "threadsPublishing"
+        },
       },
     },
   )
@@ -216,40 +241,46 @@ function EditThreadsSettingsForm({
   return (
     <Form {...form}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmitWithAction}>
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">
-            {t("fields.appPurpose.label")}
-          </span>
-          <Select
-            onValueChange={(value) => {
-              const next = String(value);
-              form.setValue(
-                "purpose",
-                next === "default" ? undefined : (next as MetaAppPurpose),
-              );
-            }}
-            value={form.watch("purpose") ?? "default"}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="default">
-                {t("fields.appPurpose.default")}
-              </SelectItem>
-              <SelectItem value="messaging">
-                {t("fields.appPurpose.messaging")}
-              </SelectItem>
-              <SelectItem value="publishing">
-                {t("fields.appPurpose.publishing")}
-              </SelectItem>
-              <SelectItem value="ads">{t("fields.appPurpose.ads")}</SelectItem>
-            </SelectContent>
-          </Select>
-          <p className="text-muted-foreground text-xs">
-            {t("fields.appPurpose.hint")}
-          </p>
-        </div>
+        {/* Ung dung danh bai luon xin quyen dang bai: muc dich cua no la chinh
+            danh bai, nen khong co lua chon. */}
+        {credentialType === "threadsPublishing" ? null : (
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium">
+              {t("fields.appPurpose.label")}
+            </span>
+            <Select
+              onValueChange={(value) => {
+                const next = String(value);
+                form.setValue(
+                  "purpose",
+                  next === "default" ? undefined : (next as MetaAppPurpose),
+                );
+              }}
+              value={form.watch("purpose") ?? "default"}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">
+                  {t("fields.appPurpose.default")}
+                </SelectItem>
+                <SelectItem value="messaging">
+                  {t("fields.appPurpose.messaging")}
+                </SelectItem>
+                <SelectItem value="publishing">
+                  {t("fields.appPurpose.publishing")}
+                </SelectItem>
+                <SelectItem value="ads">
+                  {t("fields.appPurpose.ads")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-muted-foreground text-xs">
+              {t("fields.appPurpose.hint")}
+            </p>
+          </div>
+        )}
 
         <InputField label={t("fields.appId.label")} name="clientId" required />
         <InputField
@@ -268,7 +299,7 @@ function EditThreadsSettingsForm({
           <DeleteCredentialDialog
             feature={t("fields.threads.label")}
             isDeleting={isDeleting}
-            onConfirm={() => executeDelete()}
+            onConfirm={() => executeDelete({ credentialType })}
           />
           <Button type="submit">{t("actions.save")}</Button>
         </div>

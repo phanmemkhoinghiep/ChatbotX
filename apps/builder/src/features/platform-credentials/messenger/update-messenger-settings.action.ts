@@ -15,19 +15,27 @@ export const updateMessengerSettingAction = authActionClient
   .inputSchema(
     messengerCredentialUpdateSchema.extend({
       /**
-       * Loai credential: `messenger` (ung dung nhan tin) hoac `messengerAds`
-       * (ung dung quang cao — tach rieng de app nhan tin khong phai xin quyen ads).
+       * Loai credential: `messenger` (ung dung nhan tin), `messengerAds` (ung
+       * dung quang cao — tach rieng de app nhan tin khong phai xin quyen ads)
+       * hoac `messengerPublishing` (ung dung danh bai — chi xin quyen post).
        */
-      credentialType: z.enum(["messenger", "messengerAds"]).default("messenger"),
+      credentialType: z
+        .enum(["messenger", "messengerAds", "messengerPublishing"])
+        .default("messenger"),
     }),
   )
   .action(async ({ ctx, bindArgsParsedInputs: [scope], parsedInput }) => {
     const scopedUserId = await resolveCredentialScopedUserId(ctx.user, scope)
     // Muc dich quyet dinh TAP QUYEN duoc xin: app "chi nhan tin" khong phai
     // xin `ads_management` (moi quyen la mot lan App Review rieng), app "quang
-    // cao" thi khong phai xin `pages_messaging`.
-    const scopes = parsedInput.purpose
-      ? [...META_APP_PURPOSE_SCOPES[parsedInput.purpose].messenger]
+    // cao" thi khong phai xin `pages_messaging`. Ung dung DANG BAI luon xin
+    // quyen dang bai — muc dich cua no la chinh danh bai.
+    const purpose =
+      parsedInput.credentialType === "messengerPublishing"
+        ? ("publishing" as const)
+        : parsedInput.purpose
+    const scopes = purpose
+      ? [...META_APP_PURPOSE_SCOPES[purpose].messenger]
       : undefined
 
     const config: MessengerCredential = {
@@ -36,7 +44,7 @@ export const updateMessengerSettingAction = authActionClient
       verifyToken: parsedInput.verifyToken,
       clientSecret: parsedInput.clientSecret,
       marketingMessagesConfigId: parsedInput.marketingMessagesConfigId,
-      purpose: parsedInput.purpose,
+      purpose,
       scopes,
     }
 

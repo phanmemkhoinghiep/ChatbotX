@@ -22,14 +22,18 @@ type ProviderCredentialConfig = {
 }
 
 /**
- * The callback a publishing connect returns to. Only TikTok keeps a separate
- * publishing login (its own app); Facebook, Instagram and Threads publish with
- * the inbox token and have no publishing connect.
+ * The callback a publishing connect returns to. Every network keeps a separate
+ * publishing login (its own app); the Meta networks answer on the same path
+ * as their inbox — the app's redirect_uri list is per app, so the publishing
+ * app registers the path of its own.
  */
 const SOCIAL_ACCOUNT_CALLBACK_PROVIDER: Record<
   string,
   SocialAccountProvider | undefined
 > = {
+  instagram: "instagram",
+  messenger: "facebook",
+  threads: "threads",
   tiktok: "tiktok",
 }
 

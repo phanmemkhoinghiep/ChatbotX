@@ -89,9 +89,12 @@ export async function ManagePlatformCredentials({
     whatsappResult,
     messengerResult,
     messengerAdsResult,
+    messengerPublishingResult,
     instagramResult,
     instagramFacebookResult,
+    instagramPublishingResult,
     threadsResult,
+    threadsPublishingResult,
     googleResult,
     googleAdsResult,
     zaloResult,
@@ -105,9 +108,12 @@ export async function ManagePlatformCredentials({
     resolveCard(scopedUserId, "whatsapp"),
     resolveCard(scopedUserId, "messenger"),
     resolveCard(scopedUserId, "messengerAds"),
+    resolveCard(scopedUserId, "messengerPublishing"),
     resolveCard(scopedUserId, "instagram"),
     resolveCard(scopedUserId, "instagramFacebook"),
+    resolveCard(scopedUserId, "instagramPublishing"),
     resolveCard(scopedUserId, "threads"),
+    resolveCard(scopedUserId, "threadsPublishing"),
     resolveCard(scopedUserId, "google"),
     resolveCard(scopedUserId, "googleAds"),
     resolveCard(scopedUserId, "zalo"),
@@ -126,14 +132,26 @@ export async function ManagePlatformCredentials({
     messengerResult.status === "fulfilled" ? messengerResult.value : emptyCard
   const messengerAds =
     messengerAdsResult.status === "fulfilled" ? messengerAdsResult.value : emptyCard
+  const messengerPublishing =
+    messengerPublishingResult.status === "fulfilled"
+      ? messengerPublishingResult.value
+      : emptyCard
   const instagram =
     instagramResult.status === "fulfilled" ? instagramResult.value : emptyCard
   const instagramFacebook =
     instagramFacebookResult.status === "fulfilled"
       ? instagramFacebookResult.value
       : emptyCard
+  const instagramPublishing =
+    instagramPublishingResult.status === "fulfilled"
+      ? instagramPublishingResult.value
+      : emptyCard
   const threads =
     threadsResult.status === "fulfilled" ? threadsResult.value : emptyCard
+  const threadsPublishing =
+    threadsPublishingResult.status === "fulfilled"
+      ? threadsPublishingResult.value
+      : emptyCard
   const google =
     googleResult.status === "fulfilled" ? googleResult.value : emptyCard
   const googleAds =
@@ -201,6 +219,31 @@ export async function ManagePlatformCredentials({
           isInherited={instagram.isInherited}
           publicConfig={instagram.publicConfig}
           webhookUrl={webhookUrlFor("instagram", instagram)}
+        />
+        {/* Ung dung DANG BAI tach rieng (Facebook Page, Instagram, Threads):
+            ung dung nhan tin khong phai xin quyen `*_content_publish`. */}
+        <MessengerSettings
+          callbackOrigin={providerOriginFor(messengerPublishing.isInherited)}
+          credentialType="messengerPublishing"
+          isInherited={messengerPublishing.isInherited}
+          publicConfig={messengerPublishing.publicConfig}
+          webhookUrl={webhookUrlFor("messengerPublishing", messengerPublishing)}
+        />
+        <InstagramSettings
+          callbackOrigin={providerOriginFor(instagramPublishing.isInherited)}
+          credentialType="instagramPublishing"
+          isInherited={instagramPublishing.isInherited}
+          publicConfig={instagramPublishing.publicConfig}
+          webhookUrl={webhookUrlFor(
+            "instagramPublishing",
+            instagramPublishing,
+          )}
+        />
+        <ThreadsSettings
+          callbackOrigin={providerOriginFor(threadsPublishing.isInherited)}
+          credentialType="threadsPublishing"
+          isInherited={threadsPublishing.isInherited}
+          publicConfig={threadsPublishing.publicConfig}
         />
         <ThreadsSettings
           callbackOrigin={providerOriginFor(threads.isInherited)}

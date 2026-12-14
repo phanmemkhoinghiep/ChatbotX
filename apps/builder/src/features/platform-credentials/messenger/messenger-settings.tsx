@@ -56,11 +56,11 @@ export function MessengerSettings({
   publicConfig: MessengerCredentialPublic | null
   isInherited?: boolean
   /**
-   * Loai credential cua the nay: `messenger` (ung dung nhan tin) hoac
+   * Loai credential cua the nay: `messenger` (ung dung nhan tin),
    * `messengerAds` (ung dung quang cao — app rieng, khong xin quyen ads cho
-   * app nhan tin).
+   * app nhan tin) hoac `messengerPublishing` (ung dung danh bai).
    */
-  credentialType?: "messenger" | "messengerAds"
+  credentialType?: "messenger" | "messengerAds" | "messengerPublishing"
   /**
    * Origin to register with Meta: the broker for inherited credentials, the
    * reseller's own active custom domain (or the `<your-domain.com>`
@@ -73,13 +73,19 @@ export function MessengerSettings({
   const t = useTranslations()
   const { handleCopy } = useClipboard()
   const authCallbackUrl = `${callbackOrigin}/integrations/messenger/callback`
+  const title =
+    credentialType === "messengerAds"
+      ? "Facebook Ads"
+      : credentialType === "messengerPublishing"
+        ? t("fields.publishingApp.label", { network: "Facebook" })
+        : "Messenger"
 
   return (
     <Card>
       <CardHeader className="items-center justify-center">
         <CardTitle className="flex items-center gap-2">
           <SiMessenger className="size-6" fill={SiMessengerHex} />
-          <span>{credentialType === "messengerAds" ? "Facebook Ads" : "Messenger"}</span>
+          <span>{title}</span>
         </CardTitle>
         <CardAction>
           <EditMessengerSettingsDialog
@@ -172,7 +178,7 @@ export function EditMessengerSettingsDialog({
   credentialType = "messenger",
 }: {
   publicConfig: MessengerCredentialPublic | null
-  credentialType?: "messenger" | "messengerAds"
+  credentialType?: "messenger" | "messengerAds" | "messengerPublishing"
 }) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
@@ -212,7 +218,7 @@ export function EditMessengerSettingsForm({
 }: {
   publicConfig: MessengerCredentialPublic | null
   onClose?: () => void
-  credentialType?: "messenger" | "messengerAds"
+  credentialType?: "messenger" | "messengerAds" | "messengerPublishing"
 }) {
   const t = useTranslations()
   const router = useRouter()
@@ -224,7 +230,7 @@ export function EditMessengerSettingsForm({
       zodResolver(
         messengerCredentialUpdateSchema.extend({
           credentialType: z
-            .enum(["messenger", "messengerAds"])
+            .enum(["messenger", "messengerAds", "messengerPublishing"])
             .default("messenger"),
         }),
       ),
@@ -255,7 +261,7 @@ export function EditMessengerSettingsForm({
               publicConfig?.marketingMessagesConfigId ?? "",
             purpose: publicConfig?.purpose ?? undefined,
           } satisfies MessengerCredentialUpdate & {
-            credentialType: "messenger" | "messengerAds"
+            credentialType: "messenger" | "messengerAds" | "messengerPublishing"
           },
         },
       },
@@ -276,42 +282,48 @@ export function EditMessengerSettingsForm({
   return (
     <Form {...form}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmitWithAction}>
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">
-            {t("fields.appPurpose.label")}
-          </span>
-          <Select
-            onValueChange={(value) => {
-              const next = String(value);
-              form.setValue(
-                "purpose",
-                next === "default"
-                  ? undefined
-                  : (next as MetaAppPurpose),
-              );
-            }}
-            value={form.watch("purpose") ?? "default"}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="default">
-                {t("fields.appPurpose.default")}
-              </SelectItem>
-              <SelectItem value="messaging">
-                {t("fields.appPurpose.messaging")}
-              </SelectItem>
-              <SelectItem value="publishing">
-                {t("fields.appPurpose.publishing")}
-              </SelectItem>
-              <SelectItem value="ads">{t("fields.appPurpose.ads")}</SelectItem>
-            </SelectContent>
-          </Select>
-          <p className="text-muted-foreground text-xs">
-            {t("fields.appPurpose.hint")}
-          </p>
-        </div>
+        {/* Ung dung danh bai luon xin quyen dang bai: muc dich cua no la chinh
+            danh bai, nen khong co lua chon. */}
+        {credentialType === "messengerPublishing" ? null : (
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium">
+              {t("fields.appPurpose.label")}
+            </span>
+            <Select
+              onValueChange={(value) => {
+                const next = String(value);
+                form.setValue(
+                  "purpose",
+                  next === "default"
+                    ? undefined
+                    : (next as MetaAppPurpose),
+                );
+              }}
+              value={form.watch("purpose") ?? "default"}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">
+                  {t("fields.appPurpose.default")}
+                </SelectItem>
+                <SelectItem value="messaging">
+                  {t("fields.appPurpose.messaging")}
+                </SelectItem>
+                <SelectItem value="publishing">
+                  {t("fields.appPurpose.publishing")}
+                </SelectItem>
+                <SelectItem value="ads">
+                  {t("fields.appPurpose.ads")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-muted-foreground text-xs">
+              {t("fields.appPurpose.hint")}
+            </p>
+          </div>
+        )}
 
         <InputField label={t("fields.appId.label")} name="clientId" required />
 

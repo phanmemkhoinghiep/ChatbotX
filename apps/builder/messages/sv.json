@@ -4304,6 +4304,9 @@
       "publishing": "Publishing & comments",
       "ads": "Ads & conversions",
       "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
+    },
+    "publishingApp": {
+      "label": "Publiceringsapp ({network})"
     }
   },
   "flowAnalytics": {
@@ -13379,6 +13382,7 @@
       "connectedAlready": "{count, plural, one {# konto anslutet. Klicka för att lägga till ett till.} other {# konton anslutna. Klicka för att lägga till ett till.}}",
       "truncated": "Visar de första {count} sidorna.",
       "tiktokTitle": "TikTok-konton för publicering",
+      "publishingAccountsTitle": "Publiceringskonton",
       "pageCount": "{count, plural, one {# sida} other {# sidor}}",
       "verify": "Verifiera",
       "verified": "Kontot verifierat.",
