@@ -1148,7 +1148,7 @@ export const handleCallback = async (
       const facebookAdsCredential =
         await platformCredentialService.resolveForOwner({
           ownerId: platformOwnerId,
-          type: "messenger",
+          type: "messengerAds",
         })
       if (!facebookAdsCredential) {
         return notFound()

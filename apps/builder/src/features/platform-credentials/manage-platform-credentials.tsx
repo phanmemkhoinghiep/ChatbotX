@@ -88,6 +88,7 @@ export async function ManagePlatformCredentials({
   const [
     whatsappResult,
     messengerResult,
+    messengerAdsResult,
     instagramResult,
     instagramFacebookResult,
     threadsResult,
@@ -103,6 +104,7 @@ export async function ManagePlatformCredentials({
   ] = await Promise.allSettled([
     resolveCard(scopedUserId, "whatsapp"),
     resolveCard(scopedUserId, "messenger"),
+    resolveCard(scopedUserId, "messengerAds"),
     resolveCard(scopedUserId, "instagram"),
     resolveCard(scopedUserId, "instagramFacebook"),
     resolveCard(scopedUserId, "threads"),
@@ -122,6 +124,8 @@ export async function ManagePlatformCredentials({
     whatsappResult.status === "fulfilled" ? whatsappResult.value : emptyCard
   const messenger =
     messengerResult.status === "fulfilled" ? messengerResult.value : emptyCard
+  const messengerAds =
+    messengerAdsResult.status === "fulfilled" ? messengerAdsResult.value : emptyCard
   const instagram =
     instagramResult.status === "fulfilled" ? instagramResult.value : emptyCard
   const instagramFacebook =
@@ -182,6 +186,15 @@ export async function ManagePlatformCredentials({
           isInherited={messenger.isInherited}
           publicConfig={messenger.publicConfig}
           webhookUrl={webhookUrlFor("messenger", messenger)}
+        />
+        {/* Ung dung quang cao tach rieng (Facebook Ads, CAPI, Catalog) de ung
+            dung nhan tin khong phai xin quyen `ads_*`. */}
+        <MessengerSettings
+          callbackOrigin={providerOriginFor(messengerAds.isInherited)}
+          credentialType="messengerAds"
+          isInherited={messengerAds.isInherited}
+          publicConfig={messengerAds.publicConfig}
+          webhookUrl={webhookUrlFor("messengerAds", messengerAds)}
         />
         <InstagramSettings
           callbackOrigin={providerOriginFor(instagram.isInherited)}

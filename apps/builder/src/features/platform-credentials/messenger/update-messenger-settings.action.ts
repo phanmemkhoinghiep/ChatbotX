@@ -6,12 +6,21 @@ import {
   type MessengerCredential,
   messengerCredentialUpdateSchema,
 } from "@chatbotx.io/database/partials"
+import { z } from "zod";
 import { authActionClient } from "@/lib/safe-action"
 import { credentialScopeSchema, resolveCredentialScopedUserId } from "../scope"
 
 export const updateMessengerSettingAction = authActionClient
   .bindArgsSchemas([credentialScopeSchema])
-  .inputSchema(messengerCredentialUpdateSchema)
+  .inputSchema(
+    messengerCredentialUpdateSchema.extend({
+      /**
+       * Loai credential: `messenger` (ung dung nhan tin) hoac `messengerAds`
+       * (ung dung quang cao — tach rieng de app nhan tin khong phai xin quyen ads).
+       */
+      credentialType: z.enum(["messenger", "messengerAds"]).default("messenger"),
+    }),
+  )
   .action(async ({ ctx, bindArgsParsedInputs: [scope], parsedInput }) => {
     const scopedUserId = await resolveCredentialScopedUserId(ctx.user, scope)
     // Muc dich quyet dinh TAP QUYEN duoc xin: app "chi nhan tin" khong phai
@@ -33,7 +42,7 @@ export const updateMessengerSettingAction = authActionClient
 
     await platformCredentialService.upsert({
       userId: scopedUserId,
-      type: "messenger",
+      type: parsedInput.credentialType,
       config,
     })
   })

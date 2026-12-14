@@ -25,7 +25,7 @@ export const connectLeadAdsAction = workspaceActionClient
       const messengerCredential =
         await platformCredentialService.resolveForOwner({
           ownerId: await resolveOwnerForWorkspace(ctx.workspace),
-          type: "messenger",
+          type: "messengerAds",
         })
       if (!messengerCredential) {
         const t = await getTranslations()

@@ -35,6 +35,7 @@ import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hoo
 import { CopyIcon, Loader2Icon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { z } from "zod"
 import { useAction } from "next-safe-action/hooks"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -50,9 +51,16 @@ export function MessengerSettings({
   isInherited = false,
   callbackOrigin,
   webhookUrl,
+  credentialType = "messenger",
 }: {
   publicConfig: MessengerCredentialPublic | null
   isInherited?: boolean
+  /**
+   * Loai credential cua the nay: `messenger` (ung dung nhan tin) hoac
+   * `messengerAds` (ung dung quang cao — app rieng, khong xin quyen ads cho
+   * app nhan tin).
+   */
+  credentialType?: "messenger" | "messengerAds"
   /**
    * Origin to register with Meta: the broker for inherited credentials, the
    * reseller's own active custom domain (or the `<your-domain.com>`
@@ -71,10 +79,13 @@ export function MessengerSettings({
       <CardHeader className="items-center justify-center">
         <CardTitle className="flex items-center gap-2">
           <SiMessenger className="size-6" fill={SiMessengerHex} />
-          <span>Messenger</span>
+          <span>{credentialType === "messengerAds" ? "Facebook Ads" : "Messenger"}</span>
         </CardTitle>
         <CardAction>
-          <EditMessengerSettingsDialog publicConfig={publicConfig} />
+          <EditMessengerSettingsDialog
+            credentialType={credentialType}
+            publicConfig={publicConfig}
+          />
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -158,8 +169,10 @@ export function MessengerSettings({
 
 export function EditMessengerSettingsDialog({
   publicConfig,
+  credentialType = "messenger",
 }: {
   publicConfig: MessengerCredentialPublic | null
+  credentialType?: "messenger" | "messengerAds"
 }) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
@@ -180,6 +193,7 @@ export function EditMessengerSettingsDialog({
         </DialogTitle>
 
         <EditMessengerSettingsForm
+          credentialType={credentialType}
           onClose={() => {
             setOpen(false)
             router.refresh()
@@ -194,9 +208,11 @@ export function EditMessengerSettingsDialog({
 export function EditMessengerSettingsForm({
   publicConfig,
   onClose,
+  credentialType = "messenger",
 }: {
   publicConfig: MessengerCredentialPublic | null
   onClose?: () => void
+  credentialType?: "messenger" | "messengerAds"
 }) {
   const t = useTranslations()
   const router = useRouter()
@@ -205,7 +221,13 @@ export function EditMessengerSettingsForm({
   const { form, handleSubmitWithAction, resetFormAndAction } =
     useHookFormAction(
       updateMessengerSettingAction.bind(null, scope),
-      zodResolver(messengerCredentialUpdateSchema),
+      zodResolver(
+        messengerCredentialUpdateSchema.extend({
+          credentialType: z
+            .enum(["messenger", "messengerAds"])
+            .default("messenger"),
+        }),
+      ),
       {
         actionProps: {
           onSuccess: () => {
@@ -224,6 +246,7 @@ export function EditMessengerSettingsForm({
         formProps: {
           mode: "onChange",
           defaultValues: {
+            credentialType,
             clientId: publicConfig?.clientId ?? "",
             version: publicConfig?.version ?? "v27.0",
             verifyToken: publicConfig?.verifyToken ?? "",
@@ -321,7 +344,7 @@ export function EditMessengerSettingsForm({
               disabled={form.formState.isSubmitting}
               feature="Messenger"
               isDeleting={isDeleting}
-              onConfirm={() => executeDelete()}
+              onConfirm={() => executeDelete({ credentialType })}
             />
           )}
           <div className="ms-auto flex gap-2">

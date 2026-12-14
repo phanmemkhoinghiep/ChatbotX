@@ -4,6 +4,12 @@ import { googleAdsUploadMethodSchema } from "./google-ads"
 export const credentialTypes = z.enum([
   "whatsapp",
   "messenger",
+  /**
+   * Ung dung Meta rieng cho QUANG CAO (Facebook Ads, Conversions API, Catalog).
+   * Tach khoi `messenger` de ung dung nhan tin khong phai xin quyen `ads_*`
+   * (moi quyen la mot lan App Review rieng).
+   */
+  "messengerAds",
   "instagram",
   "instagramFacebook",
   "threads",
@@ -77,6 +83,19 @@ export const messengerCredentialSchema = z.object({
   scopes: z.array(z.string()).optional(),
 })
 export type MessengerCredential = z.infer<typeof messengerCredentialSchema>
+
+/**
+ * Credential cua ung dung quang cao: cung shape voi Messenger (cung mot app
+ * Facebook), nhung duoc luu rieng de khong chung ung dung voi ung dung nhan tin.
+ */
+export const messengerAdsCredentialSchema = messengerCredentialSchema
+export type MessengerAdsCredential = z.infer<typeof messengerAdsCredentialSchema>
+
+export const messengerAdsCredentialPublicSchema =
+  messengerCredentialPublicSchema
+export type MessengerAdsCredentialPublic = z.infer<
+  typeof messengerAdsCredentialPublicSchema
+>
 
 export const messengerCredentialPublicSchema = messengerCredentialSchema.pick({
   clientId: true,
@@ -338,6 +357,7 @@ export type MakeCredentialPublic = z.infer<typeof makeCredentialPublicSchema>
 export const credentialSchemas = {
   whatsapp: whatsappCredentialSchema,
   messenger: messengerCredentialSchema,
+  messengerAds: messengerAdsCredentialSchema,
   instagram: instagramCredentialSchema,
   instagramFacebook: instagramFacebookCredentialSchema,
   threads: threadsCredentialSchema,
@@ -356,6 +376,7 @@ export const credentialSchemas = {
 export const credentialPublicSchemas = {
   whatsapp: whatsappCredentialPublicSchema,
   messenger: messengerCredentialPublicSchema,
+  messengerAds: messengerAdsCredentialPublicSchema,
   instagram: instagramCredentialPublicSchema,
   instagramFacebook: instagramFacebookCredentialPublicSchema,
   threads: threadsCredentialPublicSchema,
@@ -374,6 +395,7 @@ export const credentialPublicSchemas = {
 export type CredentialByType = {
   whatsapp: WhatsappCredential
   messenger: MessengerCredential
+  messengerAds: MessengerAdsCredential
   instagram: InstagramCredential
   instagramFacebook: InstagramFacebookCredential
   threads: ThreadsCredential
@@ -392,6 +414,7 @@ export type CredentialByType = {
 export type CredentialPublicByType = {
   whatsapp: WhatsappCredentialPublic
   messenger: MessengerCredentialPublic
+  messengerAds: MessengerAdsCredentialPublic
   instagram: InstagramCredentialPublic
   instagramFacebook: InstagramFacebookCredentialPublic
   threads: ThreadsCredentialPublic

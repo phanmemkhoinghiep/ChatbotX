@@ -34,7 +34,7 @@ export const connectMetaCatalogAction = workspaceActionClient
   .action(async ({ ctx, bindArgsParsedInputs: [workspaceId] }) => {
     const credential = await platformCredentialService.resolveForOwner({
       ownerId: await resolveOwnerForWorkspace(ctx.workspace),
-      type: "messenger",
+      type: "messengerAds",
     })
     if (!credential) {
       const t = await getTranslations("metaCatalog.errors")

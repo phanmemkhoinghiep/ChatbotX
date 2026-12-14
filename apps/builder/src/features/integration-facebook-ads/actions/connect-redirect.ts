@@ -19,7 +19,7 @@ export async function buildFacebookAdsAuthRedirect({
   // dialog only differs in the requested scopes (ads_read, ads_management).
   const messengerCredential = await platformCredentialService.resolveForOwner({
     ownerId: await resolveOwnerForWorkspace(workspace),
-    type: "messenger",
+    type: "messengerAds",
   })
   if (!messengerCredential) {
     const t = await getTranslations()

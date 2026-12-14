@@ -33,7 +33,7 @@ export async function buildMessagingAdsConnectRedirect({
 }) {
   const messengerCredential = await platformCredentialService.resolveForOwner({
     ownerId: await resolveOwnerForWorkspace(workspace),
-    type: "messenger",
+    type: "messengerAds",
   })
   if (!messengerCredential) {
     const t = await getTranslations()

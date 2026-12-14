@@ -2,16 +2,22 @@
 
 import { platformCredentialService } from "@chatbotx.io/business"
 
+import { z } from "zod";
 import { authActionClient } from "@/lib/safe-action"
 import { credentialScopeSchema, resolveCredentialScopedUserId } from "../scope"
 
 export const deleteMessengerSettingsAction = authActionClient
   .bindArgsSchemas([credentialScopeSchema])
-  .action(async ({ ctx, bindArgsParsedInputs: [scope] }) => {
+  .inputSchema(
+    z.object({
+      credentialType: z.enum(["messenger", "messengerAds"]).default("messenger"),
+    }),
+  )
+  .action(async ({ ctx, bindArgsParsedInputs: [scope], parsedInput }) => {
     await platformCredentialService.remove({
       userId: await resolveCredentialScopedUserId(ctx.user, scope, {
         allowWithoutEntitlement: true,
       }),
-      type: "messenger",
+      type: parsedInput.credentialType,
     })
   })
