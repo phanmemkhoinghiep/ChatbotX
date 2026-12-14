@@ -83,6 +83,7 @@ export const messengerCredentialPublicSchema = messengerCredentialSchema.pick({
   version: true,
   verifyToken: true,
   marketingMessagesConfigId: true,
+  purpose: true,
 })
 export type MessengerCredentialPublic = z.infer<
   typeof messengerCredentialPublicSchema
@@ -146,6 +147,7 @@ export const threadsCredentialPublicSchema = threadsCredentialSchema.pick({
   clientId: true,
   version: true,
   verifyToken: true,
+  purpose: true,
 })
 export type ThreadsCredentialPublic = z.infer<
   typeof threadsCredentialPublicSchema
