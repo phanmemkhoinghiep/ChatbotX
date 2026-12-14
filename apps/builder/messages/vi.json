@@ -3299,6 +3299,14 @@
     },
     "instagramLoginUrl": {
       "label": "Login URL (tùy chọn)"
+    },
+    "appPurpose": {
+      "label": "Mục đích ứng dụng",
+      "default": "Mặc định (xin đủ quyền của kênh)",
+      "messaging": "Chỉ nhắn tin",
+      "publishing": "Đăng bài & bình luận",
+      "ads": "Quảng cáo & đo chuyển đổi",
+      "hint": "Tách ứng dụng theo mục đích để mỗi quyền chỉ cần một lần xét duyệt: nhắn tin, đăng bài, quảng cáo. Chọn đúng mục đích của ứng dụng này."
     }
   },
   "flows": {

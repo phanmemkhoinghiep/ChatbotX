@@ -65,6 +65,16 @@ export const messengerCredentialSchema = z.object({
   // Optional: the credential `value` is stored encrypted as one object, so a
   // required field would fail to parse every row written before this shipped.
   marketingMessagesConfigId: z.string().optional(),
+  /**
+   * Muc dich cua ung dung (chi nhan tin / dang bai & binh luan / quang cao).
+   * App duoc tach theo muc dich de moi quyen la mot lan App Review rieng.
+   */
+  purpose: z.enum(["messaging", "publishing", "ads"]).optional(),
+  /**
+   * Tap quyen thuc su xin khi connect. Bo trong = dung danh sach mac dinh
+   * cua loai kenh.
+   */
+  scopes: z.array(z.string()).optional(),
 })
 export type MessengerCredential = z.infer<typeof messengerCredentialSchema>
 
@@ -125,6 +135,10 @@ export const threadsCredentialSchema = z.object({
   version: z.string(),
   verifyToken: z.string(),
   clientSecret: z.string(),
+  /** Muc dich cua ung dung (xem `messengerCredentialSchema`). */
+  purpose: z.enum(["messaging", "publishing", "ads"]).optional(),
+  /** Tap quyen thuc su xin khi connect. */
+  scopes: z.array(z.string()).optional(),
 })
 export type ThreadsCredential = z.infer<typeof threadsCredentialSchema>
 
@@ -421,6 +435,8 @@ export const messengerCredentialUpdateSchema = z.object({
   // Optional so existing admins can keep saving without configuring
   // Marketing Messages.
   marketingMessagesConfigId: z.string().trim().optional(),
+  /** Muc dich cua ung dung — quyet dinh tap quyen duoc xin. */
+  purpose: z.enum(["messaging", "publishing", "ads"]).optional(),
 })
 export type MessengerCredentialUpdate = z.infer<
   typeof messengerCredentialUpdateSchema
@@ -461,6 +477,8 @@ export const threadsCredentialUpdateSchema = z.object({
   version: z.string().trim().min(1),
   verifyToken: z.string().trim().min(1),
   clientSecret: z.string().trim().min(1),
+  /** Muc dich cua ung dung — quyet dinh tap quyen duoc xin. */
+  purpose: z.enum(["messaging", "publishing", "ads"]).optional(),
 })
 export type ThreadsCredentialUpdate = z.infer<
   typeof threadsCredentialUpdateSchema

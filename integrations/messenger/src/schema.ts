@@ -35,6 +35,8 @@ export const MARKETING_MESSAGE_ECHOES_FIELD = "marketing_message_echoes"
 export type MessengerConfig = Oauth2Config & {
   verifyToken?: string
   version: string
+  /** Tap quyen thuc su xin khi connect (app tach theo muc dich). */
+  scopes?: string[]
   stateParams: {
     workspaceId: string
   }

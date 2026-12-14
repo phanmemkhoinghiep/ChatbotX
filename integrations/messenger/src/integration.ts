@@ -67,7 +67,10 @@ const config: IntegrationDefinition<
         authType: "rerequest",
         clientId: config.clientId,
         callbackUrl,
-        scopes: MESSENGER_SCOPES,
+        // App duoc tach theo muc dich (chi nhan tin / dang bai / quang cao) nen
+        // xin DUNG tap quyen cua muc do do, khong phai tap mac dinh cua
+        // Messenger — moi quyen la mot lan App Review rieng.
+        scopes: config.scopes?.length ? config.scopes : MESSENGER_SCOPES,
         state,
         version: config.version,
       })

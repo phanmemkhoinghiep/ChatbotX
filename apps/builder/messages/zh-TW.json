@@ -1729,6 +1729,14 @@
     },
     "instagramLoginUrl": {
       "label": "Login URL（選填）"
+    },
+    "appPurpose": {
+      "label": "應用程式用途",
+      "default": "預設（請求該渠道的完整權限集）",
+      "messaging": "僅訊息",
+      "publishing": "發文與留言",
+      "ads": "廣告與轉換",
+      "hint": "依用途拆分應用程式，讓每個權限只需審核一次：訊息、發文、廣告。請選擇此應用程式的用途。"
     }
   },
   "inboxTranslation": {

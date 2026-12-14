@@ -6,7 +6,15 @@ import {
   messengerCredentialUpdateSchema,
 } from "@chatbotx.io/database/partials"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
+import type { MetaAppPurpose } from "@chatbotx.io/utils"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@chatbotx.io/ui/components/ui/select"
 import {
   Card,
   CardAction,
@@ -222,6 +230,7 @@ export function EditMessengerSettingsForm({
             clientSecret: "",
             marketingMessagesConfigId:
               publicConfig?.marketingMessagesConfigId ?? "",
+            purpose: publicConfig?.purpose ?? undefined,
           } satisfies MessengerCredentialUpdate,
         },
       },
@@ -242,6 +251,43 @@ export function EditMessengerSettingsForm({
   return (
     <Form {...form}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmitWithAction}>
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">
+            {t("fields.appPurpose.label")}
+          </span>
+          <Select
+            onValueChange={(value) => {
+              const next = String(value);
+              form.setValue(
+                "purpose",
+                next === "default"
+                  ? undefined
+                  : (next as MetaAppPurpose),
+              );
+            }}
+            value={form.watch("purpose") ?? "default"}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">
+                {t("fields.appPurpose.default")}
+              </SelectItem>
+              <SelectItem value="messaging">
+                {t("fields.appPurpose.messaging")}
+              </SelectItem>
+              <SelectItem value="publishing">
+                {t("fields.appPurpose.publishing")}
+              </SelectItem>
+              <SelectItem value="ads">{t("fields.appPurpose.ads")}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-muted-foreground text-xs">
+            {t("fields.appPurpose.hint")}
+          </p>
+        </div>
+
         <InputField label={t("fields.appId.label")} name="clientId" required />
 
         <InputField

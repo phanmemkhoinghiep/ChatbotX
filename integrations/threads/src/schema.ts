@@ -9,6 +9,8 @@ import type { ThreadsPostDetails } from "./apis/post"
 
 export type ThreadsConfig = Oauth2Config & {
   version: string
+  /** Tap quyen thuc su xin khi connect (app tach theo muc dich). */
+  scopes?: string[]
   stateParams: {
     workspaceId?: string
     referer?: string

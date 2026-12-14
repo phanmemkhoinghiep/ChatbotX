@@ -3044,6 +3044,14 @@
     },
     "instagramLoginUrl": {
       "label": "Login URL (optional)"
+    },
+    "appPurpose": {
+      "label": "App purpose",
+      "default": "Default (request the channel's full scope set)",
+      "messaging": "Messaging only",
+      "publishing": "Publishing & comments",
+      "ads": "Ads & conversions",
+      "hint": "Split apps by purpose so each permission needs only one review: messaging, publishing, ads. Pick what this app is for."
     }
   },
   "flows": {

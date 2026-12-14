@@ -4296,6 +4296,14 @@
     },
     "instagramLoginUrl": {
       "label": "Login URL（可选）"
+    },
+    "appPurpose": {
+      "label": "应用用途",
+      "default": "默认（请求该渠道的完整权限集）",
+      "messaging": "仅消息",
+      "publishing": "发布与评论",
+      "ads": "广告与转化",
+      "hint": "按用途拆分应用，让每个权限只需审核一次：消息、发布、广告。请选择此应用的用途。"
     }
   },
   "flowAnalytics": {

@@ -40,7 +40,8 @@ const config: IntegrationDefinition<
         client_id: config.clientId,
         redirect_uri: callbackUrl,
         response_type: "code",
-        scope: THREADS_SCOPES.join(","),
+        // Tap quyen cua muc dich (xem messenger) — khong phai tap mac dinh.
+        scope: (config.scopes?.length ? config.scopes : THREADS_SCOPES).join(","),
         state,
       })
       return `${THREADS_OAUTH_URL}/oauth/authorize?${params.toString()}`
