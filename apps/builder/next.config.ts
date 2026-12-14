@@ -29,9 +29,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
   // Type-checking is NOT part of `next build`: the in-build tsc pass duplicated
-  // `check-types` and OOMs a default 4GB heap. The type gate lives in
-  // .github/workflows/ci.yml (`turbo run check-types lint test`) — keep that
-  // workflow green before trusting a build.
+  // `check-types` and OOMs a default 4GB heap. The type gate therefore runs
+  // BEFORE the build, in the Docker image (`check-types` in
+  // `apps/builder/docker/Dockerfile`), so a type error still fails the image
+  // build — and, for pushes, .github/workflows/ci.yml
+  // (`turbo run check-types lint test`) must stay green.
   typescript: {
     ignoreBuildErrors: true,
   },

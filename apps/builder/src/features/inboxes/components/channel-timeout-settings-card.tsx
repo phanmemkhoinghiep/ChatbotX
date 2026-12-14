@@ -40,7 +40,7 @@ import { toast } from "sonner"
 import { useFlowSelectOptions } from "@/features/flows/provider/flow-hook"
 import { updateTimeoutConfigAction } from "../actions/update-timeout-config.action"
 import { useInboxes, useInvalidateInboxes } from "../provider/inbox-hook"
-import type { InboxResource } from "../schema/resource"
+import type { ListInboxesResponse } from "@chatbotx.io/business"
 import { InboxIcon } from "./inbox-icon"
 
 const WORKSPACE_DEFAULT_FLOW_VALUE = "__workspace_default__"
@@ -63,7 +63,7 @@ function toPositiveInt(raw: string): number | null {
   return Number.isInteger(value) && value > 0 ? value : null
 }
 
-function toDraft(inbox: InboxResource): DraftState {
+function toDraft(inbox: ListInboxesResponse["data"][number]): DraftState {
   const human =
     inbox.humanReplyTimeoutSeconds ?? DEFAULT_HUMAN_REPLY_TIMEOUT_SECONDS
   const ai = inbox.aiTimeoutSeconds ?? DEFAULT_AI_TIMEOUT_SECONDS
@@ -112,12 +112,7 @@ export function ChannelTimeoutSettingsCard({
           inboxes.map((inbox) => (
             <InboxTimeoutRow
               flowOptions={flowOptions}
-              inbox={{
-                ...inbox,
-                // Query tra `undefined` cho cot nullable; resource yeu `null`.
-                timeoutDefaultReplyFlowId:
-                  inbox.timeoutDefaultReplyFlowId ?? null,
-              }}
+              inbox={inbox}
               key={inbox.id}
               workspaceId={workspaceId}
             />
@@ -134,7 +129,12 @@ function InboxTimeoutRow({
   flowOptions,
 }: {
   workspaceId: string
-  inbox: InboxResource
+  /**
+   * Shape cua API `listAllInboxes` (khong phai `InboxResource` cua UI: API
+   * tra mot projection rieng, co cot nullable thi `null`/`undefined` tuy
+   * schema). Row chi doc vai truong cua inbox.
+   */
+  inbox: ListInboxesResponse["data"][number]
   flowOptions: { value: string; label: string }[]
 }) {
   const t = useTranslations()

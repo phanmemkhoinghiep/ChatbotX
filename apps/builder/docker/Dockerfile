@@ -40,6 +40,20 @@ COPY --from=pre /app/out/full/ .
 # better-auth's insecure default secret. Build-only: the `release` stage is a
 # fresh `FROM base`, so these never reach the runtime image — real values come
 # from the container environment at runtime.
+
+# Type gate. `next.config.ts` bat `ignoreBuildErrors` (tsc trong build OOM voi
+# heap mac dinh), nen loi type chi duoc bat o CI — mot loi "biến chưa định
+# nghĩa" (vi du `getTranslations is not defined`) da lot len production mot lan.
+# Chay `check-types` o day: build fail neu co loi type.
+#
+# RAM: tsc cua builder can toi da 6-8GB -> build phai chay MOT service mot
+# lan (dung worker lai trong luc build), nhu ghi chu trong
+# `apps/builder/docker/Dockerfile` va `scripts/deployment/`. Neu may, dung:
+#   docker build --build-arg SKIP_TYPECHECK=1 ...
+ARG SKIP_TYPECHECK=0
+RUN if [ "$SKIP_TYPECHECK" != "1" ]; then \
+      CHECK_TYPES_SKIP_TESTS=1 pnpm --filter builder check-types; \
+    fi
 ENV BETTER_AUTH_SECRET="docker-build-time-placeholder-not-used-at-runtime-0"
 ENV BETTER_AUTH_URL="http://localhost:3000"
 

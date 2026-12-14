@@ -26,6 +26,15 @@ COPY --from=pre /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 
 COPY --from=pre /app/out/full/ .
+
+# Type gate — xem apps/builder/docker/Dockerfile. Build fail neu worker (va
+# cac package no phai the) co loi type. `SKIP_TYPECHECK=1` de bo qua khi
+# can build nhanh.
+ARG SKIP_TYPECHECK=0
+RUN if [ "$SKIP_TYPECHECK" != "1" ]; then \
+      pnpm --filter worker check-types; \
+    fi
+
 RUN SKIP_ENV_CHECK=true pnpm turbo run build --filter=worker --concurrency=2
 # The entrypoint runs with `--enable-source-maps`; full maps cost +511MB heap,
 # first-party-only maps +114MB. `turbo prune` omits root scripts; copy it back.

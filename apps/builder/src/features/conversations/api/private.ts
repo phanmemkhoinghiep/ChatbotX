@@ -70,7 +70,11 @@ const assertBulkConversationAccess = async (
   workspaceId: string,
   context: {
     user: { id: string }
-    workspaceMember: Parameters<typeof assertConversationAccessForCaller>[0]["member"]
+    // Dung dung kieu ma `resolveCallerScope` nhan: `permissions` bat buoc.
+    workspaceMember: {
+      userId: string
+      permissions: Parameters<typeof canViewContactEmailAndPhone>[0]
+    }
   },
   ids: readonly string[],
 ) => {
@@ -83,8 +87,8 @@ const assertBulkConversationAccess = async (
     // `permissions` trong workspace member co the optional; ham kiem tra
     // doi chieu `Permissions` nhu `resolveCallerScope` o tren.
     member: {
-      userId: context.workspaceMember?.userId,
-      permissions: context.workspaceMember?.permissions as Parameters<
+      userId: context.workspaceMember.userId,
+      permissions: context.workspaceMember.permissions as Parameters<
         typeof conversationMemberScope.resolve
       >[0]["permissions"],
     },
