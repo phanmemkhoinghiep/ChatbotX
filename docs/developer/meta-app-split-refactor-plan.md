@@ -7,6 +7,49 @@
 > (Instagram nhắn tin *và* đăng bài; Facebook đăng bài *và* quảng cáo; TikTok nhắn tin, đăng bài,
 > quảng cáo) — và mỗi công việc cần một ứng dụng riêng để tập quyền tối thiểu.
 
+## 0. Trạng thái triển khai (cập nhật 2026-12-14)
+
+| Phần | Trạng thái | Commit |
+|---|---|---|
+| Cơ chế "mục đích ứng dụng" (`purpose` + `scopes`) | ✅ xong, đã deploy | `0d4e91eb5` |
+| Gỡ `pages_read_user_content` khỏi quyền xin | ✅ xong | `77b0bcf14`, `2d5ef9de4` |
+| Type gate trong Docker build (`check-types` trước build) | ✅ xong | `55cfa5425` |
+| **Bước 1 — tách app Ads** (`messengerAds`, 5 call site, thẻ "Facebook Ads") | ✅ xong, đã deploy | `32a494537`, `20426816c` |
+| **P2 (3b.1–3b.2)** — 3 loại credential publishing + sửa scopes IG | ✅ xong (chưa dùng) | `874462187` |
+| **P2 (3b.3–3b.7)** — business layer + migration + UI | ⬜ **chưa làm — bắt đầu từ đây** | — |
+
+### Bắt đầu tiên cho phần còn lại
+
+1. **Sinh migration** (bắt buộc trước khi lưu tài khoản đăng bài Meta):
+
+   ```bash
+   cd packages/database && pnpm make:migration allow_social_account_providers
+   ```
+
+   Nới `check("SocialAccount_tiktok_check")` ở `packages/database/src/schema/social-account.ts` để
+   cho phép `facebook | instagram | threads`. **Không tự apply** — người vận hành duyệt rồi
+   `pnpm db:migrate`.
+
+   Lưu ý: `drizzle-kit` không có trong image build (`chatbotx-builder-deps` chỉ cài deps cần cho
+   build) → chạy lệnh trên ở môi trường có dev-dependency, không phải trong container build.
+
+2. **Business layer**: `packages/business/src/social-account/operations.ts` (bỏ `tiktokOnly`),
+   `packages/business/src/publish-destination/credentials.ts` (tổng quát hoá nhánh social account),
+   `publishCredentialRepository.findCredentialSource` (trả binding social account của Meta).
+
+3. **UI**: `apps/builder/src/features/publish-destinations` (nút kết nối tài khoản đăng bài cho
+   FB/IG/Threads), `features/platform-credentials` (3 loại credential mới),
+   `features/fb-comments/components/create-fb-comment-form.tsx` (chuyển sang credential publishing).
+
+### Quy tắc vận hành khi build Docker (quan trọng — VPS 16GB)
+
+- **Build từng service một**: `docker compose -f docker-compose.dev.yml build builder` rồi mới
+  `build worker`; dừng worker trong lúc build builder. Build song song từng tràn RAM và reboot VPS.
+- Type gate có sẵn trong Dockerfile → build tự fail khi lỗi type (dùng
+  `--build-arg SKIP_TYPECHECK=1` để build nhanh khi cần).
+- Sau khi build: `docker compose -f docker-compose.dev.yml up -d builder worker` rồi kiểm
+  `/api/health`.
+
 ## 1. Bối cảnh
 
 Phòng khám dùng **một tài khoản admin duy nhất** để thiết lập; các tài khoản còn lại là
