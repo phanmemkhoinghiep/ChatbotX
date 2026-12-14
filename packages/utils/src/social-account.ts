@@ -106,7 +106,13 @@ export const SOCIAL_PROVIDER_CAPABILITIES: Record<
     destinationKind: "profile",
     // Luong Instagram Login (Unified): ten quyen hien hanh la `instagram_basic`
     // va `instagram_content_publish` — `instagram_business_*` la ten cua luong cu.
-    requiredScopes: ["instagram_basic", "instagram_content_publish"],
+    // `instagram_manage_comments` la quyen tra loi binh luan (cong viec dang bai
+    // cung la tra loi duoi bai viet).
+    requiredScopes: [
+      "instagram_basic",
+      "instagram_content_publish",
+      "instagram_manage_comments",
+    ],
   },
   threads: {
     // A publishing login of its own: `threads_content_publish` is what the

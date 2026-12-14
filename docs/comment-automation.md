@@ -59,11 +59,13 @@ Key files:
 A public reply under a post, a like and a hide are **publishing** actions: they
 act on a post, not on a conversation. When the workspace connected a
 **publishing app** for that page or profile (Posts → Connect → "Add publishing
-account"), they go out with **that app's token**, so the messaging app never
-needs the comment permissions (`pages_manage_engagement`,
-`instagram_manage_comments`, `threads_manage_replies`) — each permission is one
-App Review of its own, and the app that only reads the comments does not carry
-the ones that write under them.
+account"), they go out with **that app's token**, so the messaging app no
+longer needs the permissions that **write** under a post
+(`pages_manage_engagement`, `instagram_manage_comments`,
+`threads_manage_replies`) — each permission is one App Review of its own, and
+the app that only reads the comments does not carry the ones that write under
+them. Reading the comments (the webhook) still needs the messaging app: Meta
+has no read-only comments permission for Instagram.
 
 | Where | File |
 |---|---|

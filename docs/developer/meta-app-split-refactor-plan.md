@@ -69,8 +69,12 @@ luận) → nó thuộc công việc "đăng bài", không thuộc "nhắn tin".
   của inbox.
 - Fallback: workspace chưa kết nối app đăng bài nào → vẫn dùng token của inbox, y như trước.
 
-Nhờ vậy app nhắn tin (A1) không còn phải xin `pages_manage_engagement`,
-`instagram_manage_comments`, `threads_manage_replies` — mỗi quyền là một lần App Review riêng.
+Nhờ vậy app nhắn tin (A1) không còn phải xin quyền **ghi** dưới bài viết (trả lời bình luận, thả
+cảm xúc, ẩn bình luận): `pages_manage_engagement`, `instagram_manage_comments`,
+`threads_manage_replies` chuyển sang app đăng bài (A2) — mỗi quyền là một lần App Review riêng.
+Quyền **đọc** bình luận để nhận webhook thì app nhắn tin vẫn phải xin (Meta không có quyền đọc
+bình luận riêng cho Instagram) — phần này chưa tách được.
+
 Xem `docs/comment-automation.md` ("Which token a comment action goes out with").
 
 ### Bước tiếp theo (người vận hành)
@@ -80,10 +84,15 @@ Xem `docs/comment-automation.md` ("Which token a comment action goes out with").
 2. **Tạo app A2 trên Meta** (Facebook Page / Instagram / Threads — có thể dùng chung một app A2
    cho cả ba, hoặc một app riêng mỗi nền tảng như mô hình đích): quyền theo §3b.1, `redirect_uri`
    là callback path của mạng (Meta cho phép cùng một path ở nhiều app), webhook thì không cần.
+   Với Instagram, quyền nằm trong *configuration* của app: nhớ bật
+   `instagram_manage_comments` (trả lời bình luận) bên cạnh `instagram_content_publish`.
 3. **Nhập app A2** vào Platform credentials (thẻ "Facebook (publishing)" / "Instagram (publishing)"
    / "Threads (publishing)"), rồi vào Posts → Connect bấm "Thêm tài khoản đăng bài".
 4. **Kiểm thử** theo §3b.7 — trước hết xem token của tài khoản đăng bài thuộc app A2
    (`debug_token` → `app_id`) và bài đăng đi bằng token đó, không đụng token của inbox.
+5. **Kiểm thử bình luận tự động**: khi workspace đã kết nối tài khoản đăng bài, trả lời bình luận
+   (và thả cảm xúc / ẩn) phải đi bằng token của A2 — xem log "publishing token" của worker và
+   `debug_token` của token đó.
 
 ### Quy tắc vận hành khi build Docker (quan trọng — VPS 16GB)
 
@@ -233,7 +242,7 @@ login"), và chỉ TikTok có đăng nhập riêng. Đảo lại cho Meta:
 | Provider | `connectSupported` | `requiredScopes` (sau khi sửa) |
 |---|---|---|
 | `facebook` | `false` → **`true`** | `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `pages_manage_engagement` |
-| `instagram` | `false` → **`true`** | `instagram_basic`, `instagram_content_publish` (tên luồng **Unified Login**; hiện đang ghi `instagram_business_*` — tên của luồng cũ) |
+| `instagram` | `false` → **`true`** | `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments` (tên luồng **Unified Login**; hiện đang ghi `instagram_business_*` — tên của luồng cũ; `instagram_manage_comments` vì trả lời bình luận cũng là đăng bài) |
 | `threads` | `false` → **`true`** | `threads_basic`, `threads_content_publish`, `threads_manage_replies`, `threads_delete` |
 
 #### 3b.2 — Loại credential mới cho ứng dụng publishing
