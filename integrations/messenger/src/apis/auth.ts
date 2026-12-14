@@ -261,7 +261,9 @@ export const MESSENGER_SCOPES = [
   "pages_manage_ads",
   "pages_manage_metadata",
   "pages_read_engagement",
-  "pages_read_user_content",
+  // `pages_read_user_content` (doc noi dung cua nguoi dung tren moi trang) da
+  // bi bo: khong endpoint nao cua CRM dung no, va no la quyen kho App Review
+  // nhat — giu lai chi them rui ro cho app cua phong kham ma khong duoc gi.
   "pages_manage_posts",
   "pages_manage_engagement",
   "pages_messaging",
