@@ -102,10 +102,9 @@ export const SOCIAL_PROVIDER_CAPABILITIES: Record<
     // Publishes with the inbox integration token, never a separate login.
     connectSupported: false,
     destinationKind: "profile",
-    requiredScopes: [
-      "instagram_business_basic",
-      "instagram_business_content_publish",
-    ],
+    // Luong Instagram Login (Unified): ten quyen hien hanh la `instagram_basic`
+    // va `instagram_content_publish` — `instagram_business_*` la ten cua luong cu.
+    requiredScopes: ["instagram_basic", "instagram_content_publish"],
   },
   threads: {
     // Publishes with the inbox integration token, never a separate login.

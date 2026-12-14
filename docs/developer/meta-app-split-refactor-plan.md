@@ -154,6 +154,25 @@ login"), và chỉ TikTok có đăng nhập riêng. Đảo lại cho Meta:
 Thêm vào `packages/database/src/partials/credential.ts` (mẫu `messengerAds`):
 `messengerPublishing`, `instagramPublishing`, `threadsPublishing` — mỗi loại một ứng dụng riêng.
 
+#### 3b.2b — ⚠️ Cần MIGRATION: bảng `SocialAccount` đang giới hạn TikTok
+
+`packages/database/src/schema/social-account.ts`:
+
+```ts
+check("SocialAccount_tiktok_check", sql`${table.provider} = 'tiktok'`),
+```
+
+Bảng chỉ nhận `provider = 'tiktok'` ở **tầng DB** → muốn lưu tài khoản đăng bài Facebook /
+Instagram / Threads thì phải nới ràng buộc CHECK này.
+
+- Migration được **sinh nhưng không tự apply** (`AGENTS.md`: không tự chạy `db:migrate`) — người
+  vận hành duyệt rồi áp dụng.
+- Kèm theo: `packages/business/src/social-account/operations.ts` có `tiktokOnly(provider)` chặn
+  provider khác ("The table is TikTok-only (CHECK); anything else is not a social account") → phải
+  bỏ chặn này khi nới CHECK.
+- Các phần TikTok-specific khác (creator info, publishing settings cache, `ports`) giữ nguyên cho
+  TikTok, Meta dùng đường riêng.
+
 #### 3b.3 — Tổng quát hoá đường đăng nhập social account
 
 `packages/business/src/social-account/service.ts` + `operations.ts` (hiện viết riêng cho TikTok:

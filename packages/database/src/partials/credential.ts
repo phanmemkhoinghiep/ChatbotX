@@ -10,6 +10,13 @@ export const credentialTypes = z.enum([
    * (moi quyen la mot lan App Review rieng).
    */
   "messengerAds",
+  /**
+   * Ung dung Meta rieng cho DANG BAI (Facebook Page, Instagram, Threads).
+   * Tach khoi ung dung nhan tin de app nhan tin khong phai xin quyen publish.
+   */
+  "messengerPublishing",
+  "instagramPublishing",
+  "threadsPublishing",
   "instagram",
   "instagramFacebook",
   "threads",
@@ -84,6 +91,12 @@ export const messengerCredentialSchema = z.object({
 })
 export type MessengerCredential = z.infer<typeof messengerCredentialSchema>
 
+/** Credential cua ung dung danh bai (cung shape voi Messenger). */
+export const messengerPublishingCredentialSchema = messengerCredentialSchema
+export type MessengerPublishingCredential = z.infer<
+  typeof messengerPublishingCredentialSchema
+>
+
 /**
  * Credential cua ung dung quang cao: cung shape voi Messenger (cung mot app
  * Facebook), nhung duoc luu rieng de khong chung ung dung voi ung dung nhan tin.
@@ -100,6 +113,12 @@ export const messengerCredentialPublicSchema = messengerCredentialSchema.pick({
 })
 export type MessengerCredentialPublic = z.infer<
   typeof messengerCredentialPublicSchema
+>
+
+export const messengerPublishingCredentialPublicSchema =
+  messengerCredentialPublicSchema
+export type MessengerPublishingCredentialPublic = z.infer<
+  typeof messengerPublishingCredentialPublicSchema
 >
 
 export const messengerAdsCredentialPublicSchema =
@@ -359,6 +378,9 @@ export const credentialSchemas = {
   whatsapp: whatsappCredentialSchema,
   messenger: messengerCredentialSchema,
   messengerAds: messengerAdsCredentialSchema,
+  messengerPublishing: messengerPublishingCredentialSchema,
+  instagramPublishing: messengerPublishingCredentialSchema,
+  threadsPublishing: messengerPublishingCredentialSchema,
   instagram: instagramCredentialSchema,
   instagramFacebook: instagramFacebookCredentialSchema,
   threads: threadsCredentialSchema,
@@ -378,6 +400,9 @@ export const credentialPublicSchemas = {
   whatsapp: whatsappCredentialPublicSchema,
   messenger: messengerCredentialPublicSchema,
   messengerAds: messengerAdsCredentialPublicSchema,
+  messengerPublishing: messengerPublishingCredentialPublicSchema,
+  instagramPublishing: messengerPublishingCredentialPublicSchema,
+  threadsPublishing: messengerPublishingCredentialPublicSchema,
   instagram: instagramCredentialPublicSchema,
   instagramFacebook: instagramFacebookCredentialPublicSchema,
   threads: threadsCredentialPublicSchema,
@@ -397,6 +422,9 @@ export type CredentialByType = {
   whatsapp: WhatsappCredential
   messenger: MessengerCredential
   messengerAds: MessengerAdsCredential
+  messengerPublishing: MessengerPublishingCredential
+  instagramPublishing: MessengerPublishingCredential
+  threadsPublishing: MessengerPublishingCredential
   instagram: InstagramCredential
   instagramFacebook: InstagramFacebookCredential
   threads: ThreadsCredential
@@ -416,6 +444,9 @@ export type CredentialPublicByType = {
   whatsapp: WhatsappCredentialPublic
   messenger: MessengerCredentialPublic
   messengerAds: MessengerAdsCredentialPublic
+  messengerPublishing: MessengerPublishingCredentialPublic
+  instagramPublishing: MessengerPublishingCredentialPublic
+  threadsPublishing: MessengerPublishingCredentialPublic
   instagram: InstagramCredentialPublic
   instagramFacebook: InstagramFacebookCredentialPublic
   threads: ThreadsCredentialPublic
